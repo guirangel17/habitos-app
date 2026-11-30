@@ -243,8 +243,10 @@ export const CORRIDAS = [
   ['2026-11-23', 'longo', 'LONGÃO 10 km CORRE/ANDA 4:1 — o maior do ciclo e o ensaio geral: café 3h antes, gel no km 6. Só se o teste de 21/11 passou e a manhã seguinte estava igual ou melhor. Não passou? Repete o teste de 4 km'],
   ['2026-11-25', 'leve', 'Zero impacto — bike 30 min'],
   ['2026-11-26', 'social', 'Social 5 km CORRE/ANDA 4:1 — não contínuo, por causa da fáscia'],
-  ['2026-11-30', 'leve', '6 km CORRE/ANDA 4:1 solto — último treino com alguma duração'],
-  ['2026-12-02', 'leve', '3 km ativação — trote leve + 3 acelerações curtas'],
+  // ---- 30/11/2026 (TODO v7.41): passou mal a semana de 23–29/11 (sem febre) e nada saiu desde o
+  // social de 19/11. Hoje vira teste curto e a ativação de quarta dá lugar ao social de quinta.
+  ['2026-11-30', 'leve', 'TESTE 4 km CORRE/ANDA 4:1 bem leve (~7:30 correndo) — 11 dias parado e semana doente: é teste, não volume. Sem sprint no final'],
+  ['2026-12-03', 'social', 'Social ATÉ 5 km CORRE/ANDA 4:1 — é o checkpoint da prova. Sem sprint no final, e se o grupo acelerar deixa ir. Sexta de manhã: primeiro passo igual ou melhor = larga no domingo'],
   ['2026-12-06', 'prova', '🏅 VOLTA INTERNACIONAL DA PAMPULHA — 18 KM — objetivo: COMPLETAR. Corre/anda 4:1, alvo ~2h15 (corte 2h30)'],
 ];
 

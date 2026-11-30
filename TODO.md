@@ -727,3 +727,22 @@ fechado; desta vez esse teste não existe. Joelho ~100%, deixou de ser o limitan
   criados "Corre/anda 4km 4:1" (6 ciclos, 21/11) e "Corre/anda 5km 4:1" (7 ciclos, 26/11);
   "Corre/anda 10km 4:1" reagendado em 23/11. O 16/11 fica no relógio como histórico.
 - Teste: total de corridas 68 → 69 (entrou o teste de 21/11).
+
+# Feito na v7.41 (nov/2026) — semana doente, última semana antes da prova
+
+Contado em 30/11: passou mal a semana de 23–29/11, **sem febre**, e não treinou. Pés e joelho bons.
+No Garmin, o último treino é o social de 19/11 (5,3 km a 7:33). O teste de 21/11, os 10 km de 23/11
+e o 5 km de 26/11 não aconteceram, então o maior treino do ciclo continua sendo o de 8 km de 28/09.
+Fisio de segunda a quinta nesta semana (fortalecimento).
+
+- **30/11**: os 6 km viram **teste de 4 km 4:1** bem leve. Nesta semana não dá pra ganhar
+  condicionamento, só chegar descansado e sem dor.
+- **02/12**: a ativação de 3 km sai (pedido dele: prefere o social de quinta).
+- **03/12**: **social de até 5 km em 4:1**, sem sprint no final (em 12/11 fechou a FC 186). Vira o
+  checkpoint: primeiro passo da sexta igual ou melhor = larga no domingo.
+- **Prova**: 4:1 desde o km 0 correndo a 7:15–7:30 (~2h18–2h22). Abandona se a dor no pé passar
+  de 3/10 ou se chegar no km 9 com mais de 1h12. Ainda pendentes: o corte de 2h30 conta de qual
+  largada (Yescom) e se pode correr 18 km com o Betatrinta de 16/11 (ortopedista).
+- Relógio: desagendados 30/11 "Corre/anda 6km 4:1" e 02/12 "Ativacao pre-prova 3km"; agendados
+  "Corre/anda 4km 4:1" em 30/11 e "Corre/anda 5km 4:1" em 03/12.
+- Teste: o total de corridas continua 69 (sai 02/12, entra 03/12).

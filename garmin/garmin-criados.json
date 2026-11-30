@@ -249,12 +249,6 @@
       "data": "2026-10-29"
     },
     {
-      "chave": "1624794946:2026-12-02",
-      "scheduleId": 1705465034,
-      "nome": "Ativacao pre-prova 3km",
-      "data": "2026-12-02"
-    },
-    {
       "chave": "1624796462:2026-07-15",
       "scheduleId": 1705466531,
       "nome": "QUA Puxar",
@@ -969,12 +963,6 @@
       "data": "2026-11-16"
     },
     {
-      "chave": "1753524976:2026-11-30",
-      "scheduleId": 1832484076,
-      "nome": "Corre/anda 6km 4:1",
-      "data": "2026-11-30"
-    },
-    {
       "chave": "1723608714:2026-11-12",
       "scheduleId": 1832484079,
       "nome": "QUI Pernas JOELHO (amplitude reduzida)",
@@ -1015,6 +1003,42 @@
       "scheduleId": 1844501759,
       "nome": "Corre/anda 5km 4:1",
       "data": "2026-11-26"
+    },
+    {
+      "chave": "1663350562:2026-09-21",
+      "scheduleId": 1857947090,
+      "nome": "Longao 8km facil",
+      "data": "2026-09-21"
+    },
+    {
+      "chave": "1624794250:2026-10-15",
+      "scheduleId": 1857947092,
+      "nome": "Social Run 5km",
+      "data": "2026-10-15"
+    },
+    {
+      "chave": "1624794250:2026-10-22",
+      "scheduleId": 1857947097,
+      "nome": "Social Run 5km",
+      "data": "2026-10-22"
+    },
+    {
+      "chave": "1624794250:2026-10-29",
+      "scheduleId": 1857947101,
+      "nome": "Social Run 5km",
+      "data": "2026-10-29"
+    },
+    {
+      "chave": "1765502727:2026-11-30",
+      "scheduleId": 1857947104,
+      "nome": "Corre/anda 4km 4:1",
+      "data": "2026-11-30"
+    },
+    {
+      "chave": "1765502730:2026-12-03",
+      "scheduleId": 1857947108,
+      "nome": "Corre/anda 5km 4:1",
+      "data": "2026-12-03"
     }
   ]
 }
