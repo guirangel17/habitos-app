@@ -746,3 +746,6 @@ Fisio de segunda a quinta nesta semana (fortalecimento).
 - Relógio: desagendados 30/11 "Corre/anda 6km 4:1" e 02/12 "Ativacao pre-prova 3km"; agendados
   "Corre/anda 4km 4:1" em 30/11 e "Corre/anda 5km 4:1" em 03/12.
 - Teste: o total de corridas continua 69 (sai 02/12, entra 03/12).
+- **Ainda em 30/11**: com sinusite (congestão, sem febre), o teste de 4 km foi pra **terça 01/12** e o
+  Empurrar veio pra segunda. Academia da semana: só a parte de cima e leve (60–70% da carga, 2 séries).
+  Pernas de quinta e Upper C de sexta saem.

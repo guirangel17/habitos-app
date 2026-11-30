@@ -258,6 +258,6 @@ AGENDA = [
     ("2026-11-26", "Corre/anda 5km 4:1"),
     # 30/11/2026 (TODO v7.41): semana doente, nada desde 19/11. 30/11 vira teste de 4 km e a
     # ativacao de 02/12 da lugar ao social de quinta em 4:1 (checkpoint da prova).
-    ("2026-11-30", "Corre/anda 4km 4:1"),
+    ("2026-12-01", "Corre/anda 4km 4:1"),  # era 30/11: sinusite, foi pra terca
     ("2026-12-03", "Corre/anda 5km 4:1"),
 ]
