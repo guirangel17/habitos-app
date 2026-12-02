@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-01T13:08:15-03:00",
+ "atualizadoEm": "2026-12-02T04:55:56-03:00",
  "fcMax": 190,
  "zonas": {
   "z1": [
@@ -1314,6 +1314,21 @@
    "paradoPct": 23,
    "ef": 0.927,
    "tipoPlano": "leve"
+  },
+  {
+   "date": "2026-12-01",
+   "activityId": 25261711248,
+   "distanciaKm": 3.93,
+   "paceMedio": "7:34",
+   "paceSeg": 454,
+   "fcMedia": 138,
+   "fcMax": 150,
+   "cadencia": 145,
+   "vo2max": 47.0,
+   "teAerobico": 2.3,
+   "paradoPct": 1,
+   "ef": 0.957,
+   "tipoPlano": "leve"
   }
  ],
  "forcas": [
@@ -1987,16 +2002,20 @@
    {
     "date": "2026-11-10",
     "seg": 414
+   },
+   {
+    "date": "2026-12-01",
+    "seg": 454
    }
   ],
-  "paceZ2Atual": "6:54",
+  "paceZ2Atual": "7:08",
   "paceZ2Ha8Sem": "7:15",
   "vo2max": {
-   "atual": 48.0,
+   "atual": 47.0,
    "ha8Sem": 48.0
   },
-  "cadencia4Sem": 149,
-  "kmPorSemana4Sem": 6.2,
+  "cadencia4Sem": 147,
+  "kmPorSemana4Sem": 7.2,
   "efSerie": [
    {
     "date": "2026-01-12",
@@ -2173,9 +2192,13 @@
    {
     "date": "2026-11-10",
     "ef": 1.013
+   },
+   {
+    "date": "2026-12-01",
+    "ef": 0.957
    }
   ],
-  "efAtual": 0.956,
+  "efAtual": 0.98,
   "efHa8Sem": 0.956,
   "kmSemanas": [
    {
@@ -2224,7 +2247,7 @@
    },
    {
     "semana": "2026-11-30",
-    "km": 0
+    "km": 3.9
    }
   ],
   "longaoMes": [
@@ -2282,6 +2305,11 @@
     "mes": "2026-11",
     "km": 7.03,
     "date": "2026-11-10"
+   },
+   {
+    "mes": "2026-12",
+    "km": 3.93,
+    "date": "2026-12-01"
    }
   ],
   "projecao18k": null

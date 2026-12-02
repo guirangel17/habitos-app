@@ -1,7 +1,95 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-11-20T00:05:33-03:00",
+ "atualizadoEm": "2026-12-02T04:55:56-03:00",
  "analises": [
+  {
+   "date": "2026-12-01",
+   "activityId": 25261711248,
+   "geradoEm": "2026-12-02T04:56:51-03:00",
+   "garmin": {
+    "nome": "Belo Horizonte - Corre/anda 4km 4:1",
+    "inicio": "2026-12-01 18:25:59",
+    "distanciaKm": 3.93,
+    "duracaoMin": 29.8,
+    "paceMedio": "7:34",
+    "fcMedia": 138,
+    "fcMax": 150,
+    "cadencia": 145,
+    "elevacaoM": 11,
+    "trainingEffect": {
+     "aerobico": 2.3,
+     "anaerobico": 0.0,
+     "label": "RECOVERY",
+     "carga": null
+    },
+    "vo2max": 47.0,
+    "temperaturaC": 29.0,
+    "splits": [
+     {
+      "km": 1,
+      "pace": "6:37",
+      "fc": 138
+     },
+     {
+      "km": 3,
+      "pace": "6:55",
+      "fc": 135
+     },
+     {
+      "km": 5,
+      "pace": "7:05",
+      "fc": 135
+     },
+     {
+      "km": 7,
+      "pace": "7:07",
+      "fc": 135
+     },
+     {
+      "km": 9,
+      "pace": "7:24",
+      "fc": 141
+     },
+     {
+      "km": 11,
+      "pace": "7:37",
+      "fc": 143
+     }
+    ],
+    "zonasFc": {
+     "z1": 21,
+     "z2": 79,
+     "z3": 0,
+     "z4": 0,
+     "z5": 0
+    },
+    "derivaCardiacaPct": null
+   },
+   "plano": {
+    "tipo": "leve",
+    "nome": "TESTE 4 km CORRE/ANDA 4:1 bem leve (~7:30 correndo) — 11 dias parado e semana doente: é teste, não volume. Sem sprint no final",
+    "paceAlvo": "6:50–7:15 /km ou mais leve",
+    "fcAlvo": "≤ 152 bpm",
+    "observacao": null
+   },
+   "historico": {
+    "paceZ2Atual": "7:08",
+    "paceZ2Ha8Sem": "7:15"
+   },
+   "ia": {
+    "resumo": "Retorno consciente aos treinos após 12 dias parado por doença, executando com precisão o teste de 4 km no formato corre/anda 4:1. Mesmo sob a temperatura de 29°C em Belo Horizonte, o controle aeróbico foi absoluto do início ao fim.",
+    "comparacao_plano": "Execução perfeitamente alinhada ao planejado: completou 3,93 km (alvo 4 km) com pace médio de 7:34 /km, totalmente compatível com o ritmo leve pretendido e as pausas de caminhada. A FC média permaneceu em 138 bpm com pico em 150 bpm, registrando 100% da atividade dentro das zonas Z1 e Z2 (teto de 152 bpm).",
+    "pontos_fortes": [
+     "Gestão de esforço impecável: manteve a frequência cardíaca estritamente em Z1/Z2 (pico de 150 bpm), absorvendo o impacto do calor de 29°C e do retorno pós-enfermidade sem elevação da resposta cardiovascular.",
+     "Disciplina tática no treino de teste: respeitou a estrutura 4:1 e a orientação de não realizar sprint final, priorizando a segurança estrutural a poucos dias da prova."
+    ],
+    "pontos_atencao": [
+     "Monitoramento de reação tardia: após 12 dias sem corrida, a tolerância da fáscia plantar deve ser avaliada fora do treino, observando como o pé responde ao descanso."
+    ],
+    "proxima_dica": "Aplique a Regra das 24h: avalie a sensibilidade no primeiro passo da manhã seguinte. Estando sem desconfortos, faça a Social Run de 03/12 no mesmo esquema corre/anda 4:1, mantendo o freio de mão puxado e desapegando do ritmo caso o grupo acelere.",
+    "nota_execucao": 10
+   }
+  },
   {
    "date": "2026-11-19",
    "activityId": 25136614462,
