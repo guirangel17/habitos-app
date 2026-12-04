@@ -1,28 +1,28 @@
 {
- "atualizadoEm": "2026-12-04T10:32:54-03:00",
+ "atualizadoEm": "2026-12-04T16:00:09-03:00",
  "janelas": [
   {
    "quando": "2026-12-04T06:00",
    "temp": 19,
-   "chuvaPct": 18,
+   "chuvaPct": 25,
    "umidade": 85
   },
   {
    "quando": "2026-12-04T19:00",
    "temp": 21,
-   "chuvaPct": 72,
+   "chuvaPct": 71,
    "umidade": 80
   },
   {
    "quando": "2026-12-05T06:00",
    "temp": 18,
-   "chuvaPct": 25,
+   "chuvaPct": 33,
    "umidade": 84
   },
   {
    "quando": "2026-12-05T19:00",
    "temp": 20,
-   "chuvaPct": 80,
+   "chuvaPct": 86,
    "umidade": 85
   }
  ]
