@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-03T22:07:47-03:00",
+ "atualizadoEm": "2026-12-04T05:08:28-03:00",
  "fcMax": 190,
  "zonas": {
   "z1": [
@@ -1329,6 +1329,21 @@
    "paradoPct": 1,
    "ef": 0.957,
    "tipoPlano": "leve"
+  },
+  {
+   "date": "2026-12-03",
+   "activityId": 25284946134,
+   "distanciaKm": 6.85,
+   "paceMedio": "8:15",
+   "paceSeg": 495,
+   "fcMedia": 136,
+   "fcMax": 163,
+   "cadencia": 83,
+   "vo2max": 47.0,
+   "teAerobico": 3.1,
+   "paradoPct": 36,
+   "ef": 0.891,
+   "tipoPlano": "social"
   }
  ],
  "forcas": [
@@ -2015,7 +2030,7 @@
    "ha8Sem": 48.0
   },
   "cadencia4Sem": 147,
-  "kmPorSemana4Sem": 7.2,
+  "kmPorSemana4Sem": 7.3,
   "efSerie": [
    {
     "date": "2026-01-12",
@@ -2247,7 +2262,7 @@
    },
    {
     "semana": "2026-11-30",
-    "km": 3.9
+    "km": 10.8
    }
   ],
   "longaoMes": [
@@ -2308,8 +2323,8 @@
    },
    {
     "mes": "2026-12",
-    "km": 3.93,
-    "date": "2026-12-01"
+    "km": 6.85,
+    "date": "2026-12-03"
    }
   ],
   "projecao18k": null

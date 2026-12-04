@@ -1,7 +1,100 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-02T04:55:56-03:00",
+ "atualizadoEm": "2026-12-04T05:08:28-03:00",
  "analises": [
+  {
+   "date": "2026-12-03",
+   "activityId": 25284946134,
+   "geradoEm": "2026-12-04T05:08:42-03:00",
+   "garmin": {
+    "nome": "Belo Horizonte Running",
+    "inicio": "2026-12-03 20:45:38",
+    "distanciaKm": 6.85,
+    "duracaoMin": 56.6,
+    "paceMedio": "8:15",
+    "fcMedia": 136,
+    "fcMax": 163,
+    "cadencia": 83,
+    "elevacaoM": 97,
+    "trainingEffect": {
+     "aerobico": 3.1,
+     "anaerobico": 0.0,
+     "label": "AEROBIC_BASE",
+     "carga": null
+    },
+    "vo2max": 47.0,
+    "temperaturaC": 31.0,
+    "splits": [
+     {
+      "km": 1,
+      "pace": "8:30",
+      "fc": 135
+     },
+     {
+      "km": 2,
+      "pace": "8:14",
+      "fc": 141
+     },
+     {
+      "km": 3,
+      "pace": "8:19",
+      "fc": 143
+     },
+     {
+      "km": 4,
+      "pace": "8:07",
+      "fc": 145
+     },
+     {
+      "km": 5,
+      "pace": "7:45",
+      "fc": 139
+     },
+     {
+      "km": 6,
+      "pace": "8:11",
+      "fc": 132
+     },
+     {
+      "km": 7,
+      "pace": "8:45",
+      "fc": 128
+     }
+    ],
+    "zonasFc": {
+     "z1": 40,
+     "z2": 51,
+     "z3": 9,
+     "z4": 0,
+     "z5": 0
+    },
+    "derivaCardiacaPct": null
+   },
+   "plano": {
+    "tipo": "social",
+    "nome": "Social ATÉ 5 km CORRE/ANDA 4:1 — é o checkpoint da prova. Sem sprint no final, e se o grupo acelerar deixa ir. Sexta de manhã: primeiro passo igual ou melhor = larga no domingo",
+    "paceAlvo": "6:50–7:15 /km (Z1/Z2)",
+    "fcAlvo": "≤ 152 bpm",
+    "observacao": null
+   },
+   "historico": {
+    "paceZ2Atual": "7:08",
+    "paceZ2Ha8Sem": "7:15"
+   },
+   "ia": {
+    "resumo": "Corrida social e regenerativa em noite muito quente (31°C) e percurso acumulando 97m de subida. O foco principal em manter a intensidade baixa a 3 dias da prova foi cumprido com excelência, registrando 91% do tempo em Z1/Z2.",
+    "comparacao_plano": "A frequência cardíaca média ficou em 136 bpm, perfeitamente abaixo do teto de 152 bpm, demonstrando ótima resposta fisiológica ao calor. O pace médio de 8:15/km reflete o relevo ondulado e a inclusão das caminhadas programadas. A distância total de 6,85 km superou um pouco os 5 km sugeridos, mas o custo aeróbico permaneceu extremamente leve (Training Effect 3.1).",
+    "pontos_fortes": [
+     "Controle rigoroso de esforço sob 31°C, mantendo 136 bpm de FC média em percurso com 97m de ganho de elevação.",
+     "Disciplina mental ao não acelerar no final, priorizando o polimento e a integridade física para domingo."
+    ],
+    "pontos_atencao": [
+     "Volume rodado 1,8 km acima do teto de 5 km planejado para a semana de polimento — o foco agora é descanso passivo total até domingo."
+    ],
+    "proxima_dica": "Aplique a regra das 24h na manhã de sexta-feira: o teste final do treino é o primeiro passo ao sair da cama. Pés sem dor confirmam luz verde total para a Pampulha.",
+    "nota_execucao": 9
+   }
+  },
   {
    "date": "2026-12-01",
    "activityId": 25261711248,
