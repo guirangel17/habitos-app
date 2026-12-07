@@ -1,7 +1,161 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-04T05:08:28-03:00",
+ "atualizadoEm": "2026-12-07T20:47:39-03:00",
  "analises": [
+  {
+   "date": "2026-12-06",
+   "activityId": 25309210938,
+   "geradoEm": "2026-12-07T20:48:09-03:00",
+   "garmin": {
+    "nome": "Belo Horizonte Running",
+    "inicio": "2026-12-06 06:29:04",
+    "distanciaKm": 18.84,
+    "duracaoMin": 133.5,
+    "paceMedio": "7:05",
+    "fcMedia": 172,
+    "fcMax": 191,
+    "cadencia": 152,
+    "elevacaoM": 57,
+    "trainingEffect": {
+     "aerobico": 5.0,
+     "anaerobico": 2.8,
+     "label": "VO2MAX",
+     "carga": null
+    },
+    "vo2max": 47.0,
+    "temperaturaC": 30.0,
+    "splits": [
+     {
+      "km": 1,
+      "pace": "6:29",
+      "fc": 163
+     },
+     {
+      "km": 2,
+      "pace": "6:52",
+      "fc": 167
+     },
+     {
+      "km": 3,
+      "pace": "6:58",
+      "fc": 171
+     },
+     {
+      "km": 4,
+      "pace": "7:08",
+      "fc": 170
+     },
+     {
+      "km": 5,
+      "pace": "7:12",
+      "fc": 170
+     },
+     {
+      "km": 6,
+      "pace": "7:13",
+      "fc": 175
+     },
+     {
+      "km": 7,
+      "pace": "7:02",
+      "fc": 172
+     },
+     {
+      "km": 8,
+      "pace": "7:12",
+      "fc": 174
+     },
+     {
+      "km": 9,
+      "pace": "7:00",
+      "fc": 178
+     },
+     {
+      "km": 10,
+      "pace": "7:23",
+      "fc": 171
+     },
+     {
+      "km": 11,
+      "pace": "7:26",
+      "fc": 167
+     },
+     {
+      "km": 12,
+      "pace": "6:56",
+      "fc": 175
+     },
+     {
+      "km": 13,
+      "pace": "7:39",
+      "fc": 167
+     },
+     {
+      "km": 14,
+      "pace": "7:08",
+      "fc": 171
+     },
+     {
+      "km": 15,
+      "pace": "7:00",
+      "fc": 176
+     },
+     {
+      "km": 16,
+      "pace": "6:40",
+      "fc": 179
+     },
+     {
+      "km": 17,
+      "pace": "7:19",
+      "fc": 173
+     },
+     {
+      "km": 18,
+      "pace": "6:44",
+      "fc": 179
+     },
+     {
+      "km": 19,
+      "pace": "7:17",
+      "fc": 179
+     }
+    ],
+    "zonasFc": {
+     "z1": 0,
+     "z2": 0,
+     "z3": 11,
+     "z4": 72,
+     "z5": 17
+    },
+    "derivaCardiacaPct": 2.6
+   },
+   "plano": {
+    "tipo": "prova",
+    "nome": "🏅 VOLTA INTERNACIONAL DA PAMPULHA — 18 KM — objetivo: COMPLETAR. Corre/anda 4:1, alvo ~2h15 (corte 2h30)",
+    "paceAlvo": "Corre/anda 4:1 — correndo a ~7:00, andando rápido · média ~7:26/km (≈ 2h15)",
+    "fcAlvo": "Nos 2 primeiros km, não olhe a FC (a adrenalina infla). Depois, correndo até ~150 na primeira metade",
+    "observacao": null
+   },
+   "historico": {
+    "paceZ2Atual": "7:08",
+    "paceZ2Ha8Sem": "7:15"
+   },
+   "ia": {
+    "resumo": "Guilherme concluiu a Volta Internacional da Pampulha completando 18,84 km em 2h13min30s com pace médio de 7:05 min/km sob calor intenso de 30°C. O atleta sustentou o ritmo do início ao fim e atingiu com folga a meta estipulada para a prova alvo. A gestão de esforço garantiu uma linha de chegada forte e segura.",
+    "comparacao_plano": "A meta era completar os 18 km em cerca de 2h15min (pace médio ~7:26 min/km); o executado foi 18,84 km a 7:05 min/km (2h13min30s), superando o objetivo de tempo. A FC média de 172 bpm (predomínio em Z4) reflete a resposta fisiológica esperada ao estresse térmico de 30°C somado à distância final da prova.",
+    "pontos_fortes": [
+     "Excelente controle de ritmo e constância nos splits, evitando oscilações bruscas mesmo sob forte calor",
+     "Deriva cardíaca de apenas 2,6%, demonstrando suporte aeróbico sólido e boa gestão do esforço ao longo dos 18 km",
+     "Cadência média de 152 spm dentro da sua faixa de referência ideal (144-161 spm) para este pace"
+    ],
+    "pontos_atencao": [
+     "A carga cardíaca elevada (89% do tempo entre Z4 e Z5) foi gerada pela combinação de prova-alvo e 30°C de temperatura, exigindo protocolo rigoroso de recuperação nos próximos dias."
+    ],
+    "proxima_dica": "Foco total na recuperação pós-prova: hidrate-se bem e aplique a regra das 24 horas, avaliando a sensibilidade no primeiro passo da manhã seguinte para checar a resposta da fáscia plantar.",
+    "nota_execucao": 10
+   }
+  },
   {
    "date": "2026-12-03",
    "activityId": 25284946134,
