@@ -1,29 +1,29 @@
 {
- "atualizadoEm": "2026-12-08T07:57:23-03:00",
+ "atualizadoEm": "2026-12-08T18:55:34-03:00",
  "janelas": [
   {
    "quando": "2026-12-08T06:00",
-   "temp": 20,
-   "chuvaPct": 6,
-   "umidade": 97
+   "temp": 19,
+   "chuvaPct": 69,
+   "umidade": 98
   },
   {
    "quando": "2026-12-08T19:00",
-   "temp": 22,
-   "chuvaPct": 81,
-   "umidade": 85
+   "temp": 21,
+   "chuvaPct": 70,
+   "umidade": 87
   },
   {
    "quando": "2026-12-09T06:00",
-   "temp": 20,
-   "chuvaPct": 2,
-   "umidade": 93
+   "temp": 19,
+   "chuvaPct": 18,
+   "umidade": 92
   },
   {
    "quando": "2026-12-09T19:00",
-   "temp": 20,
-   "chuvaPct": 82,
-   "umidade": 92
+   "temp": 21,
+   "chuvaPct": 80,
+   "umidade": 89
   }
  ]
 }
