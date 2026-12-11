@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-10T11:29:55-03:00",
+ "atualizadoEm": "2026-12-11T00:21:37-03:00",
  "fcMax": 190,
  "zonas": {
   "z1": [
@@ -2045,7 +2045,7 @@
    "ha8Sem": 48.0
   },
   "cadencia4Sem": 148,
-  "kmPorSemana4Sem": 10.3,
+  "kmPorSemana4Sem": 8.7,
   "efSerie": [
    {
     "date": "2026-01-12",
