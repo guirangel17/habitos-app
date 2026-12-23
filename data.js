@@ -1,7 +1,28 @@
 // Dados estáticos do plano — transcritos de ~/dieta/Dieta-Resumo-Rapido.md
 // e ~/habitos/Protocolo-Habitos.md. Fonte da verdade são os MDs; aqui é execução.
 
-export const PROVA = '2026-12-06'; // Volta da Pampulha 18k
+export const PROVA = '2026-12-06'; // Volta da Pampulha 18k de 2026 (histórico — o app não mira mais nela)
+
+// Ciclo atual (v8.0): 1º semestre de 2027 — baixar o ritmo de 5 e 10 km sem lesão nova.
+// A Pampulha de dez/2027 só volta ao app no 2º semestre (decisão dele, 23/12/2026).
+// Cada bloco: [início (segunda), fim (domingo), nome, objetivo].
+export const CICLO = {
+  ini: '2026-12-28',
+  fim: '2027-08-01',
+  nome: '1º semestre 2027',
+  metas: [
+    ['5 km', 'abaixo de 26:30', 'hoje 28:00 (29/07/26)'],
+    ['10 km', 'abaixo de 57:00', 'melhor registro ~62:30'],
+    ['Lesão', 'zero semanas perdidas', '3 lesões em 2026'],
+  ],
+  blocos: [
+    ['2026-12-28', '2027-01-03', 'Retorno', 'Fisio terminando; perna leve, sem corrida'],
+    ['2027-01-04', '2027-03-14', 'Base aeróbica', 'Tudo fácil, longão de 4 a 8,5 km — termina no teste de 5 km'],
+    ['2027-03-15', '2027-05-09', 'Desenvolvimento', '1 sessão de qualidade por semana — termina no teste de 10 km'],
+    ['2027-05-10', '2027-07-04', 'Específico 5–10 km', 'Tiros e ritmo de 10 km — termina na prova de 10 km'],
+    ['2027-07-05', '2027-08-01', 'Transição', 'Recupera e recomeça a escada rumo ao 2º semestre'],
+  ],
+};
 export const FIM_DEFICIT = '2026-10-04'; // a partir de 05/10: manutenção
 export const CARGA_CARBO = ['2026-12-04', '2026-12-05'];
 
@@ -26,8 +47,8 @@ export const METAS_DIA = {
 };
 
 export const TREINO_POR_DIA = [
-  'Descanso (jantar = pré-carga do Longão)', 'Longão', 'Empurrar',
-  'Tiros + Costas', 'Corrida leve + Pernas A', 'Upper C + Core', 'Pernas B preventivo',
+  'Descanso (jantar = pré-carga do Longão)', 'Longão', 'Superior A — força',
+  'Corrida + Inferior A', 'Social + Superior B', 'Inferior B — hipertrofia + pé', 'Livre (pilates a partir de fev)',
 ];
 
 // Refeições do cardápio base (dia MODERADO) com ajustes por tipo de dia.
@@ -151,11 +172,11 @@ export const HORARIOS_SAIDA = ['23:00', '00:30', '02:00', 'sem limite'];
 export const GYM_POR_DIA = [
   null,
   null,
-  'Empurrar — peito/ombro/tríceps (~19 séries)',
-  'Puxar — costas/bíceps (~18 séries, RIR 1-2 na barra)',
-  'Pernas A — dia pesado único (~21 séries, após a corrida)',
-  'Upper C + Core (~16 séries + core)',
-  'Pernas B — preventivo/leve (RIR 3-4, protege o longão)',
+  'Superior A — força',
+  'Inferior A — força + joelho',
+  'Superior B — hipertrofia',
+  'Inferior B — hipertrofia + pé',
+  null,
 ];
 
 // Calendário de corrida consolidado (Seção 7 do plano) — [data, tipo, descrição]
@@ -248,6 +269,98 @@ export const CORRIDAS = [
   ['2026-12-01', 'leve', 'TESTE 4 km CORRE/ANDA 4:1 bem leve (~7:30 correndo) — 11 dias parado e semana doente: é teste, não volume. Sem sprint no final'],
   ['2026-12-03', 'social', 'Social ATÉ 5 km CORRE/ANDA 4:1 — é o checkpoint da prova. Sem sprint no final, e se o grupo acelerar deixa ir. Sexta de manhã: primeiro passo igual ou melhor = larga no domingo'],
   ['2026-12-06', 'prova', '🏅 VOLTA INTERNACIONAL DA PAMPULHA — 18 KM — objetivo: COMPLETAR. Corre/anda 4:1, alvo ~2h15 (corte 2h30)'],
+  // ---- 2027 (plano de 23/12/2026, TODO v8.0): 3 corridas/sem — longão SEG, quarta, social QUI. ----
+  // Espelha garmin/treinos_corrida_2027.py (gerado de lá). Regra: nenhuma corrida >10% maior que a maior
+  // dos 30 dias anteriores (Frandsen 2025). Semanas com DELOAD no longão = descarga (a força lê daqui).
+  ['2027-01-04', 'longo', 'LONGÃO 4 km TESTE — primeira corrida pós-infiltração, bem leve. Joelho esquerdo: até 3/10, e a manhã seguinte não pode estar pior'],
+  ['2027-01-06', 'leve', '4 km fácil'],
+  ['2027-01-07', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-01-11', 'longo', 'LONGÃO 5,5 km fácil — FC até 152, cadência 165–170'],
+  ['2027-01-13', 'leve', '4,5 km fácil'],
+  ['2027-01-14', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-01-18', 'longo', 'LONGÃO 6 km fácil — FC até 152, cadência 165–170'],
+  ['2027-01-20', 'leve', '5 km fácil + 4 educativos de 20 s (acelera solto, não é tiro)'],
+  ['2027-01-21', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-01-25', 'longo', 'LONGÃO 6,5 km fácil — FC até 152, cadência 165–170'],
+  ['2027-01-27', 'leve', '5 km fácil + 4 educativos de 20 s (acelera solto, não é tiro)'],
+  ['2027-01-28', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-02-01', 'longo', 'LONGÃO 7 km fácil — FC até 152, cadência 165–170'],
+  ['2027-02-03', 'leve', '5 km fácil + 4 educativos de 20 s (acelera solto, não é tiro)'],
+  ['2027-02-04', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-02-08', 'longo', 'LONGÃO 5 km fácil — semana de DELOAD (Carnaval)'],
+  ['2027-02-10', 'leve', '4 km fácil'],
+  ['2027-02-11', 'social', 'Social 4 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-02-15', 'longo', 'LONGÃO 7,5 km fácil — FC até 152, cadência 165–170'],
+  ['2027-02-17', 'leve', '5,5 km fácil + 4 educativos de 20 s (acelera solto, não é tiro)'],
+  ['2027-02-18', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-02-22', 'longo', 'LONGÃO 8 km fácil — FC até 152, cadência 165–170'],
+  ['2027-02-24', 'leve', '6 km fácil + 4 educativos de 20 s (acelera solto, não é tiro)'],
+  ['2027-02-25', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-03-01', 'longo', 'LONGÃO 8,5 km fácil — FC até 152, cadência 165–170'],
+  ['2027-03-03', 'tiros', 'FARTLEK leve 6 × 1 min forte e solto — rec. 2 min trotando. Primeiro toque de velocidade do ano'],
+  ['2027-03-04', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-03-08', 'longo', 'LONGÃO 7 km fácil — FC até 152, cadência 165–170'],
+  ['2027-03-10', 'tiros', 'TESTE 5 km contrarrelógio — define os ritmos do bloco'],
+  ['2027-03-11', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-03-15', 'longo', 'LONGÃO 9 km fácil — FC até 152, cadência 165–170'],
+  ['2027-03-17', 'tempo', 'LIMIAR 3 × 8 min — rec. 2 min trotando'],
+  ['2027-03-18', 'social', 'Social 5 km fácil + 4 educativos de 20 s — se o grupo acelerar, deixa ir'],
+  ['2027-03-22', 'longo', 'LONGÃO 9,5 km fácil — FC até 152, cadência 165–170'],
+  ['2027-03-24', 'tiros', 'TIROS 6 × 800 m no ritmo de 5 km — rec. 2 min trotando'],
+  ['2027-03-25', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-03-29', 'longo', 'LONGÃO 10 km fácil — FC até 152, cadência 165–170'],
+  ['2027-03-31', 'tempo', 'LIMIAR 4 × 6 min — rec. 2 min trotando'],
+  ['2027-04-01', 'social', 'Social 6 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-04-05', 'longo', 'LONGÃO 8 km fácil — semana de DELOAD'],
+  ['2027-04-07', 'leve', '5 km fácil + 4 educativos de 20 s (acelera solto, não é tiro)'],
+  ['2027-04-08', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-04-12', 'longo', 'LONGÃO 10,5 km fácil — FC até 152, cadência 165–170'],
+  ['2027-04-14', 'tiros', 'TIROS 6 × 800 m no ritmo de 5 km — rec. 2 min trotando'],
+  ['2027-04-15', 'social', 'Social 6 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-04-19', 'longo', 'LONGÃO 11 km fácil — FC até 152, cadência 165–170'],
+  ['2027-04-21', 'tempo', 'LIMIAR 3 × 10 min — rec. 2 min trotando'],
+  ['2027-04-22', 'social', 'Social 6 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-04-26', 'longo', 'LONGÃO 11,5 km fácil — FC até 152, cadência 165–170'],
+  ['2027-04-28', 'tiros', 'TIROS 5 × 1 km no ritmo de 5 km — rec. 2 min trotando'],
+  ['2027-04-29', 'social', 'Social 6 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-05-03', 'longo', 'LONGÃO 8 km fácil — FC até 152, cadência 165–170'],
+  ['2027-05-05', 'tiros', 'TESTE 10 km — recalibra os ritmos (meta parcial: abaixo de 60 min)'],
+  ['2027-05-06', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-05-10', 'longo', 'LONGÃO 12 km fácil — FC até 152, cadência 165–170'],
+  ['2027-05-12', 'tiros', 'TIROS 5 × 1 km no ritmo de 5 km — rec. 2 min trotando'],
+  ['2027-05-13', 'social', 'Social 6 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-05-17', 'longo', 'LONGÃO 12 km fácil — FC até 152, cadência 165–170'],
+  ['2027-05-19', 'tempo', 'TEMPO 25 min contínuos no ritmo de 10 km'],
+  ['2027-05-20', 'social', 'Social 6 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-05-24', 'longo', 'LONGÃO 12,5 km fácil — FC até 152, cadência 165–170'],
+  ['2027-05-26', 'tiros', 'TIROS 6 × 1 km no ritmo de 5 km — rec. 2 min trotando'],
+  ['2027-05-27', 'social', 'Social 5 km fácil + 4 educativos de 20 s — se o grupo acelerar, deixa ir'],
+  ['2027-05-31', 'longo', 'LONGÃO 9 km fácil — semana de DELOAD'],
+  ['2027-06-02', 'tiros', '4 × 1 km leve (ritmo de limiar) — semana de DELOAD, só lembrar o ritmo'],
+  ['2027-06-03', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-06-07', 'longo', 'LONGÃO 13 km fácil — FC até 152, cadência 165–170'],
+  ['2027-06-09', 'tempo', '3 × 2 km no ritmo de 10 km — rec. 2 min'],
+  ['2027-06-10', 'social', 'Social 6 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-06-14', 'longo', 'LONGÃO 12 km fácil — FC até 152, cadência 165–170'],
+  ['2027-06-16', 'tiros', 'TESTE 5 km contrarrelógio — define os ritmos do bloco'],
+  ['2027-06-17', 'social', 'Social 6 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-06-21', 'longo', 'LONGÃO 10 km fácil — FC até 152, cadência 165–170'],
+  ['2027-06-23', 'tempo', 'Polimento: 4 × 1 km no ritmo de 10 km — rec. 90 s'],
+  ['2027-06-24', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-06-28', 'longo', 'LONGÃO 8 km fácil — FC até 152, cadência 165–170'],
+  ['2027-06-30', 'tiros', '3 × 1 km leve — véspera da prova, só soltar'],
+  ['2027-07-03', 'prova', 'PROVA 10 km 🏅 — prova-alvo do semestre, meta abaixo de 57:00 (troque pela data de uma prova real)'],
+  ['2027-07-07', 'leve', '5 km fácil — semana de DELOAD pós-prova'],
+  ['2027-07-08', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-07-12', 'longo', 'LONGÃO 10 km fácil — FC até 152, cadência 165–170'],
+  ['2027-07-14', 'leve', '6 km fácil'],
+  ['2027-07-15', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-07-19', 'longo', 'LONGÃO 11 km fácil — FC até 152, cadência 165–170'],
+  ['2027-07-21', 'tempo', 'LIMIAR 3 × 8 min — rec. 2 min trotando'],
+  ['2027-07-22', 'social', 'Social 5 km fácil — se o grupo acelerar, deixa ir'],
+  ['2027-07-26', 'longo', 'LONGÃO 12 km fácil — FC até 152, cadência 165–170'],
+  ['2027-07-28', 'tiros', 'TIROS 6 × 800 m no ritmo de 5 km — rec. 2 min trotando'],
+  ['2027-07-29', 'social', 'Social 6 km fácil — se o grupo acelerar, deixa ir'],
 ];
 
 export const TIPO_CORRIDA_ICONE = { prova: '🏅', longo: '🏃', tiros: '⚡', tempo: '⏱️', social: '👥', leve: '🌤️' };
@@ -257,213 +370,157 @@ export const MARCOS_DIAS = [1, 3, 7, 14, 21, 30, 45, 60, 90, 120, 150];
 
 // Treinos de musculação completos (Seção 2 do plano) — por dia da semana
 export const GYM_TREINOS = {
+  // 2027 (v8.0): Superior/Inferior 2× por semana. Meta 4, piso 3 — se cair um dia, os INFERIORES
+  // nunca saem. Bíceps e tríceps SEMPRE em séries separadas (academia cheia, conjugar não rola).
+  // Espelha garmin/treinos_forca.py (_sup_a/_inf_a/_sup_b/_inf_b) — mexeu num, mexa no outro.
   2: [
-    ['Supino Reto (barra ou halter)', '4 × 9-11'],
-    ['Supino Inclinado (halteres)', '3 × 9-11'],
-    ['Desenvolvimento Máquina', '3 × 9-11'],
-    ['Elevação Lateral (halteres)', '3 × 10-12'],
-    ['Tríceps Pulley (barra reta)', '3 × 9-11'],
-    ['Tríceps Testa', '3 × 9-11'],
+    ['Supino reto com barra', '4 × 6-8', 'RIR 1-2'],
+    ['Remada curvada ou cavalinho', '4 × 6-8'],
+    ['Barra fixa ou puxada pesada', '3 × 6-10'],
+    ['Desenvolvimento com halteres', '3 × 8-10'],
+    ['Rosca direta', '3 × 8-10'],
+    ['Tríceps testa', '3 × 8-10'],
+    ['Pallof press', '3 × 10/lado', 'sai quando o pilates entrar'],
   ],
   3: [
-    ['Barra Fixa ou Puxada Alta', '4 × 9-11', 'RIR 1-2, sem falha'],
-    ['Remada Baixa (triângulo)', '3 × 9-11'],
-    ['Remada Máquina (apoiada)', '3 × 9-11'],
-    ['Crucifixo Inverso', '3 × 10-12'],
-    ['Rosca Direta (halteres)', '3 × 9-11'],
-    ['Rosca Martelo', '2 × 10-12'],
+    ['Leg press 45° ou V-squat', '4 × 6-8', 'joelho até ~90°, sem dor — regra: até 3/10'],
+    ['Elevação pélvica', '4 × 6-8'],
+    ['Stiff', '3 × 6-8'],
+    ['Panturrilha em pé, pesada', '4 × 6-10', 'sobe em 1 s, desce em 3 s'],
+    ['Abdução de quadril (máquina)', '3 × 12-15', 'glúteo médio protege o joelho'],
+    ['Tibial anterior', '2 × 15-20'],
   ],
   4: [
-    ['V-Squat ou Leg Press', '4 × 8-10', 'RIR 2'],
-    ['Elevação Pélvica', '3 × 8-12'],
-    ['Afundo com Step ou Búlgaro', '3 × 10-12', 'o mais transferível para corrida — não pule'],
-    ['Cadeira Flexora', '3 × 10-12'],
-    ['Stiff', '2-3 × 10-12', 'RIR 3 nas semanas de tiro forte'],
-    ['Panturrilha em Pé', '3 × 10-12'],
-    ['Tibial Anterior', '3 × 15-20'],
+    ['Supino inclinado com halteres', '3 × 10-12'],
+    ['Puxada alta, pegada neutra', '3 × 10-12'],
+    ['Remada baixa (triângulo)', '3 × 10-12'],
+    ['Crucifixo ou crossover', '2 × 12-15'],
+    ['Elevação lateral na polia', '4 × 12-15'],
+    ['Face pull', '2 × 15'],
+    ['Tríceps corda', '3 × 12-15'],
+    ['Rosca martelo', '3 × 12-15'],
   ],
   5: [
-    ['Crossover ou Supino Inclinado (halteres)', '3 × 10-15'],
-    ['Desenvolvimento com Halteres', '3 × 8-10'],
-    ['Elevação Lateral (polia)', '3 × 12-15'],
-    ['Face Pull', '3 × 12-15'],
-    ['Tríceps Francês (corda)', '2 × 10-12'],
-    ['Rosca Scott', '2 × 10-12'],
-    ['Core: Abdominal Polia', '3 × 12-15'],
-    ['Core: Pallof Press', '3 × 10/lado'],
-  ],
-  6: [
-    ['Abdução de Quadril ou Monster Walk', '3 × 12-15', 'protege o joelho'],
-    ['Copenhagen Plank (joelho apoiado)', '3 × 20-30 s/lado', 'adutores e púbis'],
-    ['Cadeira Extensora leve', '2 × 12-15', 'tendão patelar'],
-    ['Panturrilha Sentado', '4 × 12-15', 'sóleo — o músculo mais exigido na corrida'],
-    ['Tibial Anterior', '3 × 15-20', 'canela'],
-    ['Prancha Lateral com Abdução', '3 × 30 s/lado', 'glúteo médio + core'],
+    ['Búlgaro (ou step-up se o joelho reclamar)', '3 × 8-10/perna', 'o mais transferível para a corrida'],
+    ['Cadeira flexora', '3 × 10-12'],
+    ['Cadeira extensora de 90° a 45°', '3 × 12-15', 'só essa faixa, que menos carrega a patela — pule se doer'],
+    ['Panturrilha sentado (sóleo)', '4 × 10-15', 'o músculo mais exigido na corrida'],
+    ['Elevação de calcanhar com toalha sob os dedos', '3 × 8-12/perna', 'protocolo da fascite: 3 s sobe, 2 s parado, 3 s desce'],
+    ['Copenhagen (joelho apoiado)', '3 × 20-30 s/lado'],
+    ['Prancha lateral com abdução', '3 × 30 s/lado', 'sai quando o pilates entrar'],
   ],
 };
 
-// Fases do dia de PERNA (quinta) — [inicio, fim, rotulo, exercicios]
-// FONTE ÚNICA das fases: o relógio (garmin/treinos_forca.py) monta a agenda a partir destas
-// mesmas datas, e o app monta o detalhe da quinta daqui. Até a v7.29 os dois tinham listas
-// próprias: o relógio entrou em Força Máxima em 03/09 enquanto o app seguia mostrando 4 × 8-10
-// de hipertrofia — ele viu a diferença na quinta de 17/09. Mexeu numa, mexa na outra.
-// GYM_TREINOS[4] continua valendo como base (hipertrofia, até 27/08).
-export const GYM_PERNA_FASES = [
-  ['2026-09-03', '2026-10-01', 'Força Máxima', 'Compostos 4-5 × 4-6 a 80-87%, descanso 2-3 min, RIR 2 — nunca à falha. Isoladores 10-12.', [
-    ['V-Squat ou Leg Press PESADO 80-87%', '5 × 5', 'RIR 2 — descanso 3 min. TETO DE RAMPA: +10% de carga por semana sobre a sessão anterior, nunca mais. Em 24/09/2026 o leg press pulou de 30 kg (máximo da semana anterior) para 70 kg — +133% num dia, e 75% acima do recorde do ano — e 4 dias depois apareceu a dor femoropatelar no joelho. A porcentagem de 1RM aqui diz ONDE chegar, não em quantas semanas: partindo de 40 kg, 80-87% real leva ~8 semanas de rampa.'],
-    ['Elevação Pélvica pesada', '4 × 6'],
-    ['Búlgaro', '3 × 8', 'o mais transferível para corrida — não pule'],
-    ['Cadeira Flexora', '3 × 10'],
-    ['Panturrilha em Pé', '4 × 10'],
-    ['Tibial Anterior', '3 × 15'],
-  ]],
-  // 08/10/2026 (TODO v7.37): o deload existia pra deixar perna fresca pro teste de 5 km de
-  // 07/10, que saiu na v7.32 — já estava obsoleto antes do joelho. A manutenção de outubro
-  // tinha Búlgaro e leg press pesado, contraindicados. Os dois viram esta fase. Espelha
-  // CATALOGO_FORCA/FASES_PERNA em garmin/treinos_forca.py — mexeu numa, mexa na outra.
-  // 06/11/2026 (v7.38): estendida até a prova no lugar do Polimento (leg press pesado 3 × 5),
-  // que não cabe com joelho em reabilitação. Perna, até 06/12, é o que a fisio passar.
-  ['2026-10-08', '2026-11-26', 'Joelho — amplitude reduzida', 'Joelho em reabilitação (conflito femoropatelar): perna com amplitude reduzida até a prova. Prioridade invertida — glúteo médio e abdutores vêm primeiro, porque são o tratamento, não acessório. Carga leve, repetições altas, NADA de dor durante. O que a fisio passar tem precedência sobre esta lista.', [
-    ['Abdução de Quadril ou Monster Walk', '3 × 15', 'o tratamento — glúteo médio. Vem primeiro de propósito'],
-    ['Prancha Lateral com Abdução', '3 × 30 s/lado', 'glúteo médio + core'],
-    ['Elevação Pélvica', '3 × 10', 'dominante de quadril, joelho parado — zero carga na patela'],
-    ['Cadeira Flexora', '3 × 12', 'posterior, não carrega a patela'],
-    ['Leg Press AMPLITUDE PARCIAL', '3 × 10', '~30 kg (o patamar estável de julho a setembro, NÃO os 70 kg de 24/09). Pare bem antes de 60-70° de joelho dobrado: é onde a força na articulação femoropatelar dispara'],
-    ['Panturrilha Sentado', '3 × 13', 'sóleo — o músculo mais exigido na corrida'],
-    ['Tibial Anterior', '3 × 18', 'canela, e serve à fáscia'],
-  ]],
-  // FORA desta fase, de propósito: Búlgaro e Afundo (flexão profunda unilateral sob carga),
-  // Cadeira Extensora (cadeia aberta — é exatamente o movimento que dói) e Stiff.
+// Fases da academia por DATA (v8.0, generaliza as antigas fases da quinta): [início, fim, dias da
+// semana, rótulo, nota, exercícios | null]. exercícios null = mesma lista do dia, com 2 séries
+// (variante "leve" do relógio). Espelha AGENDA_FORCA_2027/SEMANAS_LEVES_2027 em
+// garmin/treinos_forca.py — mexeu num, mexa no outro.
+const JOELHO_POS_INFILTRACAO = [
+  ['Abdução de quadril (máquina)', '3 × 15', 'vem primeiro de propósito — é o tratamento'],
+  ['Elevação pélvica leve', '2 × 12', 'quadril trabalha, joelho parado'],
+  ['Cadeira flexora', '2 × 12'],
+  ['Stiff leve (halteres)', '2 × 10'],
+  ['Panturrilha em pé', '3 × 12', 'desce em 3 s'],
+  ['Elevação de calcanhar com toalha sob os dedos', '2 × 10/perna', 'protocolo da fascite'],
+  ['Tibial anterior', '2 × 18'],
+  ['Copenhagen (joelho apoiado)', '2 × 20 s/lado'],
+];
+const LEVE_NOTA = 'Todos os exercícios com 2 séries e RIR 3-4. Mesma carga de sempre; o que cai é o volume.';
+export const GYM_FASES = [
+  ['2026-12-23', '2027-01-03', [3, 5], 'Joelho — pós-infiltração', 'Ácido hialurônico no joelho esquerdo (~16/12). Até a corrida voltar, perna só com o que não carrega a patela: sem leg press, búlgaro nem extensora. RIR 3-4. Fisio tem precedência. Sexta 01/01 é feriado: pode ir no sábado.', JOELHO_POS_INFILTRACAO],
+  ['2026-12-28', '2027-01-03', [2, 4], 'adaptação', LEVE_NOTA, null],
+  ['2027-01-04', '2027-01-17', [2, 3, 4, 5], 'adaptação', 'Primeiras semanas de volta: a dor muscular tardia é o que mais derruba a constância. ' + LEVE_NOTA + ' No leg press, amplitude rasa.', null],
+  ['2027-02-08', '2027-02-14', [2, 3, 4, 5], 'descarga', 'Semana de DESCARGA (Carnaval), junto com a da corrida. ' + LEVE_NOTA, null],
+  ['2027-04-05', '2027-04-11', [2, 3, 4, 5], 'descarga', 'Semana de DESCARGA, junto com a da corrida. ' + LEVE_NOTA, null],
+  ['2027-05-31', '2027-06-06', [2, 3, 4, 5], 'descarga', 'Semana de DESCARGA, junto com a da corrida. ' + LEVE_NOTA, null],
+  ['2027-07-05', '2027-07-11', [2, 3, 4, 5], 'descarga', 'Semana pós-prova. ' + LEVE_NOTA, null],
 ];
 
 // Periodização da musculação (Seção 3) — nota por mês
 export const GYM_FASE_POR_MES = {
-  7: 'Fase: Hipertrofia (8-12 reps).',
-  8: 'Fase: Hipertrofia (8-12 reps). Deload na semana de 31/08: mesmas cargas, metade das séries.',
-  // RE-ENTRADA (v7.28): força máxima não pode ser a 1ª semana de volta de ~3 semanas sem treinar
-  // (12/08 a 06/09). 80-87% de um 1RM velho é carga que ele não tem hoje, e a DOMS da 1ª sessão
-  // pesada de perna cairia justo no Longão de segunda. Duas semanas de re-entrada e o bloco de
-  // força máxima começa em 21/09 — sem custo nenhum pro plano, que só cobra força em outubro.
-  9: 'Fase: RE-ENTRADA nas semanas de 07/09 e 14/09 — mesmos exercícios, ~70-75% da carga de agosto, 8-10 reps, RIR 3, sem falha e sem sessão até a exaustão. De 21/09 em diante: Força Máxima (no relógio o bloco pesado começou em 03/09 — ver v7.30) — compostos 4-5 × 4-6 a 80-87%, descanso 2-3 min, RIR 2; isoladores 10-12. Deload na semana de 05/10 (o do plano de corrida, que andou junto com o teste de 5 km).',
-  10: 'Fase: Manutenção + Potência — compostos 3 × 3-5 pesado (volume −40%) + pliometria leve 2×/sem (40-60 contatos). Semana de 05/10 é DELOAD (metade das séries) — perna fresca pro teste de 07/10. Pliometria só depois do teste, e nunca em dia de tiro.',
-  11: 'Fase: joelho em reabilitação — perna leve com amplitude reduzida (ou o que a fisio passar), superior normal. Nada de perna pesada antes da prova.',
-  12: 'Semana da prova: ZERO perna. Upper leve até quarta 02/12 no máximo.',
+  1: 'Progressão dupla: fechou o topo da faixa em todas as séries com o RIR pedido? Sobe a carga e volta pro começo da faixa.',
+  2: 'Progressão dupla. Pilates entra este mês (1×/sem) se janeiro fechou com média de 3+ academias.',
+  3: 'Progressão dupla. A corrida ganha qualidade na quarta: Inferior A vai em outro turno (≥6 h).',
+  4: 'Progressão dupla. Semana de 05/04 é descarga.',
+  5: 'Progressão dupla. Semana de 31/05 é descarga.',
+  6: 'Progressão dupla. Semana da prova (28/06): Inferior B leve, nada novo.',
+  7: 'Semana de 05/07 é descarga pós-prova; depois, progressão normal.',
+  12: 'Retorno: superiores leves, perna só a versão do joelho.',
 };
 
 // Paces e execução por tipo de corrida (Seções 4 e 5 do plano)
 export const CORRIDA_GUIA = {
-  longo: { pace: '6:50–7:15 /km (Z1/Z2)', fc: '≤ 152 bpm — a FC manda, não o pace', sensacao: 'Conversa completa possível', extra: 'Em novembro os longões são CORRE/ANDA 4:1: o pace vale para os 4 min correndo; o minuto andando é rápido, braço ativo.' },
-  social: { pace: '6:50–7:15 /km (Z1/Z2)', fc: '≤ 152 bpm', sensacao: 'Conversa completa — é social de verdade', extra: 'Strides (quando indicados): 100 m progressivos até ~90% e solta.' },
-  leve: { pace: '6:50–7:15 /km ou mais leve', fc: '≤ 152 bpm', sensacao: 'Regenerativo — errar para baixo', extra: null },
-  // TEMPO RUN recalibrado em 29/07/2026 pelo mesmo teste e o mesmo método dos tiros abaixo:
-  // a faixa era pace de 5 km +7 a +22 s (6:05–6:20 sobre o 5:58 submáximo), então sobre o 5:34
-  // real vira 5:41–5:56. Continua ~15-20 s/km mais lento que o pace de 5 km, que é exatamente
-  // onde o limiar deve cair — a FC (~163–170) segue mandando e não mudou.
-  tempo: { pace: '5:41–5:56 /km contínuo', fc: '~163–170 (logo abaixo do limiar)', sensacao: 'Só frases curtas, não uma conversa', extra: 'Aquecimento: 10 min de trote. Desaquecimento: 8-10 min muito leve.' },
-  // TIROS RECALIBRADOS em 29/07/2026 pelo checkpoint "TESTE 5 km contrarrelógio" (o dia que o
-  // plano define como árbitro dos paces de agosto). Resultado: 5,03 km em 28:00 = 5:34/km,
-  // contra o 5:58/km submáximo que ancorava a tabela anterior → tudo desce 24 s/km.
-  // MÉTODO (não são valores novos inventados; é a lógica interna da própria tabela aplicada ao
-  // dado novo): a tabela antiga era construída em offsets fixos sobre o pace de 5 km —
-  //   1,5 km ≈ pace de 5 km (−3 a +7 s) · 800 m–1 km ≈ −13 a +2 s · 400 m ≈ −23 a −8 s
-  // Os offsets foram preservados e só o ancoradouro mudou (5:58 → 5:34). Confere com a previsão
-  // escrita no próprio checkpoint (data.js CHECKPOINTS): "vindo em 5:30–5:44/km, os tiros descem
-  // um degrau inteiro". Ancorar no 5:34 é conservador de propósito — o teste foi a 30 °C e com os
-  // km do meio segurados (splits 5:47/5:49/5:45/5:27/5:05), então o 5 km real dele é mais rápido.
-  // Ao receber a tabela oficial do plano-hibrido-pampulha.md, confira contra estes valores.
-  tiros: { pace: '400 m: 5:11–5:26 · 800 m–1 km: 5:21–5:36 · 1,5 km: 5:31–5:41', fc: 'Mande pelo pace (FC atrasa no tiro); 9/10 no último', sensacao: 'Forte, mas não é sprint', extra: 'Aquecimento INEGOCIÁVEL: 15 min trote + 4 × 100 m progressivos. NUNCA fique parado entre tiros — descanso ativo (trote/caminhada). Desaquecimento 8-10 min.' },
-  prova: { pace: 'Corre/anda 4:1 — correndo a ~7:00, andando rápido · média ~7:26/km (≈ 2h15)', fc: 'Nos 2 primeiros km, não olhe a FC (a adrenalina infla). Depois, correndo até ~150 na primeira metade', sensacao: 'Objetivo é COMPLETAR dentro do corte de 2h30 — conversa possível nos trechos correndo', extra: 'O plano completo está no botão abaixo. Gel nos km 6 e 12, água em todo posto.' },
+  // 2027 (v8.0): sem pace até o teste de 10/03 — FC e conversa mandam. Os ritmos de qualidade saem
+  // do ritmo de 5 km (R5) do teste: tiros = R5 · limiar = R5 + 15-25 s · ritmo de 10 km = R5 + 10-15 s.
+  // Placeholder até lá: R5 = 5:34 (29/07/2026).
+  longo: { pace: 'sem pace — FC manda', fc: '≤ 152 bpm (Z2)', sensacao: 'Conversa completa possível', extra: 'Cadência 165–170 (passos curtos). Regra dos 10%: nunca mais que 10% acima do maior treino dos últimos 30 dias — se uma semana furar, a escada para, não se repõe.' },
+  social: { pace: 'sem pace — FC manda', fc: '≤ 152 bpm', sensacao: 'Conversa completa — é social de verdade', extra: 'Se o grupo acelerar, deixa ir. Educativos (quando indicados): 20 s acelerando solto até ~90%, sem sprint.' },
+  leve: { pace: 'sem pace — FC manda', fc: '≤ 152 bpm', sensacao: 'Fácil — errar para baixo', extra: 'Educativos (quando indicados): 4 × 20 s acelerando solto, volta andando.' },
+  tempo: { pace: 'limiar 5:49–5:59 · ritmo de 10 km 5:42–5:49 (até o teste de 10/03)', fc: '~163–172', sensacao: 'Só frases curtas', extra: 'Aquecimento 15 min fácil + 4 acelerações. Desaquecimento 10 min. Recalibra depois do teste de 10/03.' },
+  tiros: { pace: 'ritmo de 5 km: 5:28–5:40 (até o teste de 10/03)', fc: 'Mande pelo pace (a FC atrasa no tiro)', sensacao: 'Forte, mas não é sprint', extra: 'Aquecimento INEGOCIÁVEL: 15 min fácil + 4 acelerações. Recuperação trotando, nunca parado. Desaquecimento 10 min.' },
+  prova: { pace: 'meta: abaixo de 5:42/km (57:00)', fc: 'Nos 2 primeiros km não olhe a FC', sensacao: 'Controlado até o km 6, depois aperta', extra: 'O plano completo está no botão abaixo.' },
 };
 
 // Checkpoints do plano (plano-hibrido-pampulha.md, seção de paces): os dias que recalibram tudo.
 // O app trata como evento especial — slot na véspera/dia + guia de execução + marcador nos gráficos.
 export const CHECKPOINTS = [
   {
-    date: '2026-07-29',
+    date: '2027-03-10',
     titulo: 'TESTE 5 km contrarrelógio',
-    define: 'os paces de agosto',
-    alvo: '5:45–5:50 /km',
-    porque: 'Seu 5 km real está subestimado (o recorde 5:58/km foi submáximo, no meio do volume da meia). O teste é o árbitro final: vindo em 5:30–5:44/km, os tiros descem um degrau inteiro.',
+    define: 'os ritmos de março a maio',
+    alvo: 'largue a ~5:45 e feche forte',
+    porque: 'Fim da base aeróbica. O resultado vira o ritmo de 5 km (R5) de onde saem todos os treinos de qualidade: tiros = R5, limiar = R5 + 15–25 s. Âncora honesta vale mais que âncora otimista: tiro rápido demais é o caminho mais curto para a próxima lesão.',
     passos: [
-      ['🔥', 'Aquecimento inegociável', '15 min de trote + 4 × 100 m progressivos. Contrarrelógio sem aquecer = km 1 mentiroso.'],
-      ['🐢', 'Km 1: o difícil é SEGURAR', 'Comece no 5:45–5:50, mesmo parecendo fácil — vai parecer. Teste não se ganha no km 1; se perde lá (igual à prova).'],
-      ['⚙️', 'Km 2–3: firme e constante', 'Segure o ritmo. Frases curtas impossíveis — é assim mesmo.'],
-      ['📈', 'Km 4: aperta', 'Se ainda tem perna, desce 5–10 s no pace. Se não tem, manter já é o teste certo.'],
-      ['🚀', 'Último km + 400 m finais: tudo', 'Esvazia o tanque. Bônus: o pico de FC nesses 400 m revela sua FCmax REAL — depois confira no Garmin se bate com 190 e corrija se preciso.'],
+      ['🔥', 'Aquecimento inegociável', '15 min fácil + 4 acelerações curtas. Contrarrelógio sem aquecer mente no km 1.'],
+      ['🐢', 'Km 1: o difícil é SEGURAR', 'Comece a ~5:45, mesmo parecendo fácil. Teste se perde no km 1.'],
+      ['⚙️', 'Km 2–3: firme e constante', 'Frases curtas impossíveis — é assim mesmo.'],
+      ['🚀', 'Km 4–5: aperta', 'Se ainda tem perna, desce 5–10 s por km. Os últimos 400 m são tudo.'],
+      ['🦵', 'Joelho é o porteiro', 'Doeu acima de 3/10? Para, sem drama. Um teste não vale uma recaída.'],
     ],
-    vespera: 'Hoje: jantar com carbo e dormir 7–8h. E leia o plano do teste — 2 minutos que valem o mês.',
+    vespera: 'Hoje: jantar com carbo e dormir 7–8 h. O teste de amanhã define os ritmos de dois meses.',
   },
   {
-    date: '2026-09-30',
-    titulo: 'Tempo Run 5 km — checkpoint do alvo',
-    define: 'o alvo da Pampulha',
-    alvo: '6:05–6:20 /km',
-    porque: 'É o teste de fogo do ritmo de prova: sustentar 6:10–6:20 confortável aqui trava a Meta A (6:15–6:25) para os 18 km.',
+    date: '2027-05-05',
+    titulo: 'TESTE 10 km',
+    define: 'os ritmos do bloco específico',
+    alvo: 'abaixo de 60:00',
+    porque: 'Fim do desenvolvimento. Mostra se a resistência acompanhou a velocidade e recalibra os tiros e o ritmo de 10 km para maio e junho.',
     passos: [
-      ['🔥', 'Aquecimento', '10 min de trote leve.'],
-      ['🎯', '5 km contínuos a 6:05–6:20', 'Logo abaixo do limiar (FC ~163–170). Só frases curtas. Encurtado de 6 para 5 km: é a 4ª semana de volta da fascite.'],
-      ['🧠', 'A pergunta do dia', 'Está CONFORTÁVEL nesse pace? Confortável = alvo da prova travado. Sofrido = ajustamos sem drama — checkpoint existe pra isso.'],
-      ['🧊', 'Desaquecimento', '8–10 min muito leve.'],
+      ['🔥', 'Aquecimento', '15 min fácil + 4 acelerações.'],
+      ['🎯', 'Km 1–5: no ritmo, sem heroísmo', 'Mire 5:55–6:00. Tem que parecer controlado.'],
+      ['📈', 'Km 6–10: livre', 'Sobrou perna? Desce aos poucos. Não sobrou? Manter já é o dado certo.'],
+      ['🧊', 'Desaquecimento', '10 min muito leve.'],
     ],
-    vespera: 'Hoje: jantar com carbo e sono em dia — o dado só vale se o corpo chegar inteiro.',
+    vespera: 'Hoje: jantar com carbo e sono em dia.',
   },
-  // MOVIDO PARA 07/10 em 13/08/2026 por causa da FASCITE PLANTAR (diagnóstico 12/08). Um 5 km
-  // contrarrelógio é carga máxima de antepé — o gesto que mais estressa a fáscia — e em 30/09
-  // cairia só 3 semanas depois de voltar a correr. Em 07/10 são 4 semanas de retorno, ainda com
-  // 8 semanas de prova pela frente, e a semana de DELOAD passou para 05/10 (perna fresca
-  // preservada). Se o pé não estiver 100% em 07/10: tempo run controlado e calibra por baixo.
-  // O bloco de tiros anda 1 semana (começa em 14/10) e ainda cabem 5 sessões antes de 02/11.
-  //
-  // Histórico — inserido em 05/08/2026 no lugar do "Tempo Run 4 km moderado" (a sessão de
-  // qualidade mais barata do calendário). POR QUE 30/09 e não meio de setembro, na época:
-  //   · setembro não tem NENHUM tiro (o bloco acaba em 26/08 e só volta em 07/10), então a
-  //     faixa dos tiros não é exercitada no mês — o prazo real é "antes de 07/10", não "setembro";
-  //   · viagens de 18–26/08 e 31/08–04/09 furam o bloco: testar logo depois mediria a viagem,
-  //     não o preparo, e um âncora ruim é PIOR que âncora velho (travaria outubro mais lento);
-  //   · 30/09 dá 4 semanas de treino consistente (07/09 em diante) e cai em semana de DELOAD
-  //     (28/09), ou seja perna fresca — teste honesto;
-  //   · não amassa o checkpoint de 23/09, que é pinado de propósito como ensaio de ritmo de
-  //     prova e NÃO recalibra a faixa dos tiros;
-  //   · fim de setembro em BH é seco/ameno — âncora justo, ao contrário dos 30 °C de 29/07.
-  // O alvo 5:30–5:35 segue o mesmo método do teste anterior: começar ~11-16 s/km mais lento que
-  // o resultado esperado e fechar acelerando (em 29/07 largou em 5:45–5:50 e fechou em 5:34).
   {
-    date: '2026-10-07',
-    titulo: 'Tempo Run 4 km — 2ª passada no ritmo de prova',
-    define: 'a confiança no alvo, não os paces',
-    alvo: '6:05–6:20 /km',
-    porque: 'Era o TESTE de 5 km contrarrelógio. Saiu em 24/09, com a revisão dos dois meses: o último estímulo forte foi 05/08 (7 semanas), o treino mais longo desde 03/08 tem 6,1 km e três longões seguidos furaram. Contrarrelógio nessa perna é carga máxima de antepé por um âncora que sairia pessimista e travaria outubro inteiro mais lento. O âncora de 29/07 (5:34/km) segue valendo, e quem decide o alvo da prova agora é a Volta Completa de 02/11, não um teste de 5 km.',
+    date: '2027-06-16',
+    titulo: 'TESTE 5 km — meta do semestre',
+    define: 'o ritmo da prova de 10 km',
+    alvo: 'abaixo de 26:30 (5:18/km)',
+    porque: 'É a meta de 5 km do semestre e define o ritmo da prova de 10 km de 03/07.',
     passos: [
-      ['🦶', 'O pé continua sendo o porteiro', 'Acordou com dor no primeiro passo nesta semana? Então hoje é 5 km fácil, sem faixa de pace. Tempo run não vale uma recaída.'],
-      ['🔥', 'Aquecimento', '10 min de trote leve + 4 × 100 m progressivos.'],
-      ['🎯', '4 km a 6:05–6:20', 'Mesma faixa do checkpoint de 30/09, de propósito: duas exposições ao ritmo de prova valem mais que um máximo isolado. Frases curtas, sem apertar no fim.'],
-      ['🧠', 'A pergunta do dia', 'Ficou mais confortável que em 30/09? Então o alvo está no caminho. Ficou pior, e os dois foram sem dor no pé? O ritmo da prova desce pra 6:40–7:00 e a gente para de fingir.'],
-      ['🧊', 'Desaquecimento', '8–10 min muito leve.'],
+      ['🔥', 'Aquecimento inegociável', '15 min fácil + 4 acelerações.'],
+      ['🐢', 'Km 1 controlado', 'Comece ~5 s/km mais lento que o alvo.'],
+      ['🚀', 'Km 3 em diante: aperta', 'O teste se ganha na segunda metade.'],
     ],
-    vespera: 'Hoje: jantar com carbo e dormir 7–8h. Semana de academia reduzida — o tempo run é a única coisa dura da semana.',
+    vespera: 'Hoje: jantar com carbo e dormir 7–8 h.',
   },
-  // v7.38 (06/11/2026): o dia da prova virou checkpoint para reaproveitar o slot da véspera e o
-  // guia de execução — ele vai largar com o relógio em corrida LIVRE (alerta demais dá ansiedade),
-  // então o plano mora SÓ aqui, para ler antes. `chamada` e `rodape` substituem os textos de
-  // "recalibra os paces", que não fazem sentido numa prova.
   {
-    date: '2026-12-06',
-    titulo: 'Volta da Pampulha 18 km — plano de prova',
-    define: 'a medalha',
-    alvo: 'corre/anda 4:1 · ~7:26/km de média (≈ 2h15)',
-    chamada: 'Objetivo: só completar. O plano de prova — 2 min de leitura antes de largar',
-    porque: 'Um objetivo só: terminar dentro do corte. O corte é 2h30 (regulamento, item 5.c) e vale em QUALQUER ponto do percurso (5.d), então a média precisa ficar abaixo de 8:18/km a prova inteira. O plano é corre/anda 4:1 desde o km 0 mirando ~2h15, o que deixa folga mesmo se o corte for contado das 06h00 e não da sua onda.',
+    date: '2027-07-03',
+    titulo: 'PROVA 10 km — alvo do semestre',
+    define: 'o ponto de partida do 2º semestre',
+    alvo: 'abaixo de 57:00 (5:42/km)',
+    chamada: 'Plano de prova — 2 min de leitura antes de largar',
+    porque: 'A prova que fecha o semestre. Troque a data pela de uma prova real em BH quando se inscrever.',
     passos: [
-      ['☕', 'Antes da largada', 'Café 3h antes, o mesmo do longão de 13 km. Nada novo hoje: roupa, tênis e gel, tudo já testado. Confira sua onda no número de peito e chegue cedo.'],
-      ['🐢', 'Largada no fundo do pelotão', 'Deixe todo mundo passar e ande o primeiro minuto. A adrenalina vai pedir 6:30/km, e é assim que o joelho se queima no km 3.'],
-      ['🔁', '4 min correndo + 1 min andando, desde o km 0', 'Sem alerta no relógio: ande sempre que o tempo de prova chegar num minuto terminado em 4 ou 9 (4, 9, 14, 19…) e volte a correr no minuto seguinte. Correndo a ~7:00, leve. Andando RÁPIDO, braço ativo: é na caminhada que se ganha a folga. A pausa entra antes do cansaço, nunca depois.'],
-      ['🦵', 'Passada curta', 'Passos curtos e rápidos (cadência 165+). Na descida, encurte ainda mais ou ande. Passada longa com cadência baixa foi o que carregou a patela em setembro.'],
-      ['📍', 'Pontos de controle', 'Km 6 ≈ 45 min · km 12 ≈ 1h30 · chegada ≈ 2h15. Passou no km 12 com mais de 1h40? Encurte as caminhadas para 30 s. Não aumente.'],
-      ['💧', 'Água e gel', 'Um gole em todo posto, mesmo sem sede: BH em dezembro esquenta rápido. Gel nos km 6 e 12, como nos longões.'],
-      ['🩹', 'Se o joelho apertar', 'Primeiro passe para 3 min correndo + 1 andando. Continua? 2 + 1. Se a dor mudar o seu jeito de pisar, pare: medalha nenhuma vale meses de fisio.'],
+      ['☕', 'Antes da largada', 'Café 3 h antes, nada novo. Chegue cedo e aqueça 15 min — em 2026 você chegou atrasado e largou com a FC no teto.'],
+      ['🐢', 'Km 1–2 controlados', 'Mire ~5:45. A adrenalina vai pedir 5:20.'],
+      ['🎯', 'Km 3–7 no ritmo', '5:40–5:45, firme.'],
+      ['🚀', 'Km 8–10: aperta', 'Tudo que sobrou.'],
     ],
-    vespera: 'Amanhã é só completar. Jantar com carbo, roupa e número separados, despertador cedo. Leia o plano de prova: 2 minutos.',
-    rodape: 'Terminou? Pega a medalha, bebe água e come alguma coisa. A análise chega sozinha no app.',
+    vespera: 'Amanhã é dia de prova. Jantar com carbo, roupa separada, despertador cedo.',
+    rodape: 'Terminou? A análise chega sozinha no app. Em julho a gente monta o 2º semestre com esse número.',
   },
 ];
 

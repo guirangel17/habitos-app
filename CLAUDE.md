@@ -20,8 +20,11 @@ documentos — não os substitui:
   **doce por ansiedade no trabalho**, **álcool social + efeito dominó da ressaca de 36h**.
 - `Dieta-Resumo-Rapido.md` + `Plano-Nutricional-Completo.md` — 5 refeições/dia,
   tipos de dia por dia da semana, fases do calendário.
-- `plano-hibrido-pampulha.md` — plano híbrido corrida+musculação rumo à
-  **Volta Internacional da Pampulha 18k em 06/12/2026** (o arco narrativo de tudo).
+- `plano-hibrido-pampulha.md` — plano híbrido de 2026, rumo à Volta da Pampulha 18k de 06/12/2026
+  (completada em 2:14:20). **Desde a v8.0 (dez/2026) o arco é o 1º semestre de 2027** (`CICLO` em
+  data.js): academia 4×/sem (meta 4, piso 3) e corrida para baixar 5 e 10 km sem lesão nova; o plano
+  explicado com fontes está em https://claude.ai/artifact/DQwsHciCvVy6XM5Qm9JZn8. A Pampulha de dez/2027
+  só volta ao app no 2º semestre — não reintroduza contagem até ela antes disso.
 
 **Esses MDs são a fonte da verdade e estão com o usuário (cópia local no notebook dele — a VM
 onde o app foi criado foi descomissionada em jul/2026; peça a ele os MDs se precisar).** Os dados deles estão transcritos em `data.js` (cardápio,
@@ -151,13 +154,15 @@ Estes vieram de feedback real do usuário e de um protocolo clínico. Violar qua
    surfada = estrela). `Math.random()` em render é proibido (o jardim mudaria a cada abertura).
 6. **Custo de registro mínimo**: caminho feliz do dia = ~6 toques, zero digitação. Qualquer
    funcionalidade que adicione digitação obrigatória diária vai ser abandonada.
-7. **Gráficos**: nunca dois eixos Y num gráfico; um matiz por série; texto nunca na cor do dado;
+7. **Gráficos** (paleta v8.0: índigo + verde-azulado, validada com o validador da skill dataviz nos
+   dois temas — troca de cor de série = rodar o validador de novo): nunca dois eixos Y num gráfico; um matiz por série; texto nunca na cor do dado;
    tendência > valor bruto. A paleta em `styles.css` foi validada para daltonismo — use os tokens
    (`--serie-1`, `--seq-*`, `--grad`...), não invente hex novos.
 8. **SOS ≠ Registrar**: SOS é "a vontade bateu AGORA" (prevenção, urge surfing de 10 min);
    Registrar é "já aconteceu" (dado). Manter os dois eixos separados e com cross-link.
 9. Estética de referência do usuário: app **SugarCut** (Android) — anéis, gradientes, números
-   grandes, dark. Gradiente da marca: `--grad` (azul→aqua). Ele acha telas cheias de card
+   grandes, dark. Gradiente da marca desde a v8.0: `--grad` (índigo → framboesa); títulos em Outfit
+   (self-hosted em `fonts/`, entra no SHELL do sw.js); ícones da nav em SVG. Ele acha telas cheias de card
    confusas — na dúvida, esconda atrás de 1 toque.
 10. **O voltar do Android fecha uma camada por vez** (sheet/overlay → dia selecionado no
    Treino → aba Hoje → sai do app; padrão Material de bottom nav). Mecânica: entrada-sentinela

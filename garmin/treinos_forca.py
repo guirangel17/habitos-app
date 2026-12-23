@@ -200,3 +200,125 @@ for dt in _semanal(4, "2026-07-10", "2026-11-27"):
 for dt in _semanal(5, "2026-07-11", "2026-11-21"):
     AGENDA_FORCA.append((dt, "SAB Pernas B preventivo"))
 AGENDA_FORCA.sort()
+
+
+# ============================================================================================
+# 2027 — 4 dias, Superior/Inferior 2x por semana (plano de 23/12/2026; ver TODO v8.0).
+# Meta 4, piso 3: se cair um dia, os INFERIORES nunca saem (protegem joelho e pé).
+# Bíceps e tríceps SEMPRE em séries separadas — a academia é cheia, conjugar não funciona.
+# Joelho esquerdo: conflito femoropatelar (RM out/26) + ácido hialurônico em ~16/12/2026.
+# Mapeamentos de exercício só com nomes já aceitos pela Garmin acima; o resto vai só com
+# categoria (ou nada) e o nome real fica na descrição.
+# ============================================================================================
+
+def _leve(nome, exs, descricao):
+    """Variante 'leve': 2 séries por exercício. Adaptação de janeiro e semanas de descarga."""
+    import copy
+    out = []
+    for g in exs:
+        g = copy.deepcopy(g)
+        g["numberOfIterations"] = min(2, g["numberOfIterations"])
+        out.append(g)
+    return treino_forca(nome, out, descricao)
+
+
+def _sup_a():
+    return [
+        ex("Supino reto barra (RIR 1-2)", 4, 8, "BENCH_PRESS", "BARBELL_BENCH_PRESS", 150),
+        ex("Remada curvada ou cavalinho", 4, 8, "ROW", None, 150),
+        ex("Barra fixa ou puxada pesada", 3, 8, "PULL_UP", "LAT_PULLDOWN", 150),
+        ex("Desenvolvimento halteres", 3, 10, "SHOULDER_PRESS", "SEATED_DUMBBELL_SHOULDER_PRESS", 120),
+        ex("Rosca direta", 3, 10, "CURL", "STANDING_DUMBBELL_BICEPS_CURL", 75),
+        ex("Tríceps testa", 3, 10, "TRICEPS_EXTENSION", "DUMBBELL_LYING_TRICEPS_EXTENSION", 75),
+        ex("Pallof press (10/lado) - sai se fizer pilates", 3, 10, "CORE", None, 60),
+    ]
+
+
+def _inf_a():
+    return [
+        ex("Leg press 45 ou V-squat (joelho ~90, sem dor)", 4, 8, "SQUAT", "LEG_PRESS", 180),
+        ex("Elevação pélvica", 4, 8, "HIP_RAISE", "BARBELL_HIP_THRUST_WITH_BENCH", 150),
+        ex("Stiff", 3, 8, "DEADLIFT", "BARBELL_STRAIGHT_LEG_DEADLIFT", 150),
+        ex("Panturrilha em pé PESADA (desce em 3s)", 4, 10, "CALF_RAISE", "STANDING_CALF_RAISE", 90),
+        ex("Abdução de quadril (máquina)", 3, 15, "BANDED_EXERCISES", "LATERAL_BAND_WALKS", 60),
+        ex("Tibial anterior", 2, 18, "CALF_RAISE", "SEATED_DUMBBELL_TOE_RAISE", 60),
+    ]
+
+
+def _sup_b():
+    return [
+        ex("Supino inclinado halteres", 3, 12, "BENCH_PRESS", "INCLINE_DUMBBELL_BENCH_PRESS", 120),
+        ex("Puxada alta pegada neutra", 3, 12, "PULL_UP", "LAT_PULLDOWN", 120),
+        ex("Remada baixa triângulo", 3, 12, "ROW", "SEATED_CABLE_ROW", 120),
+        ex("Crucifixo ou crossover", 2, 15, "FLYE", "CABLE_CROSSOVER", 75),
+        ex("Elevação lateral polia", 4, 15, "LATERAL_RAISE", "ONE_ARM_CABLE_LATERAL_RAISE", 60),
+        ex("Face pull", 2, 15, "ROW", "FACE_PULL", 60),
+        ex("Tríceps corda", 3, 15, "TRICEPS_EXTENSION", "TRICEPS_PRESSDOWN", 60),
+        ex("Rosca martelo", 3, 15, "CURL", "DUMBBELL_HAMMER_CURL", 60),
+    ]
+
+
+def _inf_b():
+    return [
+        ex("Búlgaro (ou step-up se o joelho reclamar)", 3, 10, "LUNGE", "DUMBBELL_BULGARIAN_SPLIT_SQUAT", 120),
+        ex("Cadeira flexora", 3, 12, "LEG_CURL", "LEG_CURL", 90),
+        ex("Cadeira extensora SÓ de 90 a 45 graus (pula se doer)", 3, 15, None, None, 75),
+        ex("Panturrilha sentado (sóleo)", 4, 15, "CALF_RAISE", "SEATED_CALF_RAISE", 60),
+        ex("Calcanhar c/ toalha sob os dedos 3s-2s-3s (cada perna)", 3, 10, "CALF_RAISE", "STANDING_CALF_RAISE", 60),
+        ex("Copenhagen joelho apoiado (20-30s/lado)", 3, None, "PLANK", "SIDE_PLANK", 60, tempo_s=30),
+        ex("Prancha lateral c/ abdução (30s/lado) - sai se pilates", 3, None, "PLANK", "SIDE_PLANK", 60, tempo_s=30),
+    ]
+
+
+# Retorno pós-infiltração (ácido hialurônico, joelho esquerdo): até a corrida voltar em
+# janeiro, perna só com o que não carrega a patela. Fora: leg press, búlgaro, extensora.
+def _inf_joelho():
+    return [
+        ex("Abdução de quadril (máquina)", 3, 15, "BANDED_EXERCISES", "LATERAL_BAND_WALKS", 60),
+        ex("Elevação pélvica LEVE", 2, 12, "HIP_RAISE", "BARBELL_HIP_THRUST_WITH_BENCH", 90),
+        ex("Cadeira flexora", 2, 12, "LEG_CURL", "LEG_CURL", 75),
+        ex("Stiff leve (halteres)", 2, 10, "DEADLIFT", "BARBELL_STRAIGHT_LEG_DEADLIFT", 90),
+        ex("Panturrilha em pé (desce em 3s)", 3, 12, "CALF_RAISE", "STANDING_CALF_RAISE", 60),
+        ex("Calcanhar c/ toalha sob os dedos (cada perna)", 2, 10, "CALF_RAISE", "STANDING_CALF_RAISE", 60),
+        ex("Tibial anterior", 2, 18, "CALF_RAISE", "SEATED_DUMBBELL_TOE_RAISE", 60),
+        ex("Copenhagen joelho apoiado (20s/lado)", 2, None, "PLANK", "SIDE_PLANK", 60, tempo_s=20),
+    ]
+
+
+CATALOGO_FORCA.update({
+    "27 Superior A": treino_forca("27 Superior A", _sup_a(), "Força 6-8, RIR 1-2. Bíceps e tríceps separados"),
+    "27 Inferior A": treino_forca("27 Inferior A", _inf_a(), "Força + joelho, RIR 2. Depois da corrida (>=6h ideal). Regra da dor: até 3/10"),
+    "27 Superior B": treino_forca("27 Superior B", _sup_b(), "Hipertrofia 10-15, RIR 1-2. Antes do social de quinta"),
+    "27 Inferior B": treino_forca("27 Inferior B", _inf_b(), "Hipertrofia + blindagem pé/joelho, RIR 2-3. 72h até o longão"),
+    "27 Superior A leve": _leve("27 Superior A leve", _sup_a(), "2 séries, RIR 3-4 (adaptação/descarga)"),
+    "27 Inferior A leve": _leve("27 Inferior A leve", _inf_a(), "2 séries, RIR 3-4 (adaptação/descarga). Leg press leve e raso"),
+    "27 Superior B leve": _leve("27 Superior B leve", _sup_b(), "2 séries, RIR 3-4 (adaptação/descarga)"),
+    "27 Inferior B leve": _leve("27 Inferior B leve", _inf_b(), "2 séries, RIR 3-4 (adaptação/descarga). Extensora e búlgaro só sem dor"),
+    "27 Inferior JOELHO (pos-infiltracao)": treino_forca("27 Inferior JOELHO (pos-infiltracao)", _inf_joelho(),
+        "Joelho esquerdo infiltrado (~16/12). RIR 3-4. Sem leg press, búlgaro nem extensora"),
+})
+
+# Semanas "leves": adaptação (04/01 e 11/01) e descargas (Carnaval 08/02, 05/04, 31/05, 05/07).
+SEMANAS_LEVES_2027 = ["2027-01-04", "2027-01-11", "2027-02-08", "2027-04-05", "2027-05-31", "2027-07-05"]
+
+
+def _agenda_2027():
+    ag = [
+        ("2026-12-23", "27 Inferior JOELHO (pos-infiltracao)"),
+        ("2026-12-29", "27 Superior A leve"),
+        ("2026-12-30", "27 Inferior JOELHO (pos-infiltracao)"),
+        ("2026-12-31", "27 Superior B leve"),
+        # sexta 01/01 é feriado: o Inferior B da semana vai pro sábado 02/01, versão joelho
+        ("2027-01-02", "27 Inferior JOELHO (pos-infiltracao)"),
+    ]
+    seg = date(2027, 1, 4)
+    while seg <= date(2027, 7, 26):
+        leve = seg.isoformat() in SEMANAS_LEVES_2027
+        suf = " leve" if leve else ""
+        for off, nome in ((1, "27 Superior A"), (2, "27 Inferior A"), (3, "27 Superior B"), (4, "27 Inferior B")):
+            ag.append(((seg + timedelta(days=off)).isoformat(), nome + suf))
+        seg += timedelta(weeks=1)
+    return ag
+
+
+AGENDA_FORCA_2027 = _agenda_2027()

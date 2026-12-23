@@ -749,3 +749,37 @@ Fisio de segunda a quinta nesta semana (fortalecimento).
 - **Ainda em 30/11**: com sinusite (congestão, sem febre), o teste de 4 km foi pra **terça 01/12** e o
   Empurrar veio pra segunda. Academia da semana: só a parte de cima e leve (60–70% da carga, 2 séries).
   Pernas de quinta e Upper C de sexta saem.
+
+# Feito na v8.0 (dez/2026) — 2027: academia 4×, corrida até julho, cara nova
+
+Pedido em 23/12/2026: academia de 5 para 4 dias (faltou muito em 2026: 92 sessões jan–nov ≈ 1,9/sem),
+foco em hipertrofia + prevenção de lesão; sem meia em 2027; meta do semestre = baixar 5 e 10 km sem lesão;
+Pampulha (dez/2027, abaixo de 2h) só volta ao app no 2º semestre. Plano explicado em
+https://claude.ai/artifact/DQwsHciCvVy6XM5Qm9JZn8 (fontes lá).
+
+- **Academia** (`GYM_POR_DIA`/`GYM_TREINOS`): Superior A (ter, força 6-8) · Inferior A (qua, força +
+  joelho, em outro turno da corrida) · Superior B (qui, hipertrofia, antes do social das 20:30) ·
+  Inferior B (sex, hipertrofia + pé, 72 h antes do longão). **Meta 4, piso 3** — os inferiores nunca
+  saem. **Bíceps e tríceps sempre em séries separadas** (academia cheia — pedido dele).
+- **`GYM_FASES`** substitui `GYM_PERNA_FASES`: fases por data E dia da semana. "Joelho —
+  pós-infiltração" (ácido hialurônico no joelho esquerdo ~16/12, corrida liberada em janeiro) até 03/01;
+  adaptação (2 séries) até 17/01; descargas 08/02, 05/04, 31/05, 05/07. `exercicios: null` = lista do dia
+  com 2 séries (mesma variante "leve" do relógio).
+- **`CICLO`** (data.js) + `D.blocoDoCiclo`: Retorno → Base aeróbica → Desenvolvimento → Específico 5–10 km
+  → Transição. Checkpoints novos: TESTE 5 km 10/03, TESTE 10 km 05/05, TESTE 5 km 16/06, PROVA 10 km 03/07.
+- **Corridas 2027** (89): longão seg, quarta, social qui. Gerado de `garmin/treinos_corrida_2027.py`.
+  Teste novo garante a **regra dos 10%** (nenhum longão >10% do maior dos 30 dias anteriores).
+  Cronograma e `corridasStats` mostram só o ciclo; 2026 continua em `CORRIDAS` como histórico.
+- **Sem Pampulha**: strip da Hoje virou o **card da Semana** (bloco + 7 dias com quadradinho de corrida e
+  bolinha de academia + placar "X/4 · piso 3" + próximo teste + % do semestre). Hero da Evolução virou o
+  semestre em blocos + metas. Projeção 18k some até 05/07/2027. `fase()` parou de ficar presa em "prova".
+  Prompts da IA (semana, corrida e força) reescritos para 2027.
+- **Grade FORÇA**: 4 colunas (Ter–Sex) e estado `piso` (3/4 = "·").
+- **Repaginação**: paleta índigo `#5146e0`/`#8b85f5` + verde-azulado `#0f9488`/`#22b39c` (validada para
+  daltonismo nos dois temas com o validador da skill dataviz), marca = gradiente índigo → framboesa,
+  fonte Outfit self-hosted (`fonts/outfit.woff2`, OFL) nos títulos, cards com raio 20, títulos de card
+  em caixa normal, nav em doca flutuante com ícones SVG, engrenagem em SVG.
+- **Relógio**: `garmin/criar_2027.py` criou 9 treinos de força + 44 de corrida e agendou 125 + 89 datas
+  (23/12/2026 → 30/07/2027). Fácil por FC (120–152), qualidade com pace placeholder (R5 = 5:34) —
+  depois do teste de 10/03: editar R5 em `treinos_corrida_2027.py` + `CORRIDA_GUIA` e rodar
+  `python criar_2027.py --atualizar`.

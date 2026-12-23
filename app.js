@@ -1,12 +1,12 @@
 // Rotina — painel de execução do Protocolo de Hábitos
-const VERSAO_APP = '7.41'; // manter em sincronia com VERSAO do sw.js
+const VERSAO_APP = '8.0'; // manter em sincronia com VERSAO do sw.js
 // chave pública VAPID (não é secreta — a privada mora só no Secret VAPID_PRIVATE_KEY do repo)
 const VAPID_PUBLIC_KEY = 'BL_iF6KiwVFtImwEIwv1ew0dDN1djLynA-IYKh_73TNft_74xUDhGiTLNIhYDyvSAaix-jU9Y9qj4Igf2yyTSgI';
 import {
   REFEICOES, MEAL_IDS, TIPO_POR_DIA_SEMANA, METAS_DIA, TREINO_POR_DIA, GATILHOS,
   SOS_SCRIPTS, RESSACA_PASSOS, PROVA, FIM_DEFICIT, METAS_30D,
   FRASE_IDENTIDADE, AJUSTES_AMBIENTE, HORARIOS_SAIDA,
-  CORRIDAS, TIPO_CORRIDA_ICONE, GYM_FASE_POR_MES, CORRIDA_GUIA, CHECKPOINTS, VIAGEM_GUIA,
+  CORRIDAS, TIPO_CORRIDA_ICONE, GYM_FASE_POR_MES, CORRIDA_GUIA, CHECKPOINTS, VIAGEM_GUIA, CICLO,
   PROMESSA, PROMESSA_BENEFICIOS,
 } from './data.js';
 import * as D from './derive.js';
@@ -18,7 +18,7 @@ const params = new URLSearchParams(location.search);
 function aplicarTema(v) {
   if (v && v !== 'auto') document.documentElement.dataset.tema = v;
   else delete document.documentElement.dataset.tema;
-  const cores = { dark: '#0d0d0d', light: '#f9f9f7' };
+  const cores = { dark: '#0e0d12', light: '#f6f4f1' };
   document.querySelectorAll('meta[name="theme-color"]').forEach((mt) => {
     if (v && v !== 'auto') mt.setAttribute('content', cores[v]);
     else mt.setAttribute('content', (mt.getAttribute('media') || '').includes('dark') ? cores.dark : cores.light);
@@ -285,7 +285,7 @@ function renderHoje(root) {
     const txt = ab.verdesSeguidas >= 2 ? `${ab.verdesSeguidas} semanas verdes seguidas — ${abre}.`
       : ab.verdeAnterior ? `semana verde fechada ✓ — ${abre}.`
       : `placar novo, 0 a 0 — ${abre}.`;
-    root.append(el(`<div class="linha-streaks linha-fresh">🌅 <span><b>Semana nova</b> <small>(${ab.restantes} até a Pampulha)</small> — ${esc(txt)}</span></div>`));
+    root.append(el(`<div class="linha-streaks linha-fresh">🌅 <span><b>Semana nova</b> <small>(${esc(ab.bloco.nome)} · semana ${ab.bloco.semana} de ${ab.bloco.semanas})</small> — ${esc(txt)}</span></div>`));
   }
 
   // ---- treino de hoje: check por modalidade + atalho para a aba ----
@@ -351,7 +351,7 @@ function renderHoje(root) {
     taWrap.append(el(`<div class="tempo-anel" data-tipo="${type}">
       <svg viewBox="0 0 120 120" class="ta-svg" aria-hidden="true">
         <defs><linearGradient id="gradHoje${i}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#3987e5"/><stop offset="100%" stop-color="#1baf7a"/>
+          <stop offset="0%" stop-color="#6158e6"/><stop offset="55%" stop-color="#9b3fc4"/><stop offset="100%" stop-color="#e5486b"/>
         </linearGradient></defs>
         <circle cx="60" cy="60" r="52" fill="none" stroke="var(--grid)" stroke-width="7"/>
         <circle class="ta-prog" cx="60" cy="60" r="52" fill="none" stroke="url(#gradHoje${i})" stroke-width="7"
@@ -370,16 +370,10 @@ function renderHoje(root) {
   iniciarTickHoje();
   }
 
-  // ---- o objetivo sempre à vista: strip da prova ----
-  const iniPlano = st.settings.startKey || key;
-  const pct = Math.min(100, Math.max(0, Math.round((D.diffDays(iniPlano, key) / Math.max(1, D.diffDays(iniPlano, PROVA))) * 100)));
-  const strip = el(`<button class="card card-pampulha">
-    <div class="cp-topo"><span>🏁 Volta da Pampulha 18k</span><b class="num">${D.semanasAteProva(key)} semanas</b></div>
-    <div class="cp-barra"><span style="width:${pct}%"></span></div>
-    <div class="cp-sub"><span>${pct}% do caminho percorrido</span><span>06/12/2026</span></div>
-  </button>`);
-  strip.onclick = () => { diaTreinoSel = null; abaAtiva = 'evolucao'; render(); };
-  root.append(strip);
+  // ---- a semana à vista (v8.0): substitui a strip da Pampulha. A meta de 2027 é constância —
+  // academia 4×/sem com piso de 3 — então o objetivo que fica sempre visível é a SEMANA, com o
+  // bloco do semestre e o próximo teste. Toque → aba Treino.
+  root.append(cardSemana(st, key));
 
   // ---- peso contextual: só de manhã, sem registro hoje ----
   const pesos = D.serie(st.events, 'weight');
@@ -400,6 +394,39 @@ function renderHoje(root) {
 }
 
 // slot contextual — renderiza no máximo UM card, por prioridade
+// ---- card da SEMANA (v8.0) — o objetivo de 2027 à vista na Hoje ----
+// Um quadradinho por corrida e uma bolinha por academia em cada dia; gradiente = feito. Nada
+// vira vermelho (princípio 1): o que passou sem check fica cinza. Meta 4, piso 3 na academia.
+function cardSemana(st, key) {
+  const sem = D.semanaTreino(st.events, key, viagensCfg());
+  const bc = D.blocoDoCiclo(key);
+  const LET = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  const pt = (d, kind) => {
+    if (!d.plano[kind]) return '';
+    const est = d.feito[kind] ? 'feito' : d.viagem ? 'viagem' : D.foiPulado(st.events, d.date, kind) ? 'pulado' : d.date < key ? 'perdido' : '';
+    return `<span class="cs-pt ${kind} ${est}"></span>`;
+  };
+  const piso = Math.min(3, sem.gymPlan);
+  const gymTxt = sem.gymPlan === 0 ? 'sem academia no plano'
+    : sem.gymFeito >= sem.gymPlan ? '<span class="ok">semana completa ✓</span>'
+    : sem.gymFeito >= piso ? '<span class="ok">piso batido ✓</span>'
+    : `piso ${piso}`;
+  const cp = bc.checkpoint;
+  const cpTxt = cp ? `🎯 ${esc(cp.titulo.split(' — ')[0])} ${bc.diasAteCheckpoint === 0 ? 'é hoje' : bc.diasAteCheckpoint === 1 ? 'é amanhã' : `em ${bc.diasAteCheckpoint} dias`}` : '';
+  const card = el(`<button class="card card-semana" aria-label="abrir a semana na aba Treino">
+    <div class="cs-topo"><span class="cs-bloco">${esc(bc.nome)}</span><span class="cs-sem num">semana ${bc.semana} de ${bc.semanas}</span></div>
+    <div class="cs-dias">${sem.dias.map((d, i) => `<div class="cs-dia ${d.date === key ? 'hoje' : ''}"><span class="l">${LET[i]}</span><span class="cs-pts">${pt(d, 'corrida')}${pt(d, 'gym')}</span></div>`).join('')}</div>
+    <div class="cs-placar">
+      <span><b class="num">${sem.gymFeito}/${sem.gymPlan}</b> academia · ${gymTxt}</span>
+      ${sem.corridaPlan ? `<span><b class="num">${sem.corridaFeita}/${sem.corridaPlan}</b> ${plural(sem.corridaPlan, 'corrida', 'corridas')}</span>` : '<span>sem corrida nesta semana</span>'}
+    </div>
+    ${cp ? `<div class="cs-cp"><span>${cpTxt}</span><span class="barra"><i style="width:${bc.pct}%"></i></span><span class="num" style="color:var(--muted)">${bc.pct}%</span></div>` : ''}
+    <div class="cs-legenda"><span><span class="cs-pt corrida feito"></span>corrida</span><span><span class="cs-pt feito"></span>academia</span><span>% = semestre</span></div>
+  </button>`);
+  card.onclick = () => { diaTreinoSel = null; semTreinoIni = null; abaAtiva = 'treino'; render(); };
+  return card;
+}
+
 function slotContextual(st, key) {
   const horaAgora = agora().getHours();
 
@@ -789,7 +816,7 @@ function sheetContrato(key) {
     snackbar(`Contrato fechado: ${drinks} drinks, volta ${hora}. O placar fica na tela Hoje.`);
   };
   box.querySelector('#share').onclick = async () => {
-    const texto = `Contrato da noite: hoje são ${drinks} drinks e volto ${hora === 'sem limite' ? 'quando der' : 'até ' + hora}. Tô treinando pra Pampulha 🌊 Me cobra!`;
+    const texto = `Contrato da noite: hoje são ${drinks} drinks e volto ${hora === 'sem limite' ? 'quando der' : 'até ' + hora}. Tô no meio do bloco de treino 🏃 Me cobra!`;
     try { await navigator.share({ text: texto }); } catch { /* cancelado */ }
   };
   abrirSheet(box);
@@ -1286,7 +1313,7 @@ function sheetCheckpoint(cp) {
     <p class="detalhe-fase">${esc(cp.porque)}</p>
     <div class="exercicios">${cp.passos.map(([ic, t, d]) => `
       <div class="exercicio"><span class="ex-num">${ic}</span><span class="ex-nome">${esc(t)}<small>${esc(d)}</small></span></div>`).join('')}</div>
-    <p style="font-size:.78rem;color:var(--muted);margin-top:12px;line-height:1.45">${esc(cp.rodape || `Terminou? A análise chega sozinha no app (✨ no cronograma) e ${cp.define} se recalibram a partir do resultado — inclusive a projeção da Pampulha na Evolução.`)}</p>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:12px;line-height:1.45">${esc(cp.rodape || `Terminou? A análise chega sozinha no app (✨ no cronograma) e ${cp.define} se recalibram a partir do resultado.`)}</p>
   </div>`);
   abrirSheet(box);
 }
@@ -1630,7 +1657,7 @@ function renderTreino(root) {
 
   // cronograma completo de corridas
   const stats = D.corridasStats(st.events, key);
-  const cardCron = el(`<div class="card"><h2>Cronograma de corridas <small>· ${stats.feitas}/${stats.passadas} feitas até hoje · ${stats.total} até a prova</small></h2>
+  const cardCron = el(`<div class="card"><h2>Cronograma de corridas <small>· ${stats.feitas}/${stats.passadas} feitas até hoje · ${stats.total} no semestre</small></h2>
     <div class="cronograma" id="cron"></div></div>`);
   const cron = cardCron.querySelector('#cron');
   const feitasCorrida = new Map();
@@ -1638,11 +1665,11 @@ function renderTreino(root) {
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   let mesAtual = '';
   let alvoScroll = null;
-  for (const [data, tipo, nome] of CORRIDAS) {
+  for (const [data, tipo, nome] of CORRIDAS.filter(([d]) => d >= CICLO.ini)) { // v8.0: só o ciclo atual
     const mes = MESES[D.parseKey(data).getMonth()];
     if (mes !== mesAtual) {
       mesAtual = mes;
-      cron.append(el(`<div class="cron-mes">${mes}/26</div>`));
+      cron.append(el(`<div class="cron-mes">${mes}/${data.slice(2, 4)}</div>`));
     }
     const ok = !!feitasCorrida.get(data);
     const passada = data < key;
@@ -1713,7 +1740,7 @@ function sheetTreinoDetalhe(kind, plano, key) {
       </div>`}</div>`);
     // checkpoint do plano: o sheet do dia ganha o guia de execução completo
     if (cp) {
-      const b = el(`<button class="acao-primaria" style="margin-top:12px">${cp.date === PROVA ? '🏁 Plano de prova — leia antes de largar ›' : '🎯 Plano do checkpoint — como executar ›'}</button>`);
+      const b = el(`<button class="acao-primaria" style="margin-top:12px">${cp.date === PROVA || cp.titulo.startsWith('PROVA') ? '🏁 Plano de prova — leia antes de largar ›' : '🎯 Plano do checkpoint — como executar ›'}</button>`);
       b.onclick = () => sheetCheckpoint(cp);
       box.append(b);
     }
@@ -1924,7 +1951,7 @@ function contadoresOverlay() {
     const box = el(`<div class="anel-card">
       <svg viewBox="0 0 200 200" class="anel-svg">
         <defs><linearGradient id="grad${i}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#3987e5"/><stop offset="100%" stop-color="#1baf7a"/>
+          <stop offset="0%" stop-color="#6158e6"/><stop offset="55%" stop-color="#9b3fc4"/><stop offset="100%" stop-color="#e5486b"/>
         </linearGradient></defs>
         <circle cx="100" cy="100" r="86" fill="none" stroke="var(--grid)" stroke-width="10"/>
         <circle class="anel-prog" cx="100" cy="100" r="86" fill="none" stroke="url(#grad${i})" stroke-width="10"
@@ -2025,7 +2052,7 @@ function cardPromessa(p, key) {
       <div class="tempo-anel pr-anel">
         <svg viewBox="0 0 120 120" class="ta-svg" aria-hidden="true">
           <defs><linearGradient id="gradPromessa" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#3987e5"/><stop offset="100%" stop-color="#1baf7a"/>
+            <stop offset="0%" stop-color="#6158e6"/><stop offset="55%" stop-color="#9b3fc4"/><stop offset="100%" stop-color="#e5486b"/>
           </linearGradient></defs>
           <circle cx="60" cy="60" r="52" fill="none" stroke="var(--grid)" stroke-width="7"/>
           <circle class="ta-prog" cx="60" cy="60" r="52" fill="none" stroke="url(#gradPromessa)" stroke-width="7"
@@ -2167,7 +2194,7 @@ function promessaOverlay() {
     <div class="anel-card">
       <svg viewBox="0 0 200 200" class="anel-svg">
         <defs><linearGradient id="gradPrOv" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#3987e5"/><stop offset="100%" stop-color="#1baf7a"/>
+          <stop offset="0%" stop-color="#6158e6"/><stop offset="55%" stop-color="#9b3fc4"/><stop offset="100%" stop-color="#e5486b"/>
         </linearGradient></defs>
         <circle cx="100" cy="100" r="86" fill="none" stroke="var(--grid)" stroke-width="10"/>
         <circle class="anel-prog" cx="100" cy="100" r="86" fill="none" stroke="url(#gradPrOv)" stroke-width="10"
@@ -2374,7 +2401,7 @@ function wizardRevisao(semanaIni, passoInicial = 0) {
       btn.onclick = () => {
         S.addEvent({ type: 'review', week: semanaIni, nota: nota || null, ajuste });
         fecharSOS();
-        snackbar('Semana revisada. A rota até a Pampulha ganhou um segmento.');
+        snackbar('Semana revisada. Mais um segmento no semestre.');
         // fecha o loop: a semana revisada ganha a leitura da IA sozinha (silenciosa — se a
         // chave não existe ou a rede falha, o histórico segue com o narrador determinístico)
         if (chaveIA()) {
@@ -2395,18 +2422,25 @@ function renderEvolucao(root) {
   const st = S.getState();
   const key = hojeKey();
   const fase = D.fase(key);
-  const faseTxt = { deficit: `cutting leve até ${fmtData(FIM_DEFICIT)} · depois manutenção`, manutencao: 'manutenção — pico de corrida', carga: '★ semana da prova — carga de carbo', prova: '🏁 dia de prova' }[fase];
+  const faseTxt = { deficit: `cutting leve até ${fmtData(FIM_DEFICIT)} · depois manutenção`, manutencao: 'manutenção', carga: 'carga de carbo', prova: 'dia de prova' }[fase];
 
-  // hero: rumo à Pampulha (mesma linguagem visual do hero da home)
-  root.append(el(`<div class="card hero-refeicao hero-evo">
-    <div class="hero-rotulo">RUMO À PAMPULHA · 06/12</div>
-    <h1>${D.semanasAteProva(key)} <span class="hora">semanas restantes</span></h1>
-    <p class="ajuste-dia">${esc(faseTxt)}</p>
-    <div class="grafico-wrap" style="margin-top:8px">${rotaSVG(st, key)}</div>
-    <div class="legenda">
-      <span class="item"><span class="faixa" style="background:var(--serie-1)"></span>semana fechada</span>
-      <span class="item"><span class="ponto" style="background:var(--serie-1)"></span>você está aqui</span>
-    </div>
+  // hero (v8.0): o semestre em blocos — substitui "rumo à Pampulha". A Pampulha de dez/2027 só
+  // volta no 2º semestre (decisão dele).
+  const bc = D.blocoDoCiclo(key);
+  const totalCiclo = D.diffDays(CICLO.ini, CICLO.fim);
+  root.append(el(`<div class="card hero-refeicao hero-evo evo-ciclo">
+    <div class="hero-rotulo">${esc(CICLO.nome.toUpperCase())}</div>
+    <h1>${esc(bc.nome)} <span class="hora">semana ${bc.semana} de ${bc.semanas}</span></h1>
+    <p class="ajuste-dia">${esc(bc.objetivo)}${fase !== 'deficit' ? ` · dieta: ${esc(faseTxt)}` : ''}</p>
+    <div class="ciclo-blocos">${CICLO.blocos.map(([ini, fim], i) => {
+      const w = ((D.diffDays(ini, fim) + 1) / totalCiclo * 100).toFixed(1);
+      const est = i < bc.idx ? 'feito' : i === bc.idx ? 'atual' : '';
+      const dentro = i === bc.idx ? Math.min(100, Math.max(4, (D.diffDays(ini, key) + 1) / (D.diffDays(ini, fim) + 1) * 100)) : 0;
+      return `<span class="b ${est}" style="flex:${w} 1 0">${est === 'atual' ? `<i style="width:${dentro.toFixed(0)}%"></i>` : ''}</span>`;
+    }).join('')}</div>
+    <div class="ciclo-nomes">${CICLO.blocos.map(([ini, fim, nome], i) => `<span class="${i === bc.idx ? 'atual' : ''}" style="flex:${((D.diffDays(ini, fim) + 1) / totalCiclo * 100).toFixed(1)} 1 0">${(D.diffDays(ini, fim) + 1) / totalCiclo < 0.08 ? '' : esc(nome)}</span>`).join('')}</div>
+    <div class="grafico-wrap" style="margin-top:12px">${rotaSVG(st, key)}</div>
+    <div class="ciclo-metas">${CICLO.metas.map(([k, v, sub]) => `<div><p class="k">${esc(k)}</p><b>${esc(v)}</b><span>${esc(sub)}</span></div>`).join('')}</div>
   </div>`));
 
   // jardim do tempo limpo (toque → contadores ao vivo)
@@ -2518,22 +2552,23 @@ function renderEvolucao(root) {
     if (tend.kmSemanas?.length) {
       root.append(el(`<div class="card"><h2>Volume semanal <small>· últimas 12 semanas · social conta</small></h2>
         <div class="grafico-wrap">${graficoVolume(tend.kmSemanas)}</div>
-        <p style="font-size:.75rem;color:var(--muted);margin-top:8px">Base pros 18 km se constrói com semanas parecidas, não com picos. Média (4 sem): <b class="num" style="color:var(--ink)">${String(tend.kmPorSemana4Sem ?? '–').replace('.', ',')} km</b>.</p>
+        <p style="font-size:.75rem;color:var(--muted);margin-top:8px">A base se constrói com semanas parecidas, não com picos (regra dos 10%). Média (4 sem): <b class="num" style="color:var(--ink)">${String(tend.kmPorSemana4Sem ?? '–').replace('.', ',')} km</b>.</p>
       </div>`));
     }
 
     // progressão do longão: a maior corrida de cada mês, com a régua da prova
     if (tend.longaoMes?.length >= 2) {
-      const escala = Math.max(18, ...tend.longaoMes.map((m) => m.km)) * 1.08;
+      const ALVO_LONGAO = 13; // v8.0: maior longão do 1º semestre de 2027 (era a régua dos 18 km da prova)
+      const escala = Math.max(ALVO_LONGAO, ...tend.longaoMes.map((m) => m.km)) * 1.08;
       const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
       root.append(el(`<div class="card"><h2>Longão do mês <small>· a maior corrida de cada mês</small></h2>
-        <div class="longoes" style="--prova:${(18 / escala).toFixed(3)}">
+        <div class="longoes" style="--prova:${(ALVO_LONGAO / escala).toFixed(3)}">
           ${tend.longaoMes.map((m) => `<div class="longao-linha">
             <span class="longao-mes">${MES[+m.mes.slice(5) - 1]}</span>
             <span class="longao-trilho"><i style="width:${(m.km / escala * 100).toFixed(1)}%"></i></span>
             <b class="num">${String(m.km).replace('.', ',')}</b>
           </div>`).join('')}
-          <div class="longao-prova num">18 km · prova</div>
+          <div class="longao-prova num">${ALVO_LONGAO} km · maior longão do semestre</div>
         </div>
       </div>`));
     }
@@ -2555,13 +2590,13 @@ function renderEvolucao(root) {
               ? `<span class="num"><b>${run.paceMedio}/km</b>${run.fcMedia ? ` · FC ${run.fcMedia}` : ''} <small style="color:var(--muted)">alvo ${esc(cp.alvo)}</small></span>`
               : `<span style="color:var(--muted);font-size:.78rem">alvo ${esc(cp.alvo)}</span>`}
           </div>`).join('')}
-          <div class="rev-metrica"><span>🏁 ${fmtData(PROVA)} · VOLTA DA PAMPULHA 18k</span><span style="color:var(--muted);font-size:.78rem">completar · ~2h15 (corte 2h30)</span></div>
         </div>
       </div>`));
     }
 
     // projeção da prova: Riegel do melhor esforço recente — recalibra sozinha a cada teste
-    if (tend.projecao18k) {
+    // v8.0: a projeção dos 18 km sai de cena até o 2º semestre (a Pampulha não é alvo agora)
+    if (tend.projecao18k && key >= '2027-07-05') {
       const pj = tend.projecao18k;
       const proxCp = CHECKPOINTS.find((c) => c.date > key);
       root.append(el(`<div class="card"><h2>Projeção Pampulha 18k <small>· se a prova fosse hoje</small></h2>
@@ -2582,15 +2617,15 @@ function renderEvolucao(root) {
     root.append(el('<div class="secao">FORÇA</div>'));
     const nSem = Math.min(16, Math.floor(D.diffDays(limiteSemanaTreino(key), D.inicioSemana(key)) / 7) + 1);
     const gf = D.gradeForca(st.events, key, nSem, forcasGarmin, viagensCfg());
-    const cardFor = el(`<div class="card"><h2>Musculação por semana <small>· Ter–Sáb · toque numa semana para abrir na aba Treino</small></h2>
-      <div class="for-cab"><span></span>${['T', 'Q', 'Q', 'S', 'S'].map((l) => `<span>${l}</span>`).join('')}<span></span></div>
+    const cardFor = el(`<div class="card"><h2>Musculação por semana <small>· Ter–Sex · meta 4, piso 3 · toque para abrir</small></h2>
+      <div class="for-cab"><span></span>${['T', 'Q', 'Q', 'S'].map((l) => `<span>${l}</span>`).join('')}<span></span></div>
       <div class="for-linhas"></div></div>`);
     const linhas = cardFor.querySelector('.for-linhas');
     for (const s of gf) {
       const row = el(`<button class="for-sem" aria-label="abrir a semana de ${fmtData(s.ini)} na aba Treino">
         <span class="const-label num">${fmtData(s.ini)}</span>
         ${s.dias.map((d) => `<span class="cel ${d.estado}">${d.estado === 'evidencia' ? '✨' : d.estado === 'viagem' ? '✈️' : ''}</span>`).join('')}
-        <span class="const-total num ${s.completa ? 'verde' : ''}">${s.plan === 0 ? '✈️' : `${s.feitos}/${s.plan}${s.completa ? ' ✓' : ''}`}</span>
+        <span class="const-total num ${s.completa ? 'verde' : s.piso ? 'piso' : ''}">${s.plan === 0 ? '✈️' : `${s.feitos}/${s.plan}${s.completa ? ' ✓' : s.piso ? ' ·' : ''}`}</span>
       </button>`);
       row.onclick = () => { // mesma mecânica dos botões da nav — render() re-arma o protegerVoltar
         semTreinoIni = s.ini === D.inicioSemana(key) ? null : s.ini;
@@ -2668,8 +2703,9 @@ function renderEvolucao(root) {
 
 // timeline horizontal: início do uso → prova, com marcos fixos e semanas pintadas
 function rotaSVG(st, key) {
-  const ini = D.inicioSemana(st.settings.startKey || key);
-  const fim = PROVA;
+  // v8.0: a rota é o semestre (CICLO), com os checkpoints como marcos
+  const ini = CICLO.ini;
+  const fim = CICLO.fim;
   const total = Math.max(1, D.diffDays(ini, fim));
   const w = 420, h = 84, padX = 14, y = 44;
   const x = (dk) => padX + (Math.min(Math.max(D.diffDays(ini, dk), 0), total) / total) * (w - 2 * padX);
@@ -2689,9 +2725,7 @@ function rotaSVG(st, key) {
 
   const marcos = [
     [ini, 'início', 'baixo'],
-    [FIM_DEFICIT, 'fim do déficit', 'cima'],
-    ['2026-12-04', 'carga', 'baixo'],
-    [fim, '🏁 prova 06/12', 'cima'],
+    ...CHECKPOINTS.map((c, i) => [c.date, c.titulo.startsWith('PROVA') ? '🏅 10 km' : c.titulo.includes('10 km') ? 'teste 10k' : 'teste 5k', i % 2 ? 'baixo' : 'cima']),
   ];
   let marcosSVG = '';
   for (const [dk, nome, pos] of marcos) {
@@ -2906,7 +2940,7 @@ function textoResumoMensal(st, key) {
   const t = dadosHistorico?.tendencias;
   if (t?.efAtual && t?.efHa8Sem) linhas.push(`⚡ Eficiência aeróbica: ${v(t.efAtual, 2)} m/bat (há 8 sem: ${v(t.efHa8Sem, 2)})`);
   if (r.pesoDelta !== null) linhas.push(`⚖️ Peso: ${r.pesoDelta > 0 ? '+' : ''}${v(r.pesoDelta)} kg no mês (média 7d)`);
-  linhas.push(`🏁 Volta da Pampulha: faltam ${D.semanasAteProva(key)} semanas`);
+  { const bc = D.blocoDoCiclo(key); linhas.push(`🧱 ${bc.nome} · semana ${bc.semana} de ${bc.semanas}${bc.checkpoint ? ` · próximo teste: ${bc.checkpoint.titulo.split(' — ')[0]} (${fmtData(bc.checkpoint.date)})` : ''}`); }
   return linhas.join('\n');
 }
 
@@ -2953,7 +2987,7 @@ const FRASE_DESTAQUE = {
 // MUDA (nunca vira derrota) — é o mesmo espírito do never miss twice aplicado à semana.
 const FRASE_ALAVANCA = {
   fechar_verde: (d) => `Faltam <b>${d.faltam} ${plural(d.faltam, 'refeição', 'refeições')}</b> registradas${d.treinosRestantes ? ` e ${d.treinosRestantes} ${plural(d.treinosRestantes, 'treino', 'treinos')}` : ''} pra fechar a semana verde${d.folga >= 5 ? ' — dá com folga' : ''}.`,
-  alvo_alternativo: (d) => `A semana verde não sai mais — e tudo bem. O alvo dos ${d.diasRestantes} ${plural(d.diasRestantes, 'dia', 'dias')} que sobram: ${d.treinosRestantes ? `${d.treinosRestantes} ${plural(d.treinosRestantes, 'treino', 'treinos')} do plano` : 'fechar limpo'}${d.sequencia ? ` e segurar os ${d.sequencia} dias limpos` : ''}. Semana torta com treino em dia ainda constrói a Pampulha.`,
+  alvo_alternativo: (d) => `A semana verde não sai mais — e tudo bem. O alvo dos ${d.diasRestantes} ${plural(d.diasRestantes, 'dia', 'dias')} que sobram: ${d.treinosRestantes ? `${d.treinosRestantes} ${plural(d.treinosRestantes, 'treino', 'treinos')} do plano` : 'fechar limpo'}${d.sequencia ? ` e segurar os ${d.sequencia} dias limpos` : ''}. Semana torta com treino em dia ainda constrói o semestre.`,
   treinos_restantes: (d) => `Refeições já estão no alvo. Faltam <b>${d.n} ${plural(d.n, 'treino', 'treinos')}</b> pra semana cheia.`,
   pre_decidir: (d) => `<b>${nomeDia(d.date)}</b> é o seu dia mais vulnerável (${d.n} deslizes em 90 dias) e ainda vem esta semana — pré-decida o jantar dele hoje (1B).`,
 };
@@ -3112,11 +3146,11 @@ function contextoIA(bal) {
       paceZ2Atual: t.paceZ2Atual, paceZ2Ha8Sem: t.paceZ2Ha8Sem,
       efAtual: t.efAtual, efHa8Sem: t.efHa8Sem,
       cadencia4Sem: t.cadencia4Sem, kmPorSemana4Sem: t.kmPorSemana4Sem,
-      vo2max: t.vo2max?.valor ?? t.vo2max, projecao18k: t.projecao18k,
+      vo2max: t.vo2max?.valor ?? t.vo2max,
     } : null,
     semana: { de: bal.ini, ate: bal.ate, emCurso: bal.emCurso, diasCorridos: bal.diasCorridos, diasRestantes: bal.diasRestantes, diasViagem: bal.diasViagem },
     fase: D.fase(bal.ate),
-    semanasAteProva: D.semanasAteProva(bal.ate),
+    bloco: (({ nome, semana, semanas, objetivo }) => ({ nome, semana, semanas, objetivo }))(D.blocoDoCiclo(bal.ate)),
     refeicoes: { feitas: bal.refeicoes.feitas, metaAteAqui: bal.refeicoes.metaParcial, metaDaSemana: bal.refeicoes.metaSemana, noRitmo: bal.refeicoes.noRitmo, verdePossivel: bal.refeicoes.verdePossivel },
     treinos: { feitos: bal.treinos.feito, cobradosAteAqui: bal.treinos.plan, planoDaSemana: bal.treinos.planSemana, perdidos: bal.treinos.perdidos, pulados: bal.treinos.pulados, restantes: bal.treinos.restantes },
     deslizes: { delivery: bal.deslizes.delivery, doces: bal.deslizes.sweet, docePlanejado: bal.deslizes.planejados, orcamentoDelivery: bal.deslizes.alvoDelivery, orcamentoDoces: bal.deslizes.alvoSweet, saidas: bal.deslizes.saidas, drinksPorSaida: bal.deslizes.drinks },
@@ -3130,8 +3164,9 @@ function contextoIA(bal) {
 }
 
 const SYSTEM_IA_SEMANA = `Você é o parceiro de accountability do Guilherme (M, 31, dev, BH) na execução de um \
-protocolo de hábitos (Fogg/Atomic Habits/TCC) + plano híbrido corrida-musculação rumo à Volta da Pampulha \
-(18 km, 06/12/2026). Você recebe o BALANÇO de UMA semana em JSON e devolve a leitura dela. Responda em \
+protocolo de hábitos (Fogg/Atomic Habits/TCC) + plano híbrido de 2027: musculação 4×/semana (meta 4, piso 3 — \
+hipertrofia e prevenção de lesão) e 3 corridas para baixar o ritmo de 5 e 10 km sem lesão nova (em 2026 foram \
+3 lesões depois de saltos de volume). Você recebe o BALANÇO de UMA semana em JSON e devolve a leitura dela. Responda em \
 português, APENAS o JSON do schema.
 
 REGRAS DO PLANO (aplique, não questione):

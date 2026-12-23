@@ -1,83 +1,92 @@
-/* Rotina — mobile-first, tema claro/escuro pelos tokens da paleta validada */
+/* Rotina 2027 (v8.0) — paleta índigo/verde-azulado validada para daltonismo nos dois temas
+   (dataviz validate_palette.js, 23/12/2026); marca = gradiente índigo → framboesa; Outfit nos títulos/números */
+@font-face { font-family: 'Outfit'; src: url('fonts/outfit.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
 :root {
-  --page: #f9f9f7;
-  --surface: #fcfcfb;
-  --ink: #0b0b0b;
-  --ink-2: #52514e;
-  --muted: #898781;
-  --grid: #e1e0d9;
-  --baseline: #c3c2b7;
-  --border: rgba(11, 11, 11, 0.10);
-  --serie-1: #2a78d6;      /* azul — dado protagonista */
-  --serie-1-wash: rgba(42, 120, 214, 0.10);
-  --serie-2: #1baf7a;      /* aqua — cintura */
+  --page: #f6f4f1;
+  --surface: #ffffff;
+  --surface-2: #f0edf7;
+  --ink: #16141c;
+  --ink-2: #4c4858;
+  --muted: #858091;
+  --grid: #e6e2ec;
+  --baseline: #c6c1d0;
+  --border: rgba(22, 20, 28, 0.09);
+  --serie-1: #5146e0;      /* índigo — dado protagonista (v8.0, validado CVD) */
+  --serie-1-wash: rgba(81, 70, 224, 0.09);
+  --serie-2: #0f9488;      /* verde-azulado — série de apoio */
+  --brand: #5146e0;
+  --brand-2: #e5486b;      /* framboesa — fim do gradiente da marca */
   --good: #0ca30c;
   --good-text: #006300;
-  --warning: #fab219;      /* estado "amassado" */
-  --critical: #d03b3b;     /* reservado — quase não usado por design */
-  --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5; --seq-5: #1c5cab;
-  /* zonas de FC: matizes distintos (recuperação→máximo); Z2 = azul protagonista de propósito */
-  --zona-1: #9aa8b6; --zona-2: #2a78d6; --zona-3: #1baf7a; --zona-4: #fab219; --zona-5: #e4572e;
-  --grad: linear-gradient(135deg, #2a78d6 0%, #1baf7a 100%);
-  --radius: 16px;
+  --warning: #f0a000;
+  --critical: #d03b3b;
+  --seq-1: #e0deff; --seq-2: #b9b4fb; --seq-3: #8f88f2; --seq-4: #6158e6; --seq-5: #3b31b8;
+  --zona-1: #9aa3b2; --zona-2: #5146e0; --zona-3: #0f9488; --zona-4: #f0a000; --zona-5: #e4572e;
+  --grad: linear-gradient(120deg, #5146e0 0%, #9b3fc4 55%, #e5486b 100%);
+  --sombra: 0 1px 2px rgba(22, 20, 28, 0.04), 0 6px 20px rgba(22, 20, 28, 0.05);
   --jardim-solo: #e7efdf;
   --jardim-caule: #2c8a52;
   --jardim-folha: #1baf7a;
-  --jardim-petala-1: #3987e5;
-  --jardim-petala-2: #e87ba4;
+  --jardim-petala-1: #6158e6;
+  --jardim-petala-2: #e5486b;
   --jardim-miolo: #eda100;
   --jardim-estrela: #b9922a;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema="light"]) {
-    --jardim-solo: #16241a;
-    --jardim-caule: #1e9e63;
-    --jardim-folha: #199e70;
-    --jardim-petala-1: #5598e7;
-    --jardim-petala-2: #d55181;
-    --jardim-miolo: #c98500;
-    --jardim-estrela: #e8d28a;
-  }
+  --radius: 20px;
 }
 :root[data-tema="dark"] {
-  --jardim-solo: #16241a;
+  --page: #0e0d12;
+  --surface: #17151c;
+  --surface-2: #211e2a;
+  --ink: #f6f4fa;
+  --ink-2: #c4bfd0;
+  --muted: #8a8597;
+  --grid: #2a2733;
+  --baseline: #3a3646;
+  --border: rgba(255, 255, 255, 0.08);
+  --serie-1: #8b85f5;
+  --serie-1-wash: rgba(139, 133, 245, 0.13);
+  --serie-2: #22b39c;
+  --brand: #8b85f5;
+  --brand-2: #ff6b8b;
+  --good-text: #2fc42f;
+  --seq-1: #1f1b4a; --seq-2: #302a7a; --seq-3: #4a42c4; --seq-4: #7b74ef; --seq-5: #b3aefa;
+  --zona-1: #6d7486; --zona-2: #8b85f5; --zona-3: #22b39c; --zona-4: #f0a000; --zona-5: #f0663f;
+  --sombra: none;
+  --jardim-solo: #1a1d22;
   --jardim-caule: #1e9e63;
   --jardim-folha: #199e70;
-  --jardim-petala-1: #5598e7;
-  --jardim-petala-2: #d55181;
+  --jardim-petala-1: #8b85f5;
+  --jardim-petala-2: #ff6b8b;
   --jardim-miolo: #c98500;
   --jardim-estrela: #e8d28a;
-  --page: #0d0d0d;
-  --surface: #1a1a19;
-  --ink: #ffffff;
-  --ink-2: #c3c2b7;
-  --muted: #898781;
-  --grid: #2c2c2a;
-  --baseline: #383835;
-  --border: rgba(255, 255, 255, 0.10);
-  --serie-1: #3987e5;
-  --serie-1-wash: rgba(57, 135, 229, 0.14);
-  --serie-2: #199e70;
-  --good-text: #0ca30c;
-  --seq-1: #10325a; --seq-2: #184f95; --seq-3: #2a78d6; --seq-4: #5598e7; --seq-5: #9ec5f4;
-  --zona-1: #6d7d8c; --zona-2: #3987e5; --zona-3: #1bc287; --zona-4: #fab219; --zona-5: #f0663f;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="light"]) {
-    --page: #0d0d0d;
-    --surface: #1a1a19;
-    --ink: #ffffff;
-    --ink-2: #c3c2b7;
-    --muted: #898781;
-    --grid: #2c2c2a;
-    --baseline: #383835;
-    --border: rgba(255, 255, 255, 0.10);
-    --serie-1: #3987e5;
-    --serie-1-wash: rgba(57, 135, 229, 0.14);
-    --serie-2: #199e70;
-    --good-text: #0ca30c;
-    --seq-1: #10325a; --seq-2: #184f95; --seq-3: #2a78d6; --seq-4: #5598e7; --seq-5: #9ec5f4;
-    --zona-1: #6d7d8c; --zona-2: #3987e5; --zona-3: #1bc287; --zona-4: #fab219; --zona-5: #f0663f;
+  --page: #0e0d12;
+  --surface: #17151c;
+  --surface-2: #211e2a;
+  --ink: #f6f4fa;
+  --ink-2: #c4bfd0;
+  --muted: #8a8597;
+  --grid: #2a2733;
+  --baseline: #3a3646;
+  --border: rgba(255, 255, 255, 0.08);
+  --serie-1: #8b85f5;
+  --serie-1-wash: rgba(139, 133, 245, 0.13);
+  --serie-2: #22b39c;
+  --brand: #8b85f5;
+  --brand-2: #ff6b8b;
+  --good-text: #2fc42f;
+  --seq-1: #1f1b4a; --seq-2: #302a7a; --seq-3: #4a42c4; --seq-4: #7b74ef; --seq-5: #b3aefa;
+  --zona-1: #6d7486; --zona-2: #8b85f5; --zona-3: #22b39c; --zona-4: #f0a000; --zona-5: #f0663f;
+  --sombra: none;
+  --jardim-solo: #1a1d22;
+  --jardim-caule: #1e9e63;
+  --jardim-folha: #199e70;
+  --jardim-petala-1: #8b85f5;
+  --jardim-petala-2: #ff6b8b;
+  --jardim-miolo: #c98500;
+  --jardim-estrela: #e8d28a;
   }
 }
 
@@ -210,7 +219,7 @@ main { padding: 0 14px; display: grid; gap: 12px; }
 .tempo-aneis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; justify-items: center; }
 .tempo-anel { position: relative; display: grid; justify-items: center; gap: 4px; width: 100%; max-width: 150px; }
 .ta-svg { width: 100%; height: auto; }
-.ta-prog { transition: stroke-dasharray 0.9s ease; filter: drop-shadow(0 0 5px rgba(42, 120, 214, 0.4)); }
+.ta-prog { transition: stroke-dasharray 0.9s ease; filter: drop-shadow(0 0 5px rgba(139, 63, 196, 0.45)); }
 .ta-centro {
   position: absolute; top: 0; width: 100%; aspect-ratio: 1;
   display: grid; place-content: center; justify-items: center; gap: 1px; text-align: center;
@@ -428,7 +437,7 @@ main { padding: 0 14px; display: grid; gap: 12px; }
 .aneis { display: grid; gap: 22px; padding: 12px 0; }
 .anel-card { position: relative; display: grid; justify-items: center; }
 .anel-svg { width: min(62vw, 230px); height: auto; }
-.anel-prog { transition: stroke-dasharray 0.9s ease; filter: drop-shadow(0 0 6px rgba(42, 120, 214, 0.45)); }
+.anel-prog { transition: stroke-dasharray 0.9s ease; filter: drop-shadow(0 0 6px rgba(139, 63, 196, 0.5)); }
 .anel-centro {
   position: absolute; top: 0; width: min(62vw, 230px); aspect-ratio: 1;
   display: grid; place-content: center; justify-items: center; gap: 2px; text-align: center;
@@ -460,7 +469,7 @@ main { padding: 0 14px; display: grid; gap: 12px; }
 .const-total.verde { color: var(--good-text); font-weight: 700; }
 
 /* grade FORÇA (Evolução): musculação por semana, Ter–Sáb; linha inteira é botão → aba Treino */
-.for-cab, .for-sem { display: grid; grid-template-columns: 44px repeat(5, 1fr) 44px; gap: 4px; align-items: center; }
+.for-cab, .for-sem { display: grid; grid-template-columns: 44px repeat(4, 1fr) 52px; gap: 4px; align-items: center; }
 .for-cab { margin-bottom: 4px; }
 .for-cab span { font-size: 0.62rem; color: var(--muted); text-align: center; }
 .for-sem { width: 100%; margin-bottom: 4px; padding: 0; border: none; background: none; text-align: inherit; }
@@ -682,7 +691,7 @@ nav.abas button.ativa { color: var(--serie-1); font-weight: 600; }
 .acao-primaria {
   background: var(--grad); color: #fff; font-weight: 650; border-radius: 12px;
   padding: 14px; width: 100%; font-size: 0.95rem; margin-top: 12px;
-  box-shadow: 0 2px 10px rgba(42, 120, 214, 0.25);
+  box-shadow: 0 2px 10px rgba(81, 70, 224, 0.28);
 }
 .acao-secundaria {
   color: var(--ink-2); padding: 12px; width: 100%; font-size: 0.85rem; margin-top: 4px;
@@ -871,3 +880,106 @@ nav.abas button.ativa { color: var(--serie-1); font-weight: 600; }
 .pr-tentativas { display: grid; gap: 4px; font-size: 0.8rem; color: var(--ink-2); }
 .tela-promessa #pr-aneis { margin-top: 18px; }
 @media (max-width: 380px) { .pb-det { padding-left: 12px; } }
+
+/* =====================================================================================
+   v8.0 — repaginação 2027. Camada por cima dos componentes antigos (tudo por token).
+   ===================================================================================== */
+body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: -0.005em; }
+h1, .chip-dia .tipo, .secao, .card h2, nav.abas button, .acao-primaria, .sos-fab, .cs-bloco, .evo-ciclo h1 {
+  font-family: 'Outfit', Inter, system-ui, sans-serif;
+}
+main { padding: 0 16px; gap: 14px; }
+.card { border-radius: var(--radius); padding: 16px; box-shadow: var(--sombra); }
+.card h2 {
+  font-size: 0.98rem; font-weight: 600; letter-spacing: -0.01em; text-transform: none;
+  color: var(--ink); margin-bottom: 12px;
+}
+.card h2 small { font-size: 0.78rem; color: var(--muted); }
+.secao { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); padding: 10px 4px 0; }
+
+/* header: chip mais leve, engrenagem em SVG */
+header.topo { padding: calc(14px + env(safe-area-inset-top)) 16px 12px; }
+.chip-dia { background: var(--surface-2); border-color: transparent; padding: 8px 14px; }
+.chip-dia .tipo { font-weight: 700; color: var(--brand); letter-spacing: 0.02em; }
+.btn-ajustes { color: var(--ink-2); border-radius: 14px; }
+.btn-ajustes.ativa { color: var(--brand); }
+
+/* hero: wash de marca + título grande */
+.hero-refeicao {
+  padding: 18px 18px 14px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--brand-2) 14%, transparent) 0%, transparent 55%),
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--brand) 16%, transparent) 0%, transparent 60%),
+    var(--surface);
+}
+.hero-refeicao .hero-rotulo { color: var(--brand); letter-spacing: 0.06em; }
+.hero-refeicao h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.hero-refeicao h1 .hora { font-family: Inter, system-ui, sans-serif; }
+
+/* botões */
+.acao-primaria { border-radius: 14px; font-weight: 600; letter-spacing: 0.01em; }
+.sos-fab { border-radius: 18px; box-shadow: 0 8px 24px rgba(155, 63, 196, 0.35); }
+
+/* linhas compactas */
+.linha-streaks { border-radius: 16px; box-shadow: var(--sombra); }
+
+/* nav: doca flutuante com ícones em SVG e pílula na aba ativa */
+body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+nav.abas {
+  left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+  border: 1px solid var(--border); border-radius: 24px; padding: 6px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(14, 13, 18, 0.18);
+}
+nav.abas button { padding: 8px 2px 6px; border-radius: 18px; font-size: 0.7rem; font-weight: 500; gap: 3px; }
+nav.abas button .icone { width: 22px; height: 22px; }
+nav.abas button.ativa { color: var(--brand); background: var(--serie-1-wash); font-weight: 600; }
+.sos-fab { bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* sheet */
+.sheet { border-radius: 24px 24px 0 0; }
+
+/* ---------- card da SEMANA (Hoje, v8.0) — substitui a strip da Pampulha ---------- */
+.card-semana { width: 100%; text-align: left; display: grid; gap: 12px; }
+.cs-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cs-bloco { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
+.cs-sem { font-size: 0.78rem; color: var(--muted); }
+.cs-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cs-dia { display: grid; justify-items: center; gap: 6px; padding: 8px 0 9px; border-radius: 14px; background: var(--surface-2); }
+.cs-dia.hoje { background: var(--serie-1-wash); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.cs-dia .l { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+.cs-dia.hoje .l { color: var(--brand); }
+.cs-pts { display: flex; gap: 4px; min-height: 9px; }
+.cs-pt { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--baseline); }
+.cs-pt.corrida { border-radius: 3px; }
+.cs-pt.feito { background: var(--grad); border-color: transparent; }
+.cs-pt.perdido { border-color: var(--grid); background: var(--grid); }
+.cs-pt.pulado { border-style: dashed; }
+.cs-pt.viagem { opacity: 0.35; }
+.cs-placar { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.84rem; color: var(--ink-2); }
+.cs-placar b { font-family: 'Outfit', Inter, sans-serif; font-size: 1.15rem; color: var(--ink); }
+.cs-placar .ok { color: var(--good-text); font-weight: 600; }
+.cs-cp { font-size: 0.8rem; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+.cs-cp .barra { flex: 1; height: 5px; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.cs-cp .barra i { display: block; height: 100%; background: var(--grad); border-radius: 999px; }
+.cs-legenda { display: flex; gap: 14px; font-size: 0.7rem; color: var(--muted); }
+.cs-legenda span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ---------- hero do ciclo (Evolução, v8.0) ---------- */
+.evo-ciclo h1 { font-size: 1.9rem; }
+.ciclo-blocos { display: flex; gap: 3px; margin: 12px 0 6px; }
+.ciclo-blocos .b { height: 10px; border-radius: 5px; background: var(--grid); position: relative; overflow: hidden; }
+.ciclo-blocos .b.feito { background: var(--seq-3); }
+.ciclo-blocos .b.atual i { position: absolute; inset: 0 auto 0 0; background: var(--grad); border-radius: 5px; }
+.ciclo-nomes { display: flex; gap: 3px; font-size: 0.66rem; color: var(--muted); }
+.ciclo-nomes span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ciclo-nomes span.atual { color: var(--brand); font-weight: 600; }
+.ciclo-metas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.ciclo-metas div { background: var(--surface-2); border-radius: 14px; padding: 10px; }
+.ciclo-metas b { display: block; font-family: 'Outfit', Inter, sans-serif; font-size: 0.98rem; line-height: 1.15; }
+.ciclo-metas span { font-size: 0.68rem; color: var(--muted); display: block; margin-top: 3px; }
+.ciclo-metas .k { font-size: 0.7rem; color: var(--brand); font-weight: 600; margin: 0 0 3px; }
+
+/* grade FORÇA: 4 colunas (Ter–Sex) + piso 3 */
+.const-total.piso { color: var(--ink-2); font-weight: 600; }

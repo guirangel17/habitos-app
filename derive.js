@@ -1,5 +1,5 @@
 // Funções puras de derivação — sem DOM, sem storage. Testáveis via node.
-import { TIPO_POR_DIA_SEMANA, FIM_DEFICIT, CARGA_CARBO, PROVA, MEAL_IDS, METAS_30D, CORRIDAS, GYM_POR_DIA, GYM_TREINOS, GYM_PERNA_FASES, MARCOS_DIAS, PROMESSA, PROMESSA_BENEFICIOS } from './data.js';
+import { TIPO_POR_DIA_SEMANA, FIM_DEFICIT, CARGA_CARBO, PROVA, MEAL_IDS, METAS_30D, CORRIDAS, GYM_POR_DIA, GYM_TREINOS, GYM_FASES, CICLO, CHECKPOINTS, MARCOS_DIAS, PROMESSA, PROMESSA_BENEFICIOS } from './data.js';
 
 export const DAY_MS = 86400000;
 
@@ -20,8 +20,10 @@ export function diffDays(a, b) {
 
 // ---- Fases do calendário (Dieta §5) ----
 export function fase(key) {
-  if (key >= PROVA) return 'prova';
-  if (key >= CARGA_CARBO[0]) return 'carga';
+  // v8.0: a prova de 2026 virou histórico — depois dela a dieta volta à manutenção (antes era
+  // `key >= PROVA`, que deixava o app em "dia de prova" para sempre)
+  if (key === PROVA) return 'prova';
+  if (CARGA_CARBO.includes(key)) return 'carga';
   if (key > FIM_DEFICIT) return 'manutencao';
   return 'deficit';
 }
@@ -33,6 +35,24 @@ export function tipoDoDia(key, overrides = {}) {
 
 export function semanasAteProva(key) {
   return Math.max(0, Math.ceil(diffDays(key, PROVA) / 7));
+}
+
+// ---- Ciclo e blocos (v8.0) — substitui a contagem até a Pampulha ----
+// Onde você está no semestre: bloco atual, semana dentro dele, próximo checkpoint e % do ciclo.
+export function blocoDoCiclo(key) {
+  const bl = CICLO.blocos;
+  let i = bl.findIndex(([ini, fim]) => key >= ini && key <= fim);
+  if (i < 0) i = key < bl[0][0] ? 0 : bl.length - 1;
+  const [ini, fim, nome, objetivo] = bl[i];
+  const semanas = Math.round((diffDays(ini, fim) + 1) / 7);
+  const semana = Math.min(semanas, Math.max(1, Math.floor(diffDays(ini, key) / 7) + 1));
+  const cp = CHECKPOINTS.find((c) => c.date >= key) || null;
+  const total = diffDays(CICLO.ini, CICLO.fim);
+  const pct = Math.min(100, Math.max(0, Math.round((diffDays(CICLO.ini, key) / total) * 100)));
+  return {
+    idx: i, nome, objetivo, ini, fim, semana, semanas, pct,
+    checkpoint: cp, diasAteCheckpoint: cp ? diffDays(key, cp.date) : null,
+  };
 }
 
 // ---- Eventos ----
@@ -331,10 +351,11 @@ const CORRIDA_POR_DATA = new Map(CORRIDAS.map(([d, tipo, nome]) => [d, { tipo, n
 export function treinoDoDia(key) {
   // na quinta o nome vem da FASE (v7.30): "Pernas A" é o nome do dia pesado de hipertrofia e
   // ficava no card mesmo depois que a fase virou força máxima, deload ou polimento
-  const fase = gymDoDia(key).fase;
+  const nome = GYM_POR_DIA[parseKey(key).getDay()] || null;
+  const fase = nome ? gymDoDia(key).fase : null;
   return {
     corrida: CORRIDA_POR_DATA.get(key) || null,
-    gym: fase ? `Pernas — ${fase}` : GYM_POR_DIA[parseKey(key).getDay()] || null,
+    gym: nome && fase ? `${nome.split(' — ')[0]} · ${fase}` : nome,
   };
 }
 
@@ -401,8 +422,8 @@ export function gradeForca(events, hojeKey, semanas = 16, forcasDates = new Set(
   for (let w = semanas - 1; w >= 0; w--) {
     const ini = addDays(iniAtual, -7 * w);
     const dias = [];
-    let feitos = 0, plan = 5;
-    for (let i = 1; i <= 5; i++) { // segunda+1 = Ter … segunda+5 = Sáb
+    let feitos = 0, plan = 4;
+    for (let i = 1; i <= 4; i++) { // v8.0: segunda+1 = Ter … segunda+4 = Sex (4 dias; o sábado saiu)
       const date = addDays(ini, i);
       const feito = workoutsDoDia(events, date).gym === true;
       if (feito) feitos++;
@@ -414,18 +435,21 @@ export function gradeForca(events, hojeKey, semanas = 16, forcasDates = new Set(
       if (estado === 'viagem') plan--;
       dias.push({ date, estado });
     }
-    out.push({ ini, dias, feitos, plan, completa: plan > 0 && feitos === plan });
+    // piso (v8.0): meta 4, piso 3 — semana de 3 não é semana perdida
+    out.push({ ini, dias, feitos, plan, completa: plan > 0 && feitos === plan, piso: plan > 0 && feitos >= Math.min(3, plan) });
   }
   return out;
 }
 
 export function corridasStats(events, hojeKey) {
   const feitas = new Set(events.filter((e) => e.type === 'workout' && e.kind === 'corrida' && e.done).map((e) => e.date));
-  const passadas = CORRIDAS.filter(([d]) => d <= hojeKey);
+  // v8.0: só o ciclo atual — o cronograma de 2026 é histórico
+  const doCiclo = CORRIDAS.filter(([d]) => d >= CICLO.ini);
+  const passadas = doCiclo.filter(([d]) => d <= hojeKey);
   return {
     feitas: passadas.filter(([d]) => feitas.has(d)).length,
     passadas: passadas.length,
-    total: CORRIDAS.length,
+    total: doCiclo.length,
   };
 }
 
@@ -502,7 +526,7 @@ export function aberturaSemana(events, key, viagens = []) {
   for (let s = addDays(ini, -7); verde(s) && verdesSeguidas < 52; s = addDays(s, -7)) verdesSeguidas++;
   return {
     ini,
-    restantes: semanasAteProva(key),
+    bloco: blocoDoCiclo(key),
     temDados: ant.ref > 0,
     verdeAnterior: ant.cobrados > 0 && ant.ref >= ant.meta,
     verdesSeguidas,
@@ -863,11 +887,15 @@ export function semanasComBalanco(events, settings, hojeKey, limite = 12, opts =
 // outro dia da semana, vale a lista fixa de GYM_TREINOS.
 export function gymDoDia(key) {
   const dow = parseKey(key).getDay();
-  if (dow === 4) {
-    const fase = GYM_PERNA_FASES.find((f) => key >= f[0] && key <= f[1]);
-    if (fase) return { exercicios: fase[4], fase: fase[2], nota: fase[3] };
+  const base = GYM_TREINOS[dow] || [];
+  // v8.0: fases por DATA e dia da semana (GYM_FASES). Primeira que casar vence; exercícios null =
+  // a lista do dia com 2 séries (adaptação/descarga — mesma variante "leve" do relógio).
+  const f = GYM_FASES.find(([ini, fim, dias]) => key >= ini && key <= fim && dias.includes(dow));
+  if (f) {
+    const ex = f[5] || base.map(([n, sr, nota]) => [n, sr.replace(/^\d+(-\d+)? ×/, '2 ×'), nota].filter((x) => x !== undefined));
+    return { exercicios: ex, fase: f[3], nota: f[4] };
   }
-  return { exercicios: GYM_TREINOS[dow] || [], fase: null, nota: null };
+  return { exercicios: base, fase: null, nota: null };
 }
 
 // ---- Promessa (v7.39): N semanas sem doce, com recomeço ----

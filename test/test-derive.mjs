@@ -1,4 +1,5 @@
 import * as D from '../derive.js';
+import { CORRIDAS } from '../data.js';
 
 let falhas = 0;
 const ok = (cond, msg) => { if (!cond) { falhas++; console.error('FALHA:', msg); } else console.log('ok:', msg); };
@@ -156,10 +157,10 @@ ok(gp.total === 3 && gp.mapa['15h'][2] === 2 && gp.mapa['preguiça'][3] === 1, '
 // ---- v3: treino ----
 let td = D.treinoDoDia('2026-07-13'); // segunda: LONGO 10 km, sem academia
 ok(td.corrida && td.corrida.nome.includes('LONGO 10') && td.gym === null, 'segunda 13/07: longão, sem academia');
-td = D.treinoDoDia('2026-07-16'); // quinta: social run + Pernas A
-ok(td.corrida && td.corrida.tipo === 'social' && td.gym.includes('Pernas A'), 'quinta 16/07: social + Pernas A');
+td = D.treinoDoDia('2026-07-16'); // quinta: social run + Superior B (v8.0: o plano de 4 dias vale pra qualquer data)
+ok(td.corrida && td.corrida.tipo === 'social' && td.gym.includes('Superior B'), 'quinta 16/07: social + Superior B');
 td = D.treinoDoDia('2026-07-14'); // terça: só academia
-ok(td.corrida === null && td.gym.includes('Empurrar'), 'terça: só Empurrar');
+ok(td.corrida === null && td.gym.includes('Superior A'), 'terça: só Superior A');
 td = D.treinoDoDia('2026-07-12'); // domingo
 ok(td.corrida === null && td.gym === null, 'domingo: descanso total');
 
@@ -170,13 +171,16 @@ const wEvs = [
   { id: 'w4', ts: 4, type: 'workout', date: '2026-07-15', kind: 'gym', done: false }, // desfez — último vence
 ];
 const semT = D.semanaTreino(wEvs, '2026-07-15');
-ok(semT.gymPlan === 5 && semT.gymFeito === 1, `semana treino: academia 1/5 (veio ${semT.gymFeito}/${semT.gymPlan})`);
+ok(semT.gymPlan === 4 && semT.gymFeito === 1, `semana treino: academia 1/4 (veio ${semT.gymFeito}/${semT.gymPlan})`);
 ok(semT.corridaPlan === 3 && semT.corridaFeita === 1, `semana treino: corrida 1/3 (veio ${semT.corridaFeita}/${semT.corridaPlan})`);
 
 const cs = D.corridasStats(wEvs, '2026-07-16');
 // 68 desde a v7.38 (era 69 na v7.36): o replanejamento de novembro (só completar a prova, corre/anda)
 // trocou tiros/tempo/taper por longão + bike + social e tirou o trote de 03/12
-ok(cs.feitas === 1 && cs.passadas === 6 && cs.total === 69, `corridas: 1/6 até 16/07, 69 no total (veio ${cs.feitas}/${cs.passadas}/${cs.total})`);
+// v8.0: as estatísticas contam só o ciclo atual (1º semestre de 2027, 89 corridas) — 2026 é histórico
+ok(cs.feitas === 0 && cs.passadas === 0 && cs.total === 89, `corridas: ciclo de 2027 ainda não começou em 16/07/26 (veio ${cs.feitas}/${cs.passadas}/${cs.total})`);
+const cs27 = D.corridasStats([{ id: 'c', ts: 1, type: 'workout', date: '2027-01-04', kind: 'corrida', done: true }], '2027-01-07');
+ok(cs27.feitas === 1 && cs27.passadas === 3 && cs27.total === 89, `corridas 2027: 1/3 até 07/01 (veio ${cs27.feitas}/${cs27.passadas}/${cs27.total})`);
 
 // ---- v7.10: remanejamento de treino pro dia certo do plano ----
 // terça 14/07 não tem corrida planejada; o longão de segunda 13/07 ficou sem check
@@ -288,13 +292,17 @@ ok(D.aberturaSemana([], '2026-07-15').ini === '2026-07-13', 'aberturaSemana: qua
 const gEv = (date, done = true) => ({ id: 'g' + date + done + Math.random(), ts: D.parseKey(date).getTime(), type: 'workout', date, kind: 'gym', done });
 let gf = D.gradeForca([gEv('2026-07-14')], '2026-07-15', 2, new Set(['2026-07-08']));
 ok(gf.length === 2 && gf[0].ini === '2026-07-06' && gf[1].ini === '2026-07-13', 'gradeForca: linhas por segunda, antiga→atual');
-ok(gf[1].dias.length === 5 && gf[1].dias[0].date === '2026-07-14' && gf[1].dias[4].date === '2026-07-18', 'gradeForca: colunas Ter–Sáb');
+ok(gf[1].dias.length === 4 && gf[1].dias[0].date === '2026-07-14' && gf[1].dias[3].date === '2026-07-17', 'gradeForca: colunas Ter–Sex (v8.0)');
 ok(gf[1].dias[0].estado === 'feito' && gf[1].feitos === 1, 'gradeForca: check manual = feito e soma');
 ok(gf[1].dias[1].estado === 'aberto' && gf[1].dias[2].estado === 'aberto', 'gradeForca: hoje e futuro = aberto (nunca perdido antes da hora)');
 ok(gf[0].dias[1].estado === 'evidencia' && gf[0].feitos === 0, 'gradeForca: Garmin sem check = evidência e NÃO conta no total');
 ok(gf[0].dias[0].estado === 'perdido', 'gradeForca: passado sem nada = perdido');
-gf = D.gradeForca(['2026-07-07', '2026-07-08', '2026-07-09', '2026-07-10', '2026-07-11'].map((d) => gEv(d)), '2026-07-15', 2);
-ok(gf[0].feitos === 5 && gf[0].completa, 'gradeForca: 5/5 = semana completa');
+gf = D.gradeForca(['2026-07-07', '2026-07-08', '2026-07-09', '2026-07-10'].map((d) => gEv(d)), '2026-07-15', 2);
+ok(gf[0].feitos === 4 && gf[0].completa && gf[0].piso, 'gradeForca: 4/4 = semana completa');
+gf = D.gradeForca(['2026-07-07', '2026-07-08', '2026-07-09'].map((d) => gEv(d)), '2026-07-15', 2);
+ok(gf[0].feitos === 3 && !gf[0].completa && gf[0].piso, 'gradeForca: 3/4 = piso batido, não completa');
+gf = D.gradeForca(['2026-07-07', '2026-07-08'].map((d) => gEv(d)), '2026-07-15', 2);
+ok(!gf[0].piso, 'gradeForca: 2/4 não bate o piso');
 gf = D.gradeForca([gEv('2026-07-08', true), gEv('2026-07-08', false)], '2026-07-15', 2);
 ok(gf[0].dias[1].estado === 'perdido' && gf[0].feitos === 0, 'gradeForca: desfazer check volta a perdido (último vence)');
 
@@ -338,15 +346,15 @@ ok(ms.sweet === 2 && ms.sweetPlanejado === 1, `metricasSemana: consumo honesto 2
 
 // semanaTreino: viagem sai do plano; treino feito em viagem conta plano+feito
 let stv = D.semanaTreino([], '2026-07-08', VIAG); // semana 06–12/07 toda com Ter–Sex em viagem (gym Ter–Sáb)
-ok(stv.gymPlan === 1 && stv.dias[1].viagem, `semanaTreino: só sáb 11/07 cobra gym (plan ${stv.gymPlan})`);
+ok(stv.gymPlan === 0 && stv.dias[1].viagem, `semanaTreino: Ter–Sex em viagem → nenhum gym cobrado (plan ${stv.gymPlan})`);
 stv = D.semanaTreino([gEv('2026-07-07')], '2026-07-08', VIAG);
-ok(stv.gymPlan === 2 && stv.gymFeito === 1, 'semanaTreino: treino feito em viagem conta plano e feito');
+ok(stv.gymPlan === 1 && stv.gymFeito === 1, 'semanaTreino: treino feito em viagem conta plano e feito');
 
 // gradeForca: célula viagem, feito vence, plan ajustado
 gf = D.gradeForca([], '2026-07-15', 2, new Set(), VIAG);
-ok(gf[0].dias[0].estado === 'viagem' && gf[0].plan === 1 && !gf[0].completa, `gradeForca: Ter–Sex viagem → plan 1 (veio ${gf[0].plan})`);
+ok(gf[0].dias[0].estado === 'viagem' && gf[0].plan === 0 && !gf[0].completa, `gradeForca: Ter–Sex viagem → plan 0 (veio ${gf[0].plan})`);
 gf = D.gradeForca([gEv('2026-07-07')], '2026-07-15', 2, new Set(), VIAG);
-ok(gf[0].dias[0].estado === 'feito' && gf[0].plan === 2 && gf[0].feitos === 1, 'gradeForca: feito vence viagem e volta ao plano');
+ok(gf[0].dias[0].estado === 'feito' && gf[0].plan === 1 && gf[0].feitos === 1, 'gradeForca: feito vence viagem e volta ao plano');
 gf = D.gradeForca([], '2026-07-15', 2, new Set(), [{ ini: '2026-07-06', fim: '2026-07-12' }]);
 ok(gf[0].plan === 0 && !gf[0].completa, 'gradeForca: semana toda em viagem → plan 0, nunca completa');
 
@@ -364,7 +372,7 @@ ok(ab.verdeAnterior === false, 'aberturaSemana: mesmas 20 refeições sem viagem
 
 // resumoPeriodo: treinoPlan pula viagem (na semana 06–12/07 só o gym de sábado 11 fica cobrado)
 let rpv = D.resumoPeriodo([], '2026-07-06', '2026-07-12', VIAG);
-ok(rpv.treinoPlan === 1, `resumoPeriodo: viagem seg–sex deixa só o gym de sábado (plan ${rpv.treinoPlan})`);
+ok(rpv.treinoPlan === 0, `resumoPeriodo: viagem seg–sex não deixa treino cobrado (plan ${rpv.treinoPlan})`);
 
 // ================================================================
 // BALANÇO SEMANAL (v7.23)
@@ -396,7 +404,7 @@ const treinosOk = [
 b = D.balancoSemana([...refSem, ...treinosOk], cfg, SEM, QUI);
 ok(b.treinos.plan === 5 && b.treinos.feito === 3 && b.treinos.hojePendente === 2 && b.treinos.perdidos === 0,
   `balanço: quinta ainda aberta → 2 pendentes de hoje, 0 perdidos (plan ${b.treinos.plan}/feito ${b.treinos.feito}/hoje ${b.treinos.hojePendente})`);
-ok(b.treinos.restantes === 2 && b.treinos.planSemana === 7, 'balanço: sex+sáb = 2 sessões restantes, 7 na semana');
+ok(b.treinos.restantes === 1 && b.treinos.planSemana === 6, `balanço: só o Inferior B de sexta resta, 6 na semana (${b.treinos.restantes}/${b.treinos.planSemana})`);
 ok(b.treinos.semFalta && b.destaques[0].id === 'treinos_sem_falta', 'destaque: sem falta em treino é a manchete');
 
 // treino não feito em dia JÁ PASSADO vira perdido (e um done:false acidental não é "pulado")
@@ -463,24 +471,35 @@ const hist = D.semanasComBalanco(refSem, { ...cfg, startKey: '2026-06-22' }, QUI
 ok(hist.length === 3 && hist[0].ini === SEM && hist[2].ini === '2026-06-22', `histórico: 3 semanas desde 22/06, atual primeiro (${hist.length})`);
 ok(D.semanasComBalanco(refSem, cfg, QUI, 2).length === 2, 'histórico: limite respeitado');
 
-// academia: a quinta muda de fase por DATA (o app mostrava hipertrofia enquanto o relógio já
-// estava em força máxima — v7.30)
-const qui = (k) => D.gymDoDia(k);
-ok(qui('2026-08-27').fase === null && qui('2026-08-27').exercicios[0][1] === '4 × 8-10', 'perna: até 27/08 é a base de hipertrofia');
-ok(qui('2026-09-17').fase === 'Força Máxima' && qui('2026-09-17').exercicios[0][1] === '5 × 5', 'perna: 17/09 é força máxima, 5 × 5');
-ok(qui('2026-09-24').fase === 'Força Máxima' && qui('2026-10-01').fase === 'Força Máxima', 'perna: força máxima vai até 01/10, a última quinta antes do deload');
-// v7.37: o deload de 08/10 e a manutenção de outubro deram lugar à fase de joelho (ordem
-// médica de 07/10 — amplitude reduzida). O deload já estava obsoleto desde a v7.32, quando
-// o teste de 5 km de 07/10 que ele servia saiu do calendário.
-ok(qui('2026-10-08').fase === 'Joelho — amplitude reduzida', 'perna: 08/10 é a fase de joelho');
-ok(qui('2026-10-29').fase === 'Joelho — amplitude reduzida', 'perna: a fase de joelho vai até 29/10');
-ok(qui('2026-10-08').exercicios[0][0].startsWith('Abdução de Quadril'), 'perna: glúteo médio vem PRIMEIRO na fase de joelho — é o tratamento, não acessório');
-ok(!qui('2026-10-08').exercicios.some((e) => /Búlgaro|Afundo|Extensora/.test(e[0])), 'perna: fase de joelho não tem Búlgaro, afundo nem cadeira extensora');
-// v7.38: o Polimento (leg press pesado) saiu — joelho em reabilitação, a fase de joelho vai até a prova
-ok(qui('2026-11-19').fase === 'Joelho — amplitude reduzida' && qui('2026-11-26').fase === 'Joelho — amplitude reduzida' && qui('2026-12-03').fase === null, 'perna: fase de joelho vai até 26/11, sem perna pesada antes da prova');
-ok(D.treinoDoDia('2026-09-24').gym === 'Pernas — Força Máxima' && D.treinoDoDia('2026-08-27').gym.startsWith('Pernas A'), 'perna: o card do dia usa o nome da fase, não "Pernas A" fixo');
-ok(qui('2026-09-24').nota.includes('80-87%') && qui('2026-10-08').nota.includes('amplitude reduzida'), 'perna: cada fase carrega a própria prescrição');
-ok(qui('2026-09-15').fase === null && qui('2026-09-15').exercicios.length > 0, 'terça segue vindo de GYM_TREINOS');
+// academia (v8.0): fases por DATA e dia da semana — joelho pós-infiltração, adaptação e descargas
+const gd = (k) => D.gymDoDia(k);
+ok(gd('2026-12-23').fase === 'Joelho — pós-infiltração', 'academia: 23/12 (qua) é a perna do joelho pós-infiltração');
+ok(gd('2026-12-23').exercicios[0][0].startsWith('Abdução'), 'academia: na fase do joelho o glúteo médio vem primeiro');
+ok(!gd('2026-12-30').exercicios.some((e) => /Leg press|Búlgaro|extensora/i.test(e[0])), 'academia: fase do joelho sem leg press, búlgaro nem extensora');
+ok(gd('2026-12-29').fase === 'adaptação' && gd('2026-12-29').exercicios.every((e) => e[1].startsWith('2 ×')), 'academia: superior da semana de 28/12 é adaptação com 2 séries');
+ok(gd('2027-01-06').fase === 'adaptação' && gd('2027-01-06').exercicios[0][1] === '2 × 6-8', 'academia: janeiro começa leve (2 séries)');
+ok(gd('2027-01-19').fase === null && gd('2027-01-19').exercicios[0][1] === '4 × 6-8', 'academia: a partir de 18/01 o Superior A é o cheio');
+ok(gd('2027-02-10').fase === 'descarga' && gd('2027-04-06').fase === 'descarga', 'academia: descarga no Carnaval e em 05/04');
+ok(D.treinoDoDia('2027-02-10').gym === 'Inferior A · descarga', 'academia: o card do dia leva o nome da fase');
+ok(D.treinoDoDia('2027-01-20').gym === 'Inferior A — força + joelho', 'academia: fora de fase, o nome do dia');
+ok(gd('2027-01-19').exercicios.some((e) => e[0] === 'Rosca direta') && gd('2027-01-19').exercicios.some((e) => e[0] === 'Tríceps testa'), 'academia: bíceps e tríceps em exercícios separados');
+ok(D.treinoDoDia('2027-01-09').gym === null && D.treinoDoDia('2027-01-04').gym === null, 'academia: sábado e segunda sem academia');
+
+// ciclo (v8.0): bloco, semana e próximo teste
+let bc = D.blocoDoCiclo('2027-01-07');
+ok(bc.nome === 'Base aeróbica' && bc.semana === 1 && bc.semanas === 10 && bc.checkpoint.date === '2027-03-10', `ciclo: 07/01 = base, semana 1 de 10, teste em 10/03 (${bc.nome} ${bc.semana}/${bc.semanas})`);
+bc = D.blocoDoCiclo('2027-05-12');
+ok(bc.nome === 'Específico 5–10 km' && bc.semana === 1 && bc.checkpoint.date === '2027-06-16', 'ciclo: 12/05 = específico, próximo teste 16/06');
+ok(D.blocoDoCiclo('2026-12-23').nome === 'Retorno' && D.blocoDoCiclo('2026-12-23').pct === 0, 'ciclo: antes do início = retorno, 0%');
+ok(D.blocoDoCiclo('2027-09-01').checkpoint === null && D.blocoDoCiclo('2027-09-01').pct === 100, 'ciclo: depois do fim = 100%, sem checkpoint');
+ok(D.fase('2026-12-23') === 'manutencao', 'dieta: depois da prova de 2026 volta à manutenção (não fica em "prova")');
+// regra dos 10%: nenhum longão do plano passa 10% do maior dos 30 dias anteriores
+{
+  const C = CORRIDAS.filter(([d]) => d >= '2027-01-11');
+  const km = (n) => +((n.match(/(\d+(?:,\d)?) km/) || [])[1] || '0').replace(',', '.');
+  const ruins = C.filter(([d, t, n]) => t === 'longo' && km(n) > 1.1 * Math.max(...CORRIDAS.filter(([x]) => x < d && x >= D.addDays(d, -30)).map(([, , m]) => km(m))) + 1e-9);
+  ok(ruins.length === 0, `regra dos 10%: nenhum longão acima (${ruins.map((x) => x[0]).join(', ')})`);
+}
 
 // promessa (v7.39): 13 semanas sem doce, Natal liberado, deslize recomeça
 {
