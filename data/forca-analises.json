@@ -1,7 +1,163 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-11-19T20:21:15-03:00",
+ "atualizadoEm": "2026-12-23T18:45:03-03:00",
  "analises": [
+  {
+   "date": "2026-12-23",
+   "activityId": 25487722178,
+   "geradoEm": "2026-12-23T18:45:04-03:00",
+   "sessao": {
+    "minutos": 35,
+    "series": 15,
+    "volumeKg": 5266,
+    "exercicios": [
+     {
+      "nome": "LATERAL_BAND_WALKS",
+      "categoria": "BANDED_EXERCISES",
+      "series": [
+       {
+        "reps": 15,
+        "kg": 39.0,
+        "s": 122
+       },
+       {
+        "reps": 15,
+        "kg": 39.0,
+        "s": 43
+       },
+       {
+        "reps": 15,
+        "kg": 39.0,
+        "s": 36
+       }
+      ],
+      "status": "ajuste",
+      "deltaCarga": -1.0,
+      "deltaReps": 4
+     },
+     {
+      "nome": "BARBELL_HIP_THRUST_WITH_BENCH",
+      "categoria": "HIP_RAISE",
+      "series": [
+       {
+        "reps": 11,
+        "kg": 12.5,
+        "s": 135
+       },
+       {
+        "reps": 11,
+        "kg": 12.5,
+        "s": 42
+       }
+      ],
+      "status": "ajuste",
+      "deltaCarga": -19.5,
+      "deltaReps": 0
+     },
+     {
+      "nome": "LEG_CURL",
+      "categoria": "LEG_CURL",
+      "series": [
+       {
+        "reps": 11,
+        "kg": 52.5,
+        "s": 40
+       },
+       {
+        "reps": 10,
+        "kg": 52.5,
+        "s": 38
+       }
+      ],
+      "status": "carga_up",
+      "deltaCarga": 7.0,
+      "deltaReps": 0
+     },
+     {
+      "nome": "BARBELL_STRAIGHT_LEG_DEADLIFT",
+      "categoria": "DEADLIFT",
+      "series": [
+       {
+        "reps": 10,
+        "kg": 10.0,
+        "s": 58
+       },
+       {
+        "reps": 10,
+        "kg": 10.0,
+        "s": 90
+       }
+      ],
+      "status": "reps_up",
+      "deltaCarga": null,
+      "deltaReps": 6
+     },
+     {
+      "nome": "STANDING_CALF_RAISE",
+      "categoria": "CALF_RAISE",
+      "series": [
+       {
+        "reps": 12,
+        "kg": 52.5,
+        "s": 34
+       },
+       {
+        "reps": 12,
+        "kg": 46.0,
+        "s": 37
+       },
+       {
+        "reps": 12,
+        "kg": 46.0,
+        "s": 27
+       },
+       {
+        "reps": 10,
+        "kg": 10.0,
+        "s": 114
+       },
+       {
+        "reps": 10,
+        "kg": 10.0,
+        "s": 31
+       }
+      ],
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
+     },
+     {
+      "nome": "SEATED_DUMBBELL_TOE_RAISE",
+      "categoria": "CALF_RAISE",
+      "series": [
+       {
+        "reps": 17,
+        "kg": null,
+        "s": 343
+       }
+      ],
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
+     }
+    ]
+   },
+   "ia": {
+    "resumo": "Sessão de re-entrada no treino Inferior A após 35 dias de intervalo, realizada com foco na proteção articular e modulação de volume. A escolha de gerenciar as cargas nos compostos e manter os exercícios de blindagem foi fisiologicamente perfeita para reativar os padrões motores sem gerar DOMS excessivo.",
+    "comparacao_plano": "Execução alinhada com a fase de retorno e pós-infiltração do joelho: Leg Press foi corretamente omitido conforme o protocolo, enquanto Elevação Pélvica e Stiff foram realizados com cargas reduzidas estratégicas. A blindagem com abdução, panturrilha e tibial anterior foi inteiramente cumprida.",
+    "pontos_fortes": [
+     "Re-entrada planejada impecável após 35 dias: a redução estratégica de carga na Elevação Pélvica e Stiff protege os tendões e o joelho em fase de readaptação.",
+     "Execução completa dos preventivos de tornozelo, pé e joelho (Lateral Band Walks, Panturrilha e Tibial Anterior), garantindo a estabilidade necessária para a corrida.",
+     "Progressão consistente de carga na mesa flexora (+7kg) mantendo o volume efetivo para isquiotibiais sem comprometer a articulação patelar."
+    ],
+    "pontos_atencao": [
+     "Lembrar que o ganho de força inicial pós-layoff é predominantemente neural e as cargas de antes retornarão naturalmente em 2 a 3 sessões.",
+     "Manter o volume moderado nos treinos de perna para preservar o recovery muscular para os treinos de corrida da semana."
+    ],
+    "proxima_dica": "Na próxima quarta-feira de Inferior A, mantenha a Elevação Pélvica em 12,5kg e o Stiff em 10kg, buscando apenas +1 a 2 repetições por série para consolidar a readaptação neural sem induzir dor muscular tardia.",
+    "nota_execucao": 9
+   }
+  },
   {
    "date": "2026-11-19",
    "activityId": 25135111491,

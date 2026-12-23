@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-23T14:13:00-03:00",
+ "atualizadoEm": "2026-12-23T18:45:03-03:00",
  "fcMax": 190,
  "zonas": {
   "z1": [
@@ -1913,6 +1913,12 @@
    "activityId": 25135111491,
    "minutos": 42,
    "nome": "QUI Pernas JOELHO (amplitude red"
+  },
+  {
+   "date": "2026-12-23",
+   "activityId": 25487722178,
+   "minutos": 35,
+   "nome": "27 Inferior JOELHO (pos-infiltra"
   }
  ],
  "tendencias": {
