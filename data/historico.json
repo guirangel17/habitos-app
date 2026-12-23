@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-23T18:45:03-03:00",
+ "atualizadoEm": "2026-12-23T20:12:09-03:00",
  "fcMax": 190,
  "zonas": {
   "z1": [
@@ -1919,6 +1919,71 @@
    "activityId": 25487722178,
    "minutos": 35,
    "nome": "27 Inferior JOELHO (pos-infiltra"
+  }
+ ],
+ "extras": [
+  {
+   "date": "2026-07-08",
+   "activityId": 23524532690,
+   "tipo": "natacao",
+   "minutos": 21,
+   "fcMedia": 122,
+   "distanciaKm": 0.7,
+   "nome": "Pool Swim"
+  },
+  {
+   "date": "2026-08-03",
+   "activityId": 23837451891,
+   "tipo": "natacao",
+   "minutos": 26,
+   "fcMedia": 117,
+   "distanciaKm": 0.62,
+   "nome": "Pool Swim"
+  },
+  {
+   "date": "2026-08-11",
+   "activityId": 23941792701,
+   "tipo": "natacao",
+   "minutos": 38,
+   "fcMedia": 145,
+   "distanciaKm": 0.7,
+   "nome": "Pool Swim"
+  },
+  {
+   "date": "2026-08-14",
+   "activityId": 23977660977,
+   "tipo": "natacao",
+   "minutos": 39,
+   "fcMedia": 133,
+   "distanciaKm": 0.62,
+   "nome": "Pool Swim"
+  },
+  {
+   "date": "2026-09-16",
+   "activityId": 24389300708,
+   "tipo": "caminhada",
+   "minutos": 16,
+   "fcMedia": 120,
+   "distanciaKm": 1.46,
+   "nome": "Belo Horizonte Walking"
+  },
+  {
+   "date": "2026-09-25",
+   "activityId": 24497683866,
+   "tipo": "natacao",
+   "minutos": 30,
+   "fcMedia": 124,
+   "distanciaKm": 0.9,
+   "nome": "Pool Swim"
+  },
+  {
+   "date": "2026-09-27",
+   "activityId": 24519723442,
+   "tipo": "natacao",
+   "minutos": 39,
+   "fcMedia": 121,
+   "distanciaKm": 0.93,
+   "nome": "Pool Swim"
   }
  ],
  "tendencias": {
