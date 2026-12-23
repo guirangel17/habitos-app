@@ -264,7 +264,7 @@ def _inf_b():
         ex("Cadeira flexora", 3, 12, "LEG_CURL", "LEG_CURL", 90),
         ex("Cadeira extensora SÓ de 90 a 45 graus (pula se doer)", 3, 15, None, None, 75),
         ex("Panturrilha sentado (sóleo)", 4, 15, "CALF_RAISE", "SEATED_CALF_RAISE", 60),
-        ex("Calcanhar c/ toalha sob os dedos 3s-2s-3s (cada perna)", 3, 10, "CALF_RAISE", "STANDING_CALF_RAISE", 60),
+        ex("Calcanhar c/ anilha sob os dedos 3s-2s-3s (cada perna)", 3, 10, "CALF_RAISE", "STANDING_CALF_RAISE", 60),
         ex("Copenhagen joelho apoiado (20-30s/lado)", 3, None, "PLANK", "SIDE_PLANK", 60, tempo_s=30),
         ex("Prancha lateral c/ abdução (30s/lado) - sai se pilates", 3, None, "PLANK", "SIDE_PLANK", 60, tempo_s=30),
     ]
@@ -279,7 +279,7 @@ def _inf_joelho():
         ex("Cadeira flexora", 2, 12, "LEG_CURL", "LEG_CURL", 75),
         ex("Stiff leve (halteres)", 2, 10, "DEADLIFT", "BARBELL_STRAIGHT_LEG_DEADLIFT", 90),
         ex("Panturrilha em pé (desce em 3s)", 3, 12, "CALF_RAISE", "STANDING_CALF_RAISE", 60),
-        ex("Calcanhar c/ toalha sob os dedos (cada perna)", 2, 10, "CALF_RAISE", "STANDING_CALF_RAISE", 60),
+        ex("Calcanhar c/ anilha sob os dedos (cada perna)", 2, 10, "CALF_RAISE", "STANDING_CALF_RAISE", 60),
         ex("Tibial anterior", 2, 18, "CALF_RAISE", "SEATED_DUMBBELL_TOE_RAISE", 60),
         ex("Copenhagen joelho apoiado (20s/lado)", 2, None, "PLANK", "SIDE_PLANK", 60, tempo_s=20),
     ]

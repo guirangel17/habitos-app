@@ -405,7 +405,7 @@ export const GYM_TREINOS = {
     ['Cadeira flexora', '3 × 10-12'],
     ['Cadeira extensora de 90° a 45°', '3 × 12-15', 'só essa faixa, que menos carrega a patela — pule se doer'],
     ['Panturrilha sentado (sóleo)', '4 × 10-15', 'o músculo mais exigido na corrida'],
-    ['Elevação de calcanhar com toalha sob os dedos', '3 × 8-12/perna', 'protocolo da fascite: 3 s sobe, 2 s parado, 3 s desce'],
+    ['Elevação de calcanhar com anilha sob os dedos', '3 × 8-12/perna', 'dedos em cima de uma anilha fina; 3 s sobe, 2 s parado, 3 s desce'],
     ['Copenhagen (joelho apoiado)', '3 × 20-30 s/lado'],
     ['Prancha lateral com abdução', '3 × 30 s/lado', 'sai quando o pilates entrar'],
   ],
@@ -421,7 +421,7 @@ const JOELHO_POS_INFILTRACAO = [
   ['Cadeira flexora', '2 × 12'],
   ['Stiff leve (halteres)', '2 × 10'],
   ['Panturrilha em pé', '3 × 12', 'desce em 3 s'],
-  ['Elevação de calcanhar com toalha sob os dedos', '2 × 10/perna', 'protocolo da fascite'],
+  ['Elevação de calcanhar com anilha sob os dedos', '2 × 10/perna', 'protocolo da fascite'],
   ['Tibial anterior', '2 × 18'],
   ['Copenhagen (joelho apoiado)', '2 × 20 s/lado'],
 ];

@@ -232,7 +232,7 @@ disponível, ~2-2,5kg ou 5-10%).
 - Os status e deltas por exercício JÁ FORAM CALCULADOS (legenda no contexto) — interprete, não recalcule.
 - Set 0×0 = exercício PULADO DE PROPÓSITO (convenção do atleta), nunca "dado faltando". Pular consciente \
 num dia corrido é gestão de carga, não falha.
-- Abdução de quadril, panturrilha (em pé e sentado), elevação de calcanhar com toalha, Copenhagen e \
+- Abdução de quadril, panturrilha (em pé e sentado), elevação de calcanhar com anilha sob os dedos, Copenhagen e \
 tibial são a BLINDAGEM do joelho esquerdo (conflito femoropatelar, infiltração de ácido hialurônico em \
 ~16/12/2026) e dos pés (fascite em ago e nov/2026). Até 03/01/2027 a perna é a versão "Joelho — \
 pós-infiltração", sem leg press, búlgaro nem extensora: carga baixa ali é o plano.
