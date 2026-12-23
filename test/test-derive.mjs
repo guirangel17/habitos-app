@@ -591,5 +591,21 @@ ok(D.fase('2026-12-23') === 'manutencao', 'dieta: depois da prova de 2026 volta 
   ok(EXERCICIOS.every((e) => e.passos?.length >= 2 && e.prim?.length), 'todo exercício tem passo a passo e músculo principal');
 }
 
+// ---- v9.1: sessão registrada no app ----
+{
+  const ev = [
+    { type: 'gym_set', date: '2027-01-06', idx: 0, n: 0, done: true, g: 'LEG_PRESS', kg: 100, reps: 8 },
+    { type: 'gym_set', date: '2027-01-06', idx: 0, n: 1, done: true, g: 'LEG_PRESS', kg: 100, reps: 7 },
+    { type: 'gym_set', date: '2027-01-06', idx: 1, n: 0, done: true, g: 'APP_ponte_gluteo', kg: 20, reps: 12 },
+    { type: 'gym_set', date: '2027-01-06', idx: 1, n: 0, done: false, g: 'APP_ponte_gluteo' },
+    { type: 'gym_set', date: '2027-01-08', idx: 0, n: 0, done: true, g: 'LEG_PRESS', kg: 90, reps: 8 },
+  ];
+  const ss = D.sessoesDoApp(ev, new Set(['2027-01-08']));
+  ok(ss.length === 1 && ss[0].date === '2027-01-06', 'sessoesDoApp: data com Garmin fica fora');
+  ok(ss[0].sessao.exercicios.length === 1 && ss[0].sessao.exercicios[0].series.length === 2, 'sessoesDoApp: série desmarcada sai, exercício vazio some');
+  const u = D.ultimaCarga(ss, ['LEG_PRESS'], '2027-01-13');
+  ok(u.kg === 100 && u.reps.join() === '8,7', 'ultimaCarga lê a sessão registrada no app');
+}
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTODOS OS TESTES PASSARAM');
 process.exit(falhas ? 1 : 0);

@@ -1049,3 +1049,24 @@ export function extraPendente(events, garminExtras, hojeKey, dispensados = {}) {
   return [...(garminExtras || [])].reverse().find((x) => x.date <= hojeKey && x.date >= addDays(hojeKey, -3)
     && !usados.has(x.activityId) && !dispensados[x.activityId]) || null;
 }
+
+// Sessões registradas NO APP (Modo Treino sem relógio): gym_set com carga. Vira o mesmo formato das
+// sessões do Garmin (forca-analises: {date, sessao:{exercicios:[{nome, series:[{reps,kg,s}]}]}}) para a
+// "última vez" funcionar igual. `nome` = o `g` gravado no evento (exerciseName do Garmin ou APP_<id>).
+// Datas com sessão do Garmin ficam fora (o relógio é a fonte quando existe).
+export function sessoesDoApp(events, datasGarmin = new Set()) {
+  const ult = new Map(); // date|idx|n → evento (último vence)
+  for (const e of events) if (e.type === 'gym_set' && e.g) ult.set(`${e.date}|${e.idx}|${e.n}`, e);
+  const porData = new Map();
+  for (const e of ult.values()) {
+    if (!e.done || datasGarmin.has(e.date)) continue;
+    if (!porData.has(e.date)) porData.set(e.date, new Map());
+    const m = porData.get(e.date);
+    if (!m.has(e.idx)) m.set(e.idx, { nome: e.g, series: [] });
+    m.get(e.idx).series[e.n] = { reps: e.reps || 0, kg: e.kg || 0, s: e.s || 0 };
+  }
+  return [...porData.entries()].map(([date, m]) => ({
+    date, fonte: 'app',
+    sessao: { exercicios: [...m.entries()].sort((a, b) => a[0] - b[0]).map(([, x]) => ({ nome: x.nome, series: x.series.filter(Boolean) })) },
+  }));
+}

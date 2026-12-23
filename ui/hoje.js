@@ -67,7 +67,7 @@ export function renderHoje(root) {
       ${ok ? '' : '<p class="mini">Gravou no relógio? Ele aparece aqui para confirmar quando sincronizar.</p>'}
     </div>`);
     card.querySelector('#comecar')?.addEventListener('click', () => abrirModoTreino(key));
-    card.querySelector('#ver')?.addEventListener('click', () => irPara('academia', { diaAcademia: null }));
+    card.querySelector('#ver')?.addEventListener('click', () => irPara('academia', { diaAcademia: null, semAcademia: null }));
     card.querySelector('#feito').onclick = () => marcarGym(key, ok);
     root.append(card);
   }
@@ -129,7 +129,7 @@ function cardSemana(st, key) {
       const d = b.dataset.d;
       const pl = D.treinoDoDia(d);
       const ex = D.extrasDoPeriodo(st.events, d, d);
-      if (pl.gym) irPara('academia', { diaAcademia: d }); else if (pl.corrida) sheetCorridaDetalhe(d, pl.corrida); else if (ex.length) sheetExtra(d, ex[0]);
+      if (pl.gym) irPara('academia', { diaAcademia: d, semAcademia: null }); else if (pl.corrida) sheetCorridaDetalhe(d, pl.corrida); else if (ex.length) sheetExtra(d, ex[0]);
     };
   });
   return card;

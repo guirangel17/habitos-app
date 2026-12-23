@@ -316,6 +316,51 @@ export const POSES = {
     { A: { q: [150, 162], t: 182, c: 2, k: 2, p: 60, b: 92, a: 0, cab: 0 }, equip: chao(196, 20, 290) },
     { A: { q: [150, 162], t: 182, c: 2, k: 2, p: 60, b: 92, a: 0, cab: 0 }, equip: chao(196, 20, 290) },
   ] },
+  // ---- substitutos com desenho próprio (v9.1) ----
+  flexao: { vb: '40 100 260 130', poses: [
+    { A: { q: [165, 176], t: 201, c: 19.7, k: 19.7, p: 80, b: 90, a: 90, cab: -8 }, equip: chao(218, 40, 300) },
+    { A: { q: [165, 192], t: 192, c: 12.4, k: 12.4, p: 80, b: 40, a: 145, cab: -8 }, equip: chao(218, 40, 300) },
+  ] },
+  crucifixo: { vb: '20 30 240 175', poses: [
+    { A: { q: [175, 122], t: 180, c: 18, k: 96, p: 0, b: 100, a: 95, cab: -6 }, equip: chao(200, 20, 280) + banco(55, 134, 130, 13, true, 199), frente: (J) => halter(J.punho, 90) },
+    { A: { q: [175, 122], t: 180, c: 18, k: 96, p: 0, b: -88, a: -92, cab: -6 }, equip: chao(200, 20, 280) + banco(55, 134, 130, 13, true, 199), frente: (J) => halter(J.punho, 90) },
+  ] },
+  peck_deck: { vb: '60 -10 230 230', poses: [
+    { A: { q: [150, 150], t: -92, c: 0, k: 90, p: 0, b: 182, a: 178, cab: 0 }, equip: chao(212, 60, 290) + banco(110, 158, 70, 12, true, 211) + encosto(140, 150, 138, 80), frente: (J) => `<rect x="${r1(J.punho[0] - 4)}" y="${r1(J.punho[1] - 18)}" width="8" height="30" rx="3" fill="${V.eq2}"/>` },
+    { A: { q: [150, 150], t: -92, c: 0, k: 90, p: 0, b: 4, a: 0, cab: 0 }, equip: chao(212, 60, 290) + banco(110, 158, 70, 12, true, 211) + encosto(140, 150, 138, 80), frente: (J) => `<rect x="${r1(J.punho[0] - 4)}" y="${r1(J.punho[1] - 18)}" width="8" height="30" rx="3" fill="${V.eq2}"/>` },
+  ] },
+  supino_maquina: { vb: '60 -10 230 230', poses: [
+    { A: { q: [150, 150], t: -92, c: 0, k: 90, p: 0, b: 150, a: 2, cab: 0 }, equip: chao(212, 60, 290) + banco(110, 158, 70, 12, true, 211) + encosto(140, 150, 138, 80), frente: (J) => `<rect x="${r1(J.punho[0] - 3)}" y="${r1(J.punho[1] - 12)}" width="7" height="24" rx="3" fill="${V.eq2}"/>` },
+    { A: { q: [150, 150], t: -92, c: 0, k: 90, p: 0, b: 2, a: 0, cab: 0 }, equip: chao(212, 60, 290) + banco(110, 158, 70, 12, true, 211) + encosto(140, 150, 138, 80), frente: (J) => `<rect x="${r1(J.punho[0] - 3)}" y="${r1(J.punho[1] - 12)}" width="7" height="24" rx="3" fill="${V.eq2}"/>` },
+  ] },
+  remada_maquina: { vb: '60 -10 240 230', poses: [
+    { A: { q: [140, 150], t: -84, c: 0, k: 90, p: 0, b: 6, a: 0, cab: 0 }, equip: chao(212, 60, 300) + banco(105, 158, 70, 12, true, 211) + encosto(176, 70, 176, 120) + coluna(250, 20, 211), frente: (J) => `<rect x="${r1(J.punho[0] - 3)}" y="${r1(J.punho[1] - 12)}" width="7" height="24" rx="3" fill="${V.eq2}"/>` },
+    { A: { q: [140, 150], t: -84, c: 0, k: 90, p: 0, b: 128, a: -4, cab: 0 }, equip: chao(212, 60, 300) + banco(105, 158, 70, 12, true, 211) + encosto(176, 70, 176, 120) + coluna(250, 20, 211), frente: (J) => `<rect x="${r1(J.punho[0] - 3)}" y="${r1(J.punho[1] - 12)}" width="7" height="24" rx="3" fill="${V.eq2}"/>` },
+  ] },
+  crucifixo_inverso: { vb: '60 10 230 255', poses: [
+    { A: em({ q: [140, 132], t: -28, c: 100, k: 78, b: 92, a: 90, cab: 10 }), equip: CHAO_PE, frente: (J) => halter(J.punho, 0) },
+    { A: em({ q: [140, 132], t: -28, c: 100, k: 78, b: 178, a: 172, cab: 10 }), equip: CHAO_PE, frente: (J) => halter(J.punho, 0) },
+  ] },
+  mergulho_banco: { vb: '20 20 240 190', poses: [
+    { A: { q: [112, 139], t: -90, c: 0, k: 90, p: 0, b: 90, a: 90, cab: 0 }, equip: chao(200, 20, 260) + banco(36, 130, 76, 14, true, 199) },
+    { A: { q: [112, 169], t: -90, c: -10, k: 88, p: 0, b: 146, a: 33, cab: 0 }, equip: chao(200, 20, 260) + banco(36, 130, 76, 14, true, 199) },
+  ] },
+  v_squat: { vb: '40 0 230 265', poses: [
+    { A: em({ t: -95, b: 92, a: 80 }), equip: (J) => CHAO_PE + encosto(J.quadril[0] - 18, J.quadril[1] + 4, J.ombro[0] - 18, J.ombro[1] - 4) },
+    { A: em({ q: [126, 196], t: -72, c: 8, k: 115, b: 92, a: 80 }), equip: (J) => CHAO_PE + encosto(J.quadril[0] - 18, J.quadril[1] + 4, J.ombro[0] - 18, J.ombro[1] - 4) },
+  ] },
+  mesa_flexora: { vb: '20 50 275 150', poses: [
+    { A: { q: [150, 120], t: 180, c: 0, k: 0, p: 90, b: 150, a: 180, cab: -10 }, equip: chao(190, 20, 295) + banco(60, 132, 190, 12, true, 189), frente: (J) => rolo(add(J.tornozelo, [0, -9])) },
+    { A: { q: [150, 120], t: 180, c: 0, k: -112, p: -20, b: 150, a: 180, cab: -10 }, equip: chao(190, 20, 295) + banco(60, 132, 190, 12, true, 189), frente: (J) => rolo(add(J.tornozelo, [6, 4])) },
+  ] },
+  panturrilha_leg_press: { vb: '15 40 275 180', poses: [
+    { A: { q: [120, 170], t: -140, c: -30, k: -30, p: -95, b: 60, a: 0, cab: 20 }, equip: chao(205, 15, 290) + encosto(130, 180, 66, 128) + banco(100, 176, 60, 12, false), frente: (J) => plataforma(add(J.ponta, [3, 3]), 125) },
+    { A: { q: [120, 170], t: -140, c: -30, k: -30, p: -150, b: 60, a: 0, cab: 20 }, equip: chao(205, 15, 290) + encosto(130, 180, 66, 128) + banco(100, 176, 60, 12, false), frente: (J) => plataforma(add(J.ponta, [3, 3]), 125) },
+  ] },
+  tibial_parede: { vb: '70 -10 200 275', poses: [
+    { A: em({ q: [146, 130], t: -97, c: 78, k: 98, p: 8, b: 95, a: 95 }), equip: CHAO_PE + coluna(122, 10, 258) },
+    { A: em({ q: [146, 130], t: -97, c: 78, k: 98, p: -38, b: 95, a: 95 }), equip: CHAO_PE + coluna(122, 10, 258) },
+  ] },
   // ---- vista de FRENTE (J explícito, E/D = esquerda/direita da tela) ----
   abducao: { vb: '50 20 200 200', poses: [
     { J: { ombroE: [124, 64], ombroD: [176, 64], cotoveloE: [116, 100], cotoveloD: [184, 100], punhoE: [114, 132], punhoD: [186, 132], quadrilE: [136, 140], quadrilD: [164, 140], joelhoE: [140, 168], joelhoD: [160, 168], tornozeloE: [138, 212], tornozeloD: [162, 212] },
@@ -327,6 +372,7 @@ export const POSES = {
     { J: { ombroE: [124, 54], ombroD: [176, 54], cotoveloE: [118, 90], cotoveloD: [182, 90], punhoE: [116, 122], punhoD: [184, 122], quadrilE: [138, 130], quadrilD: [162, 130], joelhoE: [134, 188], joelhoD: [166, 188], tornozeloE: [132, 246], tornozeloD: [168, 246] }, equip: chao(258, 50, 250), frente: (J) => `<path d="M${J.joelhoE[0] - 4} ${J.joelhoE[1] + 6}H${J.joelhoD[0] + 4}" stroke="${V.eq2}" stroke-width="4"/>` },
     { J: { ombroE: [124, 54], ombroD: [176, 54], cotoveloE: [118, 90], cotoveloD: [182, 90], punhoE: [116, 122], punhoD: [184, 122], quadrilE: [138, 130], quadrilD: [162, 130], joelhoE: [134, 188], joelhoD: [186, 184], tornozeloE: [132, 246], tornozeloD: [208, 238] }, equip: chao(258, 50, 250), frente: (J) => `<path d="M${J.joelhoE[0] - 4} ${J.joelhoE[1] + 6}L${J.joelhoD[0] + 4} ${J.joelhoD[1] + 6}" stroke="${V.eq2}" stroke-width="4"/>` },
   ] },
+  adutora: null,
   elevacao_lateral: { vb: '30 -10 240 275', poses: [
     { J: { ombroE: [124, 54], ombroD: [176, 54], cotoveloE: [116, 88], cotoveloD: [184, 88], punhoE: [113, 120], punhoD: [187, 120], quadrilE: [138, 130], quadrilD: [162, 130], joelhoE: [136, 188], joelhoD: [164, 188], tornozeloE: [134, 246], tornozeloD: [166, 246] }, equip: chao(258, 40, 260), frente: (J) => halter(J.punhoE, 90) + halter(J.punhoD, 90) },
     { J: { ombroE: [124, 54], ombroD: [176, 54], cotoveloE: [90, 56], cotoveloD: [210, 56], punhoE: [59, 60], punhoD: [241, 60], quadrilE: [138, 130], quadrilD: [162, 130], joelhoE: [136, 188], joelhoD: [164, 188], tornozeloE: [134, 246], tornozeloD: [166, 246] }, equip: chao(258, 40, 260), frente: (J) => halter(J.punhoE, 90) + halter(J.punhoD, 90) },
@@ -340,6 +386,8 @@ export const POSES = {
     { J: { ombroE: [92, 132], ombroD: [100, 110], cotoveloE: [92, 168], cotoveloD: [118, 142], punhoE: [118, 196], punhoD: [130, 130], quadrilE: [160, 144], quadrilD: [164, 132], joelhoE: [214, 150], joelhoD: [216, 132], tornozeloE: [240, 178], tornozeloD: [258, 126] }, equip: chao(200, 20, 290) + banco(222, 130, 60, 12, true, 200) },
   ] },
 };
+
+POSES.adutora = { vb: POSES.abducao.vb, poses: [POSES.abducao.poses[1], POSES.abducao.poses[0]] };
 
 // ---------------- API ----------------
 export function figura(poseId, { prim = [], sec = [], rotulo = '', animar = true, quadro = null } = {}) {

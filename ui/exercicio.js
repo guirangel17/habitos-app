@@ -4,7 +4,17 @@ import * as S from '../store.js';
 import { exercicioDoPlano, substitutos, NOME_MUSCULO, EXERCICIOS } from '../exercicios.js';
 import { figura, mapa } from '../figuras.js';
 import { el, esc, abrirSheet, fecharSheet, fmtData, num, IC } from './base.js';
-import { sessoesForca } from './garmin.js';
+import { sessoesForca, forcasPorData } from './garmin.js';
+
+// nomes pelos quais o exercício aparece nas sessões: os do Garmin + o do app (sem relógio)
+export const nomesDe = (ex) => [...(ex?.garmin || []), `APP_${ex?.id}`];
+export const nomeGravado = (ex) => ex?.garmin?.[0] || `APP_${ex?.id}`;
+// sessões do relógio + as registradas no app (só nos dias sem sessão do relógio)
+export function todasSessoes(events = S.getState().events) {
+  const garmin = sessoesForca();
+  const datas = new Set([...garmin.map((a) => a.date), ...forcasPorData()]);
+  return [...garmin, ...D.sessoesDoApp(events, datas)];
+}
 
 // descanso sugerido pela faixa de reps (força pede mais pausa que hipertrofia)
 export const descansoS = (faixa) => (faixa.porTempo ? 45 : faixa.max <= 8 ? 120 : faixa.max <= 12 ? 90 : 60);
@@ -14,6 +24,7 @@ export function itensDoDia(key, events = S.getState().events) {
   const doDia = D.gymDoDia(key);
   const sa = D.sessaoApp(events, key);
   const contagem = {};
+  const sessoes = todasSessoes(events);
   const segurar = !!doDia.fase; // adaptação, descarga ou joelho: semana leve
   return doDia.exercicios.map(([nome, sr, obs], idx) => {
     const original = exercicioDoPlano(nome);
@@ -22,10 +33,10 @@ export function itensDoDia(key, events = S.getState().events) {
     const faixa = D.parseFaixa(sr);
     const g = ex?.garmin?.[0];
     const ocorrencia = g ? (contagem[g] = (contagem[g] ?? -1) + 1) : 0;
-    const ultima = ex ? D.ultimaCarga(sessoesForca(), ex.garmin, key, { ocorrencia, porTempo: ex.porTempo || faixa.porTempo, preferirDow: D.parseKey(key).getDay() }) : null;
+    const ultima = ex ? D.ultimaCarga(sessoes, nomesDe(ex), key, { ocorrencia, porTempo: ex.porTempo || faixa.porTempo, preferirDow: D.parseKey(key).getDay() }) : null;
     return {
       idx, nomePlano: nome, sr, obs, ex, original, trocado: !!trocaId && ex !== original, faixa,
-      ultima, sugestao: D.sugestaoCarga(ultima, faixa, { segurar }), feitas: sa.feitas(idx),
+      ultima, sugestao: D.sugestaoCarga(ultima, faixa, { segurar }), feitas: sa.feitas(idx), registros: registrosDoItem(events, key, idx),
     };
   });
 }
@@ -36,6 +47,13 @@ export function textoUltima(it) {
   if (!u.date && u.puladoNaUltima) return { tag: 'pulado', txt: `pulado em ${fmtData(u.puladoNaUltima)}` };
   const reps = it.faixa.porTempo ? u.segundos.map((s) => `${s}s`).join(' · ') : u.reps.join(' · ');
   return { kg: u.kg, reps, data: u.date, pulado: u.puladoNaUltima };
+}
+
+// carga e reps já registradas hoje em cada série do item (último vence)
+function registrosDoItem(events, date, idx) {
+  const r = [];
+  for (const e of events) if (e.type === 'gym_set' && e.date === date && e.idx === idx) r[e.n] = e.done ? { kg: e.kg, reps: e.reps } : null;
+  return r;
 }
 
 // miniatura: o mapa na vista que mostra o músculo principal
@@ -69,14 +87,15 @@ export function sheetExercicio(ex, { onTrocar = null, item = null } = {}) {
     <div id="subs"></div>
   </div>`);
   // últimas sessões no relógio (carga topo)
-  const hist = sessoesForca().filter((a) => a.sessao?.exercicios?.some((e) => ex.garmin?.includes(e.nome)))
-    .sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 4);
+  const nomes = nomesDe(ex);
+  const hist = todasSessoes().filter((a) => a.sessao?.exercicios?.some((e) => nomes.includes(e.nome)))
+    .sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
   if (hist.length) {
-    box.querySelector('#hist').append(el(`<div><p class="k">No relógio</p><div class="hist-cargas">${hist.map((a) => {
-      const e = a.sessao.exercicios.find((x) => ex.garmin.includes(x.nome));
+    box.querySelector('#hist').append(el(`<div><p class="k">Últimas vezes</p><div class="hist-cargas">${hist.map((a) => {
+      const e = a.sessao.exercicios.find((x) => nomes.includes(x.nome));
       const pul = D.ehPulado(e.series, ex.porTempo);
       const kg = Math.max(0, ...e.series.map((s) => s.kg || 0));
-      return `<span><small>${fmtData(a.date)}</small><b>${pul ? 'pulado' : kg ? `${num(kg)} kg` : '—'}</b><small>${pul ? '' : e.series.map((s) => s.reps || `${s.s}s`).join(' · ')}</small></span>`;
+      return `<span><small>${fmtData(a.date)}${a.fonte === 'app' ? ' · app' : ''}</small><b>${pul ? 'pulado' : kg ? `${num(kg)} kg` : '—'}</b><small>${pul ? '' : e.series.map((s) => s.reps || `${s.s}s`).join(' · ')}</small></span>`;
     }).join('')}</div></div>`));
   }
   const subs = substitutos(ex);

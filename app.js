@@ -1,7 +1,7 @@
 // Rotina v9 — personal trainer de bolso: academia, corrida e o semestre de 2027.
 // Este arquivo só monta o app (navegação, voltar do Android, service worker). As telas moram em
 // ui/*.js; as regras puras em derive.js; o catálogo de exercícios em exercicios.js; os desenhos em figuras.js.
-const VERSAO_APP = '9.0'; // manter em sincronia com VERSAO do sw.js
+const VERSAO_APP = '9.1'; // manter em sincronia com VERSAO do sw.js
 const VAPID_PUBLIC_KEY = 'BL_iF6KiwVFtImwEIwv1ew0dDN1djLynA-IYKh_73TNft_74xUDhGiTLNIhYDyvSAaix-jU9Y9qj4Igf2yyTSgI';
 import * as D from './derive.js';
 import * as S from './store.js';
@@ -64,7 +64,7 @@ document.querySelector('nav.abas').innerHTML = [['hoje', 'Hoje'], ['academia', '
 document.querySelectorAll('nav.abas button').forEach((b) => {
   b.onclick = () => {
     if (b.dataset.aba === ctx.aba) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (b.dataset.aba !== 'academia') ctx.diaAcademia = null;
+    if (b.dataset.aba !== 'academia') { ctx.diaAcademia = null; ctx.semAcademia = null; }
     ctx.aba = b.dataset.aba;
     render();
     window.scrollTo(0, 0);
@@ -73,7 +73,7 @@ document.querySelectorAll('nav.abas button').forEach((b) => {
 
 // voltar do Android: modo treino/sheet/galeria → dia selecionado → aba Hoje → sai do app
 function temCamadaAberta() {
-  return !!$('.sheet-fundo') || modoTreinoAberto() || !!$('.galeria') || ctx.diaAcademia !== null || ctx.aba !== 'hoje';
+  return !!$('.sheet-fundo') || modoTreinoAberto() || !!$('.galeria') || ctx.diaAcademia !== null || ctx.semAcademia !== null || ctx.aba !== 'hoje';
 }
 window.addEventListener('popstate', () => {
   liberarSentinela();
@@ -81,6 +81,7 @@ window.addEventListener('popstate', () => {
   else if ($('.galeria')) $('.galeria').remove();
   else if (modoTreinoAberto()) fecharModoTreino();
   else if (ctx.diaAcademia !== null) { ctx.diaAcademia = null; render(); }
+  else if (ctx.semAcademia !== null) { ctx.semAcademia = null; render(); }
   else if (ctx.aba !== 'hoje') { ctx.aba = 'hoje'; render(); }
   if (temCamadaAberta()) protegerVoltar();
 });

@@ -6,9 +6,21 @@ import * as D from '../derive.js';
 import * as S from '../store.js';
 import { figura } from '../figuras.js';
 import { el, esc, num, hojeKey, snackbar, protegerVoltar, IC, $, fmtData } from './base.js';
-import { itensDoDia, textoUltima, descansoS, sheetExercicio } from './exercicio.js';
+import { itensDoDia, textoUltima, descansoS, sheetExercicio, nomeGravado } from './exercicio.js';
 
 let sess = null; // { date, i, inicioTs }
+// rascunho do registro de cada exercício (carga e reps da PRÓXIMA série marcada): date|idx → {kg, reps}
+const rascunho = new Map();
+function rascunhoDe(it) {
+  const k = `${sess.date}|${it.idx}`;
+  if (rascunho.has(k)) return rascunho.get(k);
+  const ultReg = [...it.registros].reverse().find(Boolean);
+  const kg = ultReg?.kg ?? it.sugestao?.kg ?? it.ultima?.kg ?? null;
+  const reps = ultReg?.reps ?? it.sugestao?.reps ?? (it.faixa.porTempo ? it.faixa.max : it.faixa.max || 10);
+  const r = { kg, reps };
+  rascunho.set(k, r);
+  return r;
+}
 let tick = null, descansoFim = 0, descansoTotal = 0;
 const reduzMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -111,9 +123,13 @@ function desenhar() {
         ${sug ? `<b>${num(sug.kg)} kg</b><span>${sug.acao === 'subir' ? 'sobe um degrau' : `buscar ${sug.reps} reps`}</span>` : `<b>${it.faixa.porTempo ? `${it.faixa.max} s` : `${it.faixa.min}–${it.faixa.max}`}</b><span>${it.faixa.porTempo ? 'por série' : 'reps, carga que deixe 2 na reserva'}</span>`}</div>
     </div>
     ${sug ? `<p class="mt-motivo">${esc(sug.motivo)}</p>` : ''}
+    <div class="mt-registro" aria-label="Carga e repetições da próxima série">
+      <div class="mt-passo"><button class="mt-pb" id="kgmenos" aria-label="Menos carga">−</button><span><b id="kgv"></b><small>carga</small></span><button class="mt-pb" id="kgmais" aria-label="Mais carga">+</button></div>
+      <div class="mt-passo"><button class="mt-pb" id="rpmenos" aria-label="Menos">−</button><span><b id="rpv"></b><small>${it.faixa.porTempo ? 'segundos' : 'reps'}</small></span><button class="mt-pb" id="rpmais" aria-label="Mais">+</button></div>
+    </div>
     <div class="mt-series" role="group" aria-label="Séries">
-      ${Array.from({ length: it.faixa.series || 1 }, (_, n) => `<button class="mt-serie ${n < it.feitas ? 'feita' : ''}" data-n="${n}" aria-pressed="${n < it.feitas}" aria-label="Série ${n + 1}">${n + 1}</button>`).join('')}
-      <p class="mt-ajuda">toque quando terminar a série</p>
+      ${Array.from({ length: it.faixa.series || 1 }, (_, n) => { const r = it.registros[n]; const feita = n < it.feitas; return `<button class="mt-serie ${feita ? 'feita' : ''}" data-n="${n}" aria-pressed="${feita}" aria-label="Série ${n + 1}${r ? `: ${r.kg ? `${num(r.kg)} kg, ` : ''}${r.reps ?? ''}` : ''}"><b>${n + 1}</b>${feita && r ? `<small>${r.kg ? num(r.kg) : 'pc'}×${r.reps ?? '–'}</small>` : ''}</button>`; }).join('')}
+      <p class="mt-ajuda">toque quando terminar a série — grava a carga e as reps acima</p>
     </div>
     <div class="mt-baixo">
       <div class="mt-descanso oculto" aria-live="polite"><div><span class="mt-d-rot">descanso</span><b class="mt-d-num">0:00</b></div>
@@ -150,7 +166,9 @@ function desenhar() {
       const n = Number(b.dataset.n);
       const ligar = n >= it.feitas; // tocar numa feita desmarca dali pra frente
       if (ligar) {
-        for (let k = it.feitas; k <= n; k++) S.addEvent({ type: 'gym_set', date: sess.date, idx: it.idx, n: k, done: true });
+        const r = rascunhoDe(it);
+        const dados = it.faixa.porTempo ? { s: r.reps } : { kg: r.kg || 0, reps: r.reps };
+        for (let k = it.feitas; k <= n; k++) S.addEvent({ type: 'gym_set', date: sess.date, idx: it.idx, n: k, done: true, ex: ex?.id, g: nomeGravado(ex), ...dados });
         const acabouExercicio = n + 1 >= it.faixa.series;
         if (!(acabouExercicio && ultimo)) { descansoTotal = descansoS(it.faixa); descansoFim = Date.now() + descansoTotal * 1000; }
       } else {
@@ -161,6 +179,17 @@ function desenhar() {
       atualizarRelogios();
     };
   });
+  // carga e reps da próxima série: degrau de carga conforme o peso; reps de 1 em 1 (tempo de 5 em 5 s)
+  const r = rascunhoDe(it);
+  const mostrar = () => {
+    tela.querySelector('#kgv').textContent = r.kg ? `${num(r.kg)} kg` : 'corpo';
+    tela.querySelector('#rpv').textContent = it.faixa.porTempo ? `${r.reps} s` : r.reps;
+  };
+  mostrar();
+  tela.querySelector('#kgmenos').onclick = () => { r.kg = r.kg ? Math.max(0, Math.round((r.kg - D.degrauCarga(Math.max(0, r.kg - 0.01))) * 2) / 2) || null : null; mostrar(); };
+  tela.querySelector('#kgmais').onclick = () => { r.kg = Math.round(((r.kg || 0) + D.degrauCarga(r.kg || 0)) * 2) / 2; mostrar(); };
+  tela.querySelector('#rpmenos').onclick = () => { r.reps = Math.max(1, r.reps - (it.faixa.porTempo ? 5 : 1)); mostrar(); };
+  tela.querySelector('#rpmais').onclick = () => { r.reps += it.faixa.porTempo ? 5 : 1; mostrar(); };
   tela.querySelector('#mt-mais30').onclick = () => { if (descansoFim) { descansoFim += 30000; descansoTotal += 30; atualizarRelogios(); } };
   tela.querySelector('#mt-pular').onclick = () => { descansoFim = 0; tela.querySelector('.mt-descanso').classList.add('oculto'); };
   atualizarRelogios();

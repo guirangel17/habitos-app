@@ -53,9 +53,13 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
 - `workout {date, kind: corrida|gym, done, origemData?, pulado?, fonte?}` — último vence. `date` = dia do
   PLANO cumprido; `origemData` = data real da atividade do Garmin em remanejamento; `pulado:true` = "não
   vou fazer" de propósito (só o botão explícito grava). Ver a história dos gates na seção do pipeline.
-- `gym_set {date, idx, n, done}` (v9) — série `n` do exercício `idx` do treino do dia marcada no Modo
-  Treino. Último vence. **É o plano B de quando ele esquece o Garmin** (pedido dele): sem sessão no
-  relógio, "Concluir treino" marca o `workout` como feito com `fonte:'app'`.
+- `gym_set {date, idx, n, done, ex, g, kg, reps | s}` (v9/v9.1) — série `n` do exercício `idx` do treino do
+  dia marcada no Modo Treino, com a carga e as reps (ou segundos) do registro acima das séries. `g` = nome
+  gravado (exerciseName do Garmin ou `APP_<id>`), `ex` = id do catálogo. Último vence. **É o plano B de
+  quando ele esquece o Garmin** (pedido dele): `D.sessoesDoApp` transforma isso em sessão no mesmo formato
+  do `forca-analises.json` (só nos dias SEM sessão do relógio), e a "última vez", o histórico do exercício
+  e a evolução de carga leem as duas fontes (`todasSessoes` em ui/exercicio.js). "Concluir treino" marca o
+  `workout` como feito com `fonte:'app'`.
 - `gym_troca {date, idx, para}` (v9) — aparelho ocupado: o exercício `idx` do dia virou o `para` (id do
   catálogo; `null` desfaz). Vale só naquele dia.
 - `extra {date, tipo, min, esforco?, fonte: manual|garmin, activityId?}` (v9) — natação, pilates, bike,
@@ -121,6 +125,8 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
 - Músculos = "ventres" ovais coloridos por cima dos membros: principal `--fig-p*`, ajuda `--fig-s*` (mudam
   com o tema). As poses alternam por CSS (`.pa/.pb`); com reduzir movimento fica só o início.
 - `mapa({prim, sec, so})` — corpo frente+costas; `so:'auto'` escolhe a vista do músculo principal (miniaturas).
+- Substitutos também têm pose própria desde a v9.1 (flexão, crucifixo, voador, supino/remada na máquina,
+  crucifixo inverso, mergulho, adutora, V-squat, mesa flexora, panturrilha no leg press, tibial na parede).
 - Revisão visual: **`?figuras=1`** ou Ajustes → "Ver todos os desenhos". Ele aprovou o estilo em 23/12/2026
   depois de pedir cabeça maior e peito menor — mantenha as proporções (`L` e larguras do tronco).
 
@@ -376,7 +382,7 @@ python pipeline/test_analisar.py    # pipeline
 
 **Parâmetros de dev**: `?hoje=2027-01-13&agora=09:00` (TODA lógica de tempo passa por `agora()`/`hojeKey()`),
 `?seed=1` (dados demo em store vazio), `?aba=hoje|academia|corrida|progresso|ajustes`, `?dia=YYYY-MM-DD`
-(dia na Academia), `?modo=treino`, `?ex=<id do catálogo>` (sheet Como fazer), `?figuras=1` (galeria),
+(dia na Academia; a aba tem ‹ › por semana — `ctx.semAcademia`, o voltar do Android volta à semana atual), `?modo=treino`, `?ex=<id do catálogo>` (sheet Como fazer), `?figuras=1` (galeria),
 `?extra=1`, `?paleta=ciano|lima|laranja&tema=dark|light`, `?promessa=0`, **`?sw=0` (não registra o service
 worker — obrigatório nos screenshots headless: com SW o Chrome headless trava na troca de controller)**.
 

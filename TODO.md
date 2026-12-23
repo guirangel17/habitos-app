@@ -806,8 +806,11 @@ Plano em plan mode + protótipo aprovado (https://claude.ai/artifact/V9f7GG6mMjh
 - **3 paletas** em Ajustes (azul-noite + ciano padrão, grafite + lima, grafite + laranja), claro/escuro;
   séries de gráfico validadas para daltonismo nas 6 combinações.
 
+## Feito na v9.1 (23/12/2026)
+- Modo Treino registra carga e reps (ou segundos) de cada série, com − e + — sem relógio, vira a sessão do dia.
+- 12 poses novas para os substitutos.
+- Academia → Treinos navega pelas semanas (‹ ›, "voltar para esta semana", voltar do Android).
+
 ## Ideias para depois
-- Registrar a CARGA no Modo Treino quando ele estiver sem relógio (hoje só marca a série).
-- Pose própria para os substitutos que reusam a do movimento parecido (remada máquina, peck deck…).
 - Limpar de derive.js/data.js as funções e constantes de dieta/hábito que a UI não usa mais (com os testes).
 - Pampulha 2027 volta no 2º semestre (julho): metas e projeção de 18 km.
