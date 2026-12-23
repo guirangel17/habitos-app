@@ -1,0 +1,103 @@
+// Rotina v9 — o exercício: lista do dia (com trocas), "como fazer" e carga da última vez.
+import * as D from '../derive.js';
+import * as S from '../store.js';
+import { exercicioDoPlano, substitutos, NOME_MUSCULO, EXERCICIOS } from '../exercicios.js';
+import { figura, mapa } from '../figuras.js';
+import { el, esc, abrirSheet, fecharSheet, fmtData, num, IC } from './base.js';
+import { sessoesForca } from './garmin.js';
+
+// descanso sugerido pela faixa de reps (força pede mais pausa que hipertrofia)
+export const descansoS = (faixa) => (faixa.porTempo ? 45 : faixa.max <= 8 ? 120 : faixa.max <= 12 ? 90 : 60);
+
+// treino de academia de uma data → itens com catálogo, faixa, troca aplicada e carga da última vez
+export function itensDoDia(key, events = S.getState().events) {
+  const doDia = D.gymDoDia(key);
+  const sa = D.sessaoApp(events, key);
+  const contagem = {};
+  const segurar = !!doDia.fase; // adaptação, descarga ou joelho: semana leve
+  return doDia.exercicios.map(([nome, sr, obs], idx) => {
+    const original = exercicioDoPlano(nome);
+    const trocaId = sa.trocas.get(idx);
+    const ex = (trocaId && EXERCICIOS.find((e) => e.id === trocaId)) || original;
+    const faixa = D.parseFaixa(sr);
+    const g = ex?.garmin?.[0];
+    const ocorrencia = g ? (contagem[g] = (contagem[g] ?? -1) + 1) : 0;
+    const ultima = ex ? D.ultimaCarga(sessoesForca(), ex.garmin, key, { ocorrencia, porTempo: ex.porTempo || faixa.porTempo, preferirDow: D.parseKey(key).getDay() }) : null;
+    return {
+      idx, nomePlano: nome, sr, obs, ex, original, trocado: !!trocaId && ex !== original, faixa,
+      ultima, sugestao: D.sugestaoCarga(ultima, faixa, { segurar }), feitas: sa.feitas(idx),
+    };
+  });
+}
+
+export function textoUltima(it) {
+  const u = it.ultima;
+  if (!u) return null;
+  if (!u.date && u.puladoNaUltima) return { tag: 'pulado', txt: `pulado em ${fmtData(u.puladoNaUltima)}` };
+  const reps = it.faixa.porTempo ? u.segundos.map((s) => `${s}s`).join(' · ') : u.reps.join(' · ');
+  return { kg: u.kg, reps, data: u.date, pulado: u.puladoNaUltima };
+}
+
+// miniatura: o mapa na vista que mostra o músculo principal
+export const miniatura = (ex) => (ex ? mapa({ prim: ex.prim, sec: ex.sec, so: 'auto', rotulo: `Músculos: ${ex.prim.map((m) => NOME_MUSCULO[m]).join(', ')}` }) : '');
+
+// sheet "Como fazer" (+ trocar, quando chamado do Modo Treino)
+export function sheetExercicio(ex, { onTrocar = null, item = null } = {}) {
+  if (!ex) return;
+  const box = el(`<div class="exercicio-det">
+    <h3>${esc(ex.nome)}</h3>
+    <p class="sub">${esc(ex.equip || '')}</p>
+    <div class="fig-dupla">
+      <figure>${figura(ex.pose, { prim: ex.prim, sec: ex.sec, quadro: 0, rotulo: `${ex.nome}: início` })}<figcaption>início</figcaption></figure>
+      <figure>${figura(ex.pose, { prim: ex.prim, sec: ex.sec, quadro: 1, rotulo: `${ex.nome}: fim` })}<figcaption>fim</figcaption></figure>
+    </div>
+    <div class="musculos">
+      <div class="mapa-grande">${mapa({ prim: ex.prim, sec: ex.sec })}</div>
+      <div class="leg">
+        ${ex.prim.map((m) => `<p><i class="cor-p"></i><b>${NOME_MUSCULO[m]}</b> · principal</p>`).join('')}
+        ${ex.sec.map((m) => `<p><i class="cor-s"></i>${NOME_MUSCULO[m]} · ajuda</p>`).join('')}
+      </div>
+    </div>
+    ${ex.dica ? `<p class="nota">${esc(ex.dica)}</p>` : ''}
+    <p class="k">Passo a passo</p>
+    <ol class="passos">${ex.passos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
+    ${ex.erros?.length ? `<p class="k">Erros comuns</p><ul class="erros">${ex.erros.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+    ${ex.joelho ? `<p class="aviso">${IC.joelho}<span><b>Joelho:</b> ${esc(ex.joelho)}</span></p>` : ''}
+    ${ex.fascite ? `<p class="aviso">${IC.pe}<span><b>Pé:</b> ${esc(ex.fascite)}</span></p>` : ''}
+    ${ex.nota ? `<p class="nota">${esc(ex.nota)}</p>` : ''}
+    <div id="hist"></div>
+    <div id="subs"></div>
+  </div>`);
+  // últimas sessões no relógio (carga topo)
+  const hist = sessoesForca().filter((a) => a.sessao?.exercicios?.some((e) => ex.garmin?.includes(e.nome)))
+    .sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 4);
+  if (hist.length) {
+    box.querySelector('#hist').append(el(`<div><p class="k">No relógio</p><div class="hist-cargas">${hist.map((a) => {
+      const e = a.sessao.exercicios.find((x) => ex.garmin.includes(x.nome));
+      const pul = D.ehPulado(e.series, ex.porTempo);
+      const kg = Math.max(0, ...e.series.map((s) => s.kg || 0));
+      return `<span><small>${fmtData(a.date)}</small><b>${pul ? 'pulado' : kg ? `${num(kg)} kg` : '—'}</b><small>${pul ? '' : e.series.map((s) => s.reps || `${s.s}s`).join(' · ')}</small></span>`;
+    }).join('')}</div></div>`));
+  }
+  const subs = substitutos(ex);
+  if (subs.length) {
+    const s = el(`<div><p class="k">${onTrocar ? 'Aparelho ocupado? Troque por' : 'Substitutos'}</p><div class="subs"></div></div>`);
+    for (const { ex: sx, motivo } of subs) {
+      const row = el(`<div class="sub-linha">
+        <span class="sub-mini">${miniatura(sx)}</span>
+        <button class="sub-info"><b>${esc(sx.nome)}</b><small>${esc(motivo)}</small></button>
+        ${onTrocar ? '<button class="btn pri peq">Usar</button>' : `<span class="seta">${IC.seta}</span>`}
+      </div>`);
+      row.querySelector('.sub-info').onclick = () => sheetExercicio(sx, { onTrocar, item });
+      if (onTrocar) row.querySelector('.btn').onclick = () => { onTrocar(sx); fecharSheet(); };
+      s.querySelector('.subs').append(row);
+    }
+    box.querySelector('#subs').append(s);
+  }
+  if (onTrocar && item?.trocado) {
+    const v = el(`<button class="btn sec largo">Voltar para ${esc(item.original.nome)}</button>`);
+    v.onclick = () => { onTrocar(null); fecharSheet(); };
+    box.append(v);
+  }
+  abrirSheet(box, { classe: 'alta' });
+}

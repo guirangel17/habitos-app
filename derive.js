@@ -955,3 +955,97 @@ export function estadoPromessa(events, hojeKey, cfg = PROMESSA, beneficios = PRO
     proximoBeneficio: prox ? { ...prox, emDias: prox.dia - dia } : null,
   };
 }
+
+// ================================================================
+// v9 — personal trainer: carga da última vez, sugestão, séries no app, extras
+// ================================================================
+
+// "4 × 6-8", "2 × 10/perna", "3 × 20-30 s/lado" → {series, min, max, porTempo}
+export function parseFaixa(sr) {
+  const m = String(sr || '').match(/(\d+)\s*×\s*(\d+)(?:\s*-\s*(\d+))?\s*(s\b)?/);
+  if (!m) return { series: 0, min: null, max: null, porTempo: false };
+  const min = Number(m[2]), max = Number(m[3] || m[2]);
+  return { series: Number(m[1]), min, max, porTempo: !!m[4] };
+}
+
+// convenção do atleta no relógio: todas as séries com 0 kg × 0 reps = exercício PULADO.
+// Por tempo (prancha/Copenhagen) 0 reps é normal — aí só é pulado se nenhuma série durou ≥15 s.
+export function ehPulado(series, porTempo = false) {
+  if (!series?.length || !series.every((s) => !s.reps && !s.kg)) return false;
+  return porTempo ? series.every((s) => (s.s || 0) < 15) : true;
+}
+
+// Última vez de um exercício nas sessões do Garmin (forca-analises.json → analises[]).
+// garminNomes: exerciseName(s) do catálogo. ocorrencia: k-ésima vez que o nome aparece no treino
+// (o plano pode repetir o mesmo nome do Garmin — ex.: STANDING_CALF_RAISE duas vezes no Inferior B).
+// Retorna a sessão mais recente ANTES de `antes` em que o exercício foi FEITO; se a mais recente
+// tem ele pulado, avisa (puladoNaUltima) mas busca a carga numa anterior.
+export function ultimaCarga(analises, garminNomes, antes, { ocorrencia = 0, porTempo = false, preferirDow = null } = {}) {
+  const nomes = new Set(garminNomes || []);
+  if (!nomes.size) return null;
+  const sessoes = (analises || []).filter((a) => a.date < antes && a.sessao?.exercicios?.length)
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  // mesmo dia da semana primeiro (mesmo treino), depois qualquer um
+  const ordem = preferirDow === null ? sessoes
+    : [...sessoes.filter((s) => parseKey(s.date).getDay() === preferirDow), ...sessoes.filter((s) => parseKey(s.date).getDay() !== preferirDow)];
+  let puladoNaUltima = null;
+  for (const s of ordem) {
+    const achados = s.sessao.exercicios.filter((e) => nomes.has(e.nome));
+    const ex = achados[Math.min(ocorrencia, achados.length - 1)];
+    if (!ex) continue;
+    if (ehPulado(ex.series, porTempo)) { if (puladoNaUltima === null) puladoNaUltima = s.date; continue; }
+    const validas = ex.series.filter((x) => x.reps > 0 || (porTempo && x.s >= 15));
+    const kg = Math.max(0, ...validas.map((x) => x.kg || 0));
+    return { date: s.date, kg: kg || null, reps: validas.map((x) => x.reps), segundos: validas.map((x) => x.s), puladoNaUltima };
+  }
+  return puladoNaUltima ? { date: null, kg: null, reps: [], puladoNaUltima } : null;
+}
+
+// degrau de carga: halter leve sobe 1 kg, máquina/barra média 2,5, pesada 5
+export function degrauCarga(kg) {
+  return kg < 12 ? 1 : kg < 45 ? 2.5 : 5;
+}
+const arred = (x) => Math.round(x * 2) / 2;
+
+// Progressão dupla. ultima = retorno de ultimaCarga; faixa = parseFaixa; segurar = semana leve
+// (adaptação/descarga/joelho): mesma carga, sem buscar reps a mais.
+export function sugestaoCarga(ultima, faixa, { segurar = false } = {}) {
+  if (!ultima || !ultima.kg || !faixa?.max || faixa.porTempo) return null;
+  const reps = ultima.reps || [];
+  if (segurar) return { kg: ultima.kg, reps: faixa.min, acao: 'manter', motivo: 'Semana leve: mesma carga, parando 3–4 reps antes da falha.' };
+  const topoTodas = reps.length > 0 && reps.every((r) => r >= faixa.max);
+  if (topoTodas) {
+    const kg = arred(ultima.kg + degrauCarga(ultima.kg));
+    return { kg, reps: faixa.min, acao: 'subir', motivo: `Chegou ao topo da faixa (${faixa.max}) em todas as séries: a carga sobe um degrau.` };
+  }
+  const abaixo = reps.length > 0 && Math.max(...reps) < faixa.min;
+  if (abaixo) return { kg: ultima.kg, reps: faixa.min, acao: 'manter', motivo: `Ficou abaixo de ${faixa.min} reps: mantenha a carga até chegar na faixa.` };
+  const alvo = Math.min(faixa.max, Math.min(...reps) + 1);
+  return { kg: ultima.kg, reps: alvo, acao: 'reps', motivo: `Mesma carga, buscando ${alvo} reps em todas as séries.` };
+}
+
+// Séries marcadas no Modo Treino: eventos {type:'gym_set', date, idx, n, done} — último vence.
+// Trocas: {type:'gym_troca', date, idx, para} (para = id do catálogo; null desfaz).
+export function sessaoApp(events, date) {
+  const sets = new Map(), trocas = new Map();
+  for (const e of events) {
+    if (e.date !== date) continue;
+    if (e.type === 'gym_set') sets.set(`${e.idx}:${e.n}`, !!e.done);
+    else if (e.type === 'gym_troca') trocas.set(e.idx, e.para || null);
+  }
+  const feitas = (idx) => [...sets.entries()].filter(([k, v]) => v && k.startsWith(`${idx}:`)).length;
+  const total = [...sets.values()].filter(Boolean).length;
+  return { sets, trocas, feitas, total, iniciada: total > 0 };
+}
+
+// Extras da semana: eventos manuais {type:'extra', date, tipo, min, esforco?, activityId?} +
+// atividades do Garmin (historico.extras) JÁ confirmadas (evento com o activityId).
+// Garmin não confirmado não conta (mesma regra de sempre: confirmação é de 1 toque, nunca automática).
+export function extrasDoPeriodo(events, ini, fim) {
+  return events.filter((e) => e.type === 'extra' && e.date >= ini && e.date <= fim && !e.removido);
+}
+export function extraPendente(events, garminExtras, hojeKey, dispensados = {}) {
+  const usados = new Set(events.filter((e) => e.type === 'extra' && e.activityId).map((e) => e.activityId));
+  return [...(garminExtras || [])].reverse().find((x) => x.date <= hojeKey && x.date >= addDays(hojeKey, -3)
+    && !usados.has(x.activityId) && !dispensados[x.activityId]) || null;
+}

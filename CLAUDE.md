@@ -1,35 +1,27 @@
 # Rotina — contexto completo para manutenção e novas funcionalidades
 
-> **Nome**: o app se chama **Rotina** desde a v7.1 (antes "Pampulha" — renomeado porque o nome
-> não expressava o que o app faz; "Pampulha" agora se refere só à prova). Os identificadores
-> internos continuam `pampulha` de propósito (localStorage `pampulha.v1`, `app: 'pampulha'` no
-> export JSON, `.card-pampulha`, sentinela do history) — NÃO renomeie: a chave do storage
-> carrega todos os dados do usuário.
+> **Nome**: o app se chama **Rotina**. Os identificadores internos continuam `pampulha` de propósito
+> (localStorage `pampulha.v1`, `app: 'pampulha'` no export JSON, sentinela do history). NÃO renomeie:
+> a chave do storage carrega todos os dados do usuário.
 
-> Leia este arquivo INTEIRO antes de mexer em qualquer coisa. Ele existe porque o app foi
-> construído em várias iterações com decisões de design deliberadas — várias coisas que
-> parecem "faltando" ou "estranhas" são escolhas intencionais documentadas aqui.
+> Leia este arquivo INTEIRO antes de mexer. Várias coisas que parecem "faltando" ou "estranhas" são
+> decisões documentadas aqui.
 
-## O que é
+## O que é (v9, dez/2026 — "personal trainer de bolso")
 
-PWA pessoal (usuário único: Guilherme, Tech Lead frontend, 31 anos, BH) que **executa** dois
-documentos — não os substitui:
+PWA pessoal (usuário único: Guilherme, BH) focado em TREINO: academia 4×/semana (Upper/Lower, meta 4,
+piso 3) e corrida para baixar 5 e 10 km sem lesão nova, no **1º semestre de 2027** (`CICLO` em data.js).
+O plano explicado com fontes: https://claude.ai/artifact/DQwsHciCvVy6XM5Qm9JZn8. A Pampulha de dez/2027 só
+volta ao app no 2º semestre — não reintroduza contagem até ela antes disso.
 
-- `Protocolo-Habitos.md` — protocolo de engenharia de hábitos (Fogg B=MAP, Atomic
-  Habits/Clear, TCC/prevenção de recaída). Três gatilhos: **iFood noturno** (fadiga de decisão),
-  **doce por ansiedade no trabalho**, **álcool social + efeito dominó da ressaca de 36h**.
-- `Dieta-Resumo-Rapido.md` + `Plano-Nutricional-Completo.md` — 5 refeições/dia,
-  tipos de dia por dia da semana, fases do calendário.
-- `plano-hibrido-pampulha.md` — plano híbrido de 2026, rumo à Volta da Pampulha 18k de 06/12/2026
-  (completada em 2:14:20). **Desde a v8.0 (dez/2026) o arco é o 1º semestre de 2027** (`CICLO` em
-  data.js): academia 4×/sem (meta 4, piso 3) e corrida para baixar 5 e 10 km sem lesão nova; o plano
-  explicado com fontes está em https://claude.ai/artifact/DQwsHciCvVy6XM5Qm9JZn8. A Pampulha de dez/2027
-  só volta ao app no 2º semestre — não reintroduza contagem até ela antes disso.
+**v9 (23/12/2026) foi um redesign completo pedido por ele**: saiu tudo de dieta e hábitos (refeições,
+tipos de dia, iFood, álcool/contrato, ressaca, SOS, jardim, Relatório, leitura semanal por IA). **Ficaram
+só a promessa do doce (até 24/01/2027), o peso e a cintura.** Os eventos antigos continuam no localStorage
+e no backup — nada foi apagado; o app só não lê mais. As funções puras antigas de hábito seguem em
+derive.js (com testes) mas a UI não usa — não é bug. Protótipo aprovado: https://claude.ai/artifact/V9f7GG6mMjhLwxeQjTE25g
 
-**Esses MDs são a fonte da verdade e estão com o usuário (cópia local no notebook dele — a VM
-onde o app foi criado foi descomissionada em jul/2026; peça a ele os MDs se precisar).** Os dados deles estão transcritos em `data.js` (cardápio,
-calendário de 67 corridas, exercícios de academia, paces). Se o usuário mudar o plano, atualize
-`data.js` a partir dos MDs — nunca invente valores nem crie um "editor de dieta" no app.
+Fonte da verdade do plano: os MDs do usuário + o artifact acima, transcritos em `data.js` (corridas,
+treinos, fases, checkpoints). Mudou o plano? Atualize data.js E o relógio (`garmin/`).
 
 ## Stack e arquivos
 
@@ -37,138 +29,100 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
 
 | Arquivo | Papel |
 |---|---|
-| `index.html` | shell: header (chip do dia + ⚙️ Ajustes — o countdown saiu na v6.2: a strip da Pampulha na Hoje faz esse papel), `#conteudo`, FAB SOS, nav de 5 abas (Hoje·Dieta·Treino·Evolução·Relatório) |
-| `styles.css` | tokens de cor (paleta validada p/ daltonismo, claro+escuro), todos os componentes |
-| `data.js` | constantes do plano: refeições, tipos de dia, corridas, treinos gym, paces, scripts SOS |
-| `derive.js` | **funções puras** (sem DOM/storage) — toda regra de negócio derivável. Testável via node |
-| `store.js` | localStorage `pampulha.v1`, eventos append-only, export/import JSON |
-| `app.js` | UI inteira: renders por aba, sheets, overlays, SOS, seed de demo. `VERSAO_APP` no topo |
-| `sw.js` | service worker cache-first; `VERSAO` versiona o cache |
-| `test/test-derive.mjs` | ~55 asserts das funções de `derive.js` — `node test/test-derive.mjs` |
-| `TODO.md` | histórico do que foi feito por versão, ideias futuras e **ideias descartadas de propósito** |
-| `garmin/` | scripts LOCAIS (notebook, não Actions): renovar token do pipeline + criar/limpar treinos estruturados no relógio — ver `garmin/README.md` |
+| `index.html` | shell mínimo: `#conteudo` + `nav.abas` (4 abas, montadas pelo app.js) |
+| `app.js` | monta o app: render por aba, voltar do Android, service worker, galeria, parâmetros de dev. `VERSAO_APP` no topo |
+| `ui/base.js` | utilidades: `el`, `esc`, `agora()/hojeKey()`, sheet, snackbar, ícones SVG (`IC`), `ctx` (aba atual + render), modalidades de extra |
+| `ui/hoje.js` · `ui/academia.js` · `ui/corrida.js` · `ui/progresso.js` · `ui/ajustes.js` | uma tela por arquivo |
+| `ui/modo-treino.js` | Modo Treino (tela cheia, um exercício por vez) |
+| `ui/exercicio.js` | lista do dia com trocas e carga da última vez (`itensDoDia`), sheet "Como fazer" |
+| `ui/garmin.js` | leitura de `data/*.json`, disparo rápido, confirmações de 1 toque, pareceres da IA |
+| `ui/extras.js` · `ui/promessa.js` · `ui/graficos.js` | extras (natação, pilates…), promessa, gráficos SVG |
+| `exercicios.js` | **catálogo**: nome, músculos, passo a passo, erros, joelho/fascite, substitutos, `garmin` (exerciseName do relógio), `pose`, `planos` (aliases que casam com os nomes do data.js) |
+| `figuras.js` | **ilustrações próprias** em SVG gerado por código: `figura(pose)` (pessoa com músculos, 2 poses animadas) e `mapa({prim, sec})` (corpo frente/costas). Ver seção abaixo |
+| `data.js` · `derive.js` · `store.js` | plano · regras puras (testadas) · localStorage |
+| `sw.js` | service worker cache-first; `VERSAO` versiona o cache. **Todo arquivo novo entra no `SHELL`** |
+| `test/test-derive.mjs` | testes das regras + coerência catálogo×plano×figuras — `node test/test-derive.mjs` |
+| `tools/figuras/` | os geradores originais do protótipo (referência; o app usa `figuras.js`) |
+| `garmin/` | scripts LOCAIS: renovar token do pipeline + criar treinos no relógio (`garmin/README.md`) |
 
 ## Modelo de dados (localStorage `pampulha.v1`)
 
-```js
-{ schema: 1, createdAt, events: [...], settings: {...} }
-```
+`{ schema: 1, createdAt, events: [...], settings: {...} }`. Eventos append-only com `id` e `ts`;
+**qualquer leitura que decide algo por data reduz ao ÚLTIMO evento primeiro** (nunca `some()` direto).
 
-Eventos são **append-only** com `id` e `ts` (timestamp real — usado pelos contadores ao vivo e
-pelo mapa gatilho×período). Tipos:
+- `workout {date, kind: corrida|gym, done, origemData?, pulado?, fonte?}` — último vence. `date` = dia do
+  PLANO cumprido; `origemData` = data real da atividade do Garmin em remanejamento; `pulado:true` = "não
+  vou fazer" de propósito (só o botão explícito grava). Ver a história dos gates na seção do pipeline.
+- `gym_set {date, idx, n, done}` (v9) — série `n` do exercício `idx` do treino do dia marcada no Modo
+  Treino. Último vence. **É o plano B de quando ele esquece o Garmin** (pedido dele): sem sessão no
+  relógio, "Concluir treino" marca o `workout` como feito com `fonte:'app'`.
+- `gym_troca {date, idx, para}` (v9) — aparelho ocupado: o exercício `idx` do dia virou o `para` (id do
+  catálogo; `null` desfaz). Vale só naquele dia.
+- `extra {date, tipo, min, esforco?, fonte: manual|garmin, activityId?}` (v9) — natação, pilates, bike,
+  caminhada, yoga, funcional, cardio, outro. Garmin vira extra só com 1 toque de confirmação.
+- `weight {date, valor}` · `waist {date, valor}` — último do dia vence.
+- `sweet {date, planejado?}` — só para a promessa (o Natal grava `planejado:true` e não recomeça).
+- Legados de dieta/hábito (`meal`, `delivery`, `sos`, `night_out`, `contract*`, `hangover*`, `review`…)
+  continuam nos dados e no export; a UI v9 não lê.
 
-- `meal {date, meal: cafe|lanche1|almoco|lanche2|jantar, status: ok|sub|skip|off|none}` — **último vence** (corrigir = novo evento)
-- `delivery {date, trigger?}` · `sweet {date, trigger?, planejado?}` — deslizes; trigger ∈ GATILHOS (2C do protocolo); `planejado: true` = doce pré-decidido (v7.9, NÃO é deslize)
-- `night_out {date, drinks}` — fecha contrato se houver
-- `sos {date, kind: ifood|doce, outcome: surfed|gave_in, trigger?}` — `gave_in` CONTA como deslize do tipo
-- `weight {date, valor}` · `waist {date, valor}` — último do dia vence
-- `hangover_on/off/step/dismiss {date, step?: agua|cafe|caminhada}`
-- `contract {date, maxDrinks, horaSaida, lancheAntes}` · `contract_tick {date, kind: drink|agua}` · `contract_cancel`
-- `review {week: dateKey da segunda, nota?, ajuste?}` — revisão de domingo
-- `workout {date, kind: corrida|gym, done, origemData?, pulado?}` — último vence. `date` é o dia
-  do PLANO que foi cumprido (o que conta pro cronograma/streak/meta semanal); `origemData` só
-  existe em remanejamento (v7.10) — a data REAL da atividade no Garmin, quando diferente de
-  `date` (ex.: longão de segunda feito na quarta). `D.origemAtividade(events, date, kind)`
-  resolve pra onde buscar a análise da IA (`analisesDoDia`/`forcaAnalisesDoDia`); sem
-  remanejamento, é a própria `date`. `D.sugestaoRemanejamento` acha o dia planejado mais recente
-  (até 4 dias) ainda SEM DECISÃO (nem feito nem pulado — `D.foiPulado`) pra sugerir o
-  remanejamento com 1 toque quando a atividade cai num dia sem plano. `pulado: true` (v7.12,
-  sempre com `done: false`) = treino pulado DE PROPÓSITO ("não fiz e não vou fazer", distinto de
-  "não fiz ainda mas vou fazer noutro dia") — só o botão explícito grava isso; um `done: false`
-  comum (checkbox tocado e destocado por engano) não é pulado e continua contando como "sem
-  decisão" pra não sumir de listas de sugestão/vínculo.
+`settings`: `paleta` (`ciano`|`lima`|`laranja`), `tema` (`dark` padrão|`light`|`auto`), `viagens [{ini,fim}]`,
+`garminPat`, `pushAtivo`/`pushSubscription`, `modoTreino {date, i, inicioTs}` (retomar a sessão),
+`extrasDispensados {activityId:true}`, `garminDispensado_{date}`/`garminDispensadoGym_{date}`,
+`lastBackupTs`, `startKey`.
 
-`settings`: `baseline {delivery, sweet, drinks}`, `dayTypeOverrides {date: TIPO}`, `startKey`
-(primeira data de uso — âncora dos contadores), `lastBackupTs`, `lembretes {lanche, revisao}`,
-chaves `notifLanche_*`/`notifRevisao_*` (guarda de notificação disparada), `pushAtivo` +
-`pushSubscription` (inscrição de Web Push deste aparelho, v7.10 — ver seção de notificação),
-`geminiKey` + `iaModelo` + `iaSemana {semanaIni: {leitura, destaque, padrao, alavanca, ts, modelo,
-assinatura}}` (v7.23/v7.24 — leitura da semana pela IA, ver seção do balanço semanal).
+## Regras de negócio (derive.js, cobertas por testes)
 
-## Regras de negócio críticas (implementadas em `derive.js`, cobertas por testes)
-
-- **Semana começa na SEGUNDA** (`inicioSemana`) — o plano gira em torno do Longão de segunda.
-- **Tipos de dia**: Seg/Qua/Qui INTENSO · Ter/Sex MODERADO · Sáb LEVE · Dom DESCANSO. **Regra de
-  ouro: o JANTAR de domingo é INTENSO** (pré-carga do Longão — nunca cortar esse carbo).
-- **Fases**: déficit até 04/10 → manutenção a partir de 05/10 → carga de carbo 04–05/12 → prova
-  06/12. Metas kcal mudam por fase (`METAS_DIA`).
-- **Never miss twice (3B.6)**: a streak resiliente SÓ quebra com deslizes em 2 dias consecutivos.
-  Deslize isolado = estado "amassado" (âmbar) por 24h, streak continua. Recuperações são contadas
-  como conquista. `contadorResiliente` implementa isso.
-- **Métricas semanais (§4)**: delivery/sem, doces/sem (metas = −50% do baseline), drinks/saída
-  (meta ≤ 3). Calculadas dos eventos, nunca digitadas.
-- **Peso**: a média móvel de 7 dias é a protagonista; pontos crus são esmaecidos. Corredor
-  saudável −0,3 a −0,5 kg/sem que ACHATA após 04/10. Ganho na semana da prova = glicogênio, não
-  gordura (o gráfico anota isso).
-- **Semana verde de constância** = ≥28/35 refeições (80%) — nunca exigir 35/35. Com dias de
-  viagem sem registro, a meta ajusta: 80% × 5 × dias cobrados (`metaSemanaRefeicoes`).
-- **Doce PLANEJADO (v7.9)**: `sweet {planejado: true}`, declarado sempre ANTES (bifurcação no
-  sheet do doce — o registro retroativo nunca vira planejado). NÃO é deslize: não reseta
-  anéis/jardim nem conta no never-miss-twice/insights (`ehDeslize` em derive.js centraliza);
-  MAS conta no consumo do §4 (`metricasSemana.sweetPlanejado`). Teto 1/semana com guarda
-  SUAVE (informa, nunca bloqueia). Sem chip de gatilho (não é estressor).
-- **Modo viagem (v7.9)**: `settings.viagens = [{ini, fim}]` (Ajustes), pontas inclusivas.
-  Deslize em dia de viagem não reseta anéis/streak (filtrado em `slipDays`/`ultimoSlipTs`
-  quando `viagens` é passado) mas segue contando no Relatório/§4. Dias de viagem saem dos
-  planos de treino e da meta de refeições (a menos que o usuário treine/registre — aí conta).
-  Cuidado: cadastrar viagem retroativa muda streak/jardim retroativamente (determinístico).
-  UI: chip ✈️ no header, dica do dia no slot contextual (rotação determinística pelo dia da
-  viagem sobre `VIAGEM_GUIA` de data.js), Dieta em modo manutenção, slot de volta (fresh start).
-- **Contrato da noite**: vale da criação até 06h do dia seguinte; fecha com `night_out`.
-- **Dominó quebrado** (dia de ressaca vitorioso) = 3 passos do script + ≥4/5 refeições.
-
-- **Promessa de 13 semanas sem doce (v7.39, TEMPORÁRIA)**: `PROMESSA` em data.js (26/10/2026 →
-  24/01/2027, Natal 24–25/12 liberado). Enquanto ativa, o card da Promessa OCUPA O LUGAR do Tempo
-  limpo na Hoje e volta sozinho 3 dias após o fim — não remova o Tempo limpo achando que sumiu.
-  `D.estadoPromessa` é MAIS RÍGIDA que `ehDeslize` de propósito: doce planejado também conta e
-  qualquer doce fora do Natal recomeça as 13 semanas (decisão do usuário); tentativas anteriores
-  ficam guardadas. Benefícios em `PROMESSA_BENEFICIOS` só com fonte revisada — nunca invente.
+- **Semana começa na SEGUNDA** (longão de segunda). Academia Ter–Sex; meta 4, **piso 3** (3 não é semana perdida).
+- **Fases da academia** (`GYM_FASES`): joelho pós-infiltração, adaptação, descarga → lista do dia com 2
+  séries; nessas semanas a sugestão de carga SEGURA a carga (`sugestaoCarga(..., {segurar})`).
+- **Carga da última vez** (`ultimaCarga`): sessões do `forca-analises.json` ANTES do dia, mesmo dia da
+  semana primeiro, casando pelo `exerciseName` do catálogo (`garmin`) e pela ocorrência (o plano pode repetir
+  um nome do Garmin). Exercício pulado na última → avisa e busca a carga numa anterior.
+- **Pulado no relógio = TODAS as séries com 0 kg × 0 reps** (convenção dele). Só exercício por TEMPO
+  (prancha/Copenhagen) usa duração (≥15 s = feito). Mesma regra no app (`ehPulado`) e no pipeline
+  (`forca.eh_pulado(series, categoria)`, categoria PLANK = por tempo). Até a v8 a regra exigia série <15 s
+  em todo exercício e falhava quando ele demorava para editar no relógio.
+- **Progressão dupla** (`sugestaoCarga`): topo da faixa em todas as séries → +1 degrau (halter <12 kg: +1;
+  <45: +2,5; acima: +5); abaixo da faixa → mantém; no meio → mesma carga, +1 rep.
+- **Regra dos 10%** (`regra10` em ui/corrida.js): nenhuma corrida acima de 110% da maior dos últimos 30
+  dias. Aparece na aba Corrida e como aviso na Hoje quando a corrida do dia passa do teto.
+- **Promessa de 13 semanas sem doce** (`D.estadoPromessa`, temporária até 24/01/2027 + 3 dias): qualquer doce
+  fora do Natal recomeça; tentativas anteriores ficam guardadas. Benefícios só com fonte revisada.
+- **Modo viagem**: dias em `settings.viagens` saem da cobrança da semana (a não ser que ele treine).
 
 ## Princípios de design — NÃO REGREDIR
 
-Estes vieram de feedback real do usuário e de um protocolo clínico. Violar qualquer um é bug:
+1. **Zero linguagem punitiva.** Nada de vermelho, "falhou", "perdido". Treino não feito fica neutro/cinza;
+   "não vou fazer" é escolha, não falha.
+2. **A Hoje responde "o que eu faço hoje" em 2 segundos**: as sessões do dia (com Começar e Já fiz), a
+   semana e **UM card contextual por vez** (prioridade: checkpoint > corrida do Garmin a confirmar > força do
+   Garmin > extra do Garmin). Nada novo ganha card fixo na Hoje sem pensar nisso.
+3. **Sempre dá para marcar à mão** (treino inteiro e série por série). O Garmin confirma com 1 toque,
+   **nunca sozinho** — a sincronização dele falha às vezes.
+4. **Sem gestos escondidos.** Toda ação tem botão visível. Alvos ≥ 44 px (Modo Treino: séries de 70 px,
+   botões de 58 px, ações na zona do polegar).
+5. **Custo de registro mínimo**: zero digitação obrigatória (extras e peso em chips/stepper).
+6. **Gráficos**: um eixo Y; um matiz por série; texto em cor de texto; tendência (média 7d) > ponto cru.
+   `--serie-1/--serie-2` de cada paleta foram validadas (dataviz `validate_palette.js`, 6 combinações).
+   Trocou cor de série? Rode o validador de novo. `--acento` é cor de INTERFACE, não de gráfico.
+7. **Ilustrações próprias, nunca foto de banco sem licença** (o repo é público; o free-exercise-db tem
+   fotos de origem desconhecida). Exercício novo = entrada no catálogo + pose em `figuras.js` (ou reusa a
+   do movimento parecido). O teste falha se faltar figura, substituto ou catálogo para nome do plano.
+8. **O voltar do Android fecha uma camada por vez**: sheet/galeria → Modo Treino → dia selecionado na
+   Academia → aba Hoje → sai. Toda camada nova chama `protegerVoltar()` ao abrir e entra no `popstate` do app.js.
+9. **Escuro é o padrão** (ele prefere); 3 paletas trocáveis em Ajustes porque ele enjoa das cores.
 
-1. **Zero linguagem punitiva.** Nada de vermelho em deslize, nada de "falhou", streak nunca
-   "zera" na cara do usuário. Deslize registrado recebe resposta factual + lembrete do
-   never-miss-twice. Culpa é o que transforma 1 deslize no dominó de 36h.
-2. **A home responde "o que eu faço AGORA" em 2 segundos.** Desde a v6 a Hoje é um dashboard
-   canônico: UM hero (refeição da vez; à noite, com jantar fechado, vira "colheita do dia") +
-   linhas de altura única (fresh start de segunda, treino de hoje, anel do marco, peso matinal)
-   + slot contextual. **Esse layout é o teto — nenhuma funcionalidade nova ganha card ou linha
-   permanente na Hoje**; tudo condicional disputa o *slot contextual único* (prioridade:
-   ressaca > contrato > fechar contrato de ontem > checkpoint do plano (véspera ≥17h/dia —
-   antes da revisão de propósito: a véspera cai sempre em terça, onde a revisão pendente ainda
-   mora) > revisão pendente > corrida do Garmin a confirmar > força do Garmin a confirmar),
-   no máximo 1 visível por vez. A trilha das 5 refeições e o cardápio moram na aba
-   Dieta.
-3. **Sem gestos escondidos.** O usuário reclamou de toque longo — toda ação secundária tem
-   affordance visível (botão `›`, sheet). Toque simples = ação primária óbvia.
-4. **Recompensa = evidência de dados, não decoração.** Sem XP, níveis, badges, mascotes
-   (decisão explícita, ver TODO.md). As recompensas são: jardim generativo, anéis com tempo vivo,
-   recordes, heatmaps, frase de identidade que "assina" com 4 domingos de revisão. Desde a v6.1
-   a recompensa é sempre NOMEADA E VISÍVEL antes de ser ganha: `legendaJardim` (miniaturas SVG
-   de folha/flor/estrela + "próxima flor em Xd") vive no overlay e no card do jardim, e o
-   dashboard diz o que o próximo marco entrega — feedback do usuário: saber O QUE ganha é o
-   que gera desejo.
-5. **O jardim é determinístico** — função pura dos dados (dia limpo = folha, marco = flor, onda
-   surfada = estrela). `Math.random()` em render é proibido (o jardim mudaria a cada abertura).
-6. **Custo de registro mínimo**: caminho feliz do dia = ~6 toques, zero digitação. Qualquer
-   funcionalidade que adicione digitação obrigatória diária vai ser abandonada.
-7. **Gráficos** (paleta v8.0: índigo + verde-azulado, validada com o validador da skill dataviz nos
-   dois temas — troca de cor de série = rodar o validador de novo): nunca dois eixos Y num gráfico; um matiz por série; texto nunca na cor do dado;
-   tendência > valor bruto. A paleta em `styles.css` foi validada para daltonismo — use os tokens
-   (`--serie-1`, `--seq-*`, `--grad`...), não invente hex novos.
-8. **SOS ≠ Registrar**: SOS é "a vontade bateu AGORA" (prevenção, urge surfing de 10 min);
-   Registrar é "já aconteceu" (dado). Manter os dois eixos separados e com cross-link.
-9. Estética de referência do usuário: app **SugarCut** (Android) — anéis, gradientes, números
-   grandes, dark. Gradiente da marca desde a v8.0: `--grad` (índigo → framboesa); títulos em Outfit
-   (self-hosted em `fonts/`, entra no SHELL do sw.js); ícones da nav em SVG. Ele acha telas cheias de card
-   confusas — na dúvida, esconda atrás de 1 toque.
-10. **O voltar do Android fecha uma camada por vez** (sheet/overlay → dia selecionado no
-   Treino → aba Hoje → sai do app; padrão Material de bottom nav). Mecânica: entrada-sentinela
-   no history (`protegerVoltar`/`popstate` no app.js). Todo overlay novo que usar
-   `document.body.appendChild` DEVE chamar `protegerVoltar()` ao abrir — senão o voltar fecha
-   o app no meio do fluxo.
+## Ilustrações (figuras.js)
+
+- `POSES[id] = { vb, poses: [início, fim] }`. Pose de LADO por **ângulos** (`A: {q:[x,y] quadril, t
+  tronco, c coxa, k canela, p pé, b braço, a antebraço, …L = lado longe, cab}`; graus no SVG, 0 = direita,
+  90 = baixo; olha para a direita) → cinemática direta com comprimentos fixos (nada "estica" entre poses).
+  Pose de FRENTE (abdução, elevação lateral, pranchas laterais) com `J` explícito e sufixos E/D.
+- Músculos = "ventres" ovais coloridos por cima dos membros: principal `--fig-p*`, ajuda `--fig-s*` (mudam
+  com o tema). As poses alternam por CSS (`.pa/.pb`); com reduzir movimento fica só o início.
+- `mapa({prim, sec, so})` — corpo frente+costas; `so:'auto'` escolhe a vista do músculo principal (miniaturas).
+- Revisão visual: **`?figuras=1`** ou Ajustes → "Ver todos os desenhos". Ele aprovou o estilo em 23/12/2026
+  depois de pedir cabeça maior e peito menor — mantenha as proporções (`L` e larguras do tronco).
 
 ## Deploy e ambiente — PEGADINHAS IMPORTANTES
 
@@ -411,155 +365,32 @@ Terminou a corrida → GitHub Actions busca no Garmin, o Gemini analisa e o app 
   limpa numa entrega de fato. Regra geral: status derivado de I/O intermitente tem que ser
   carregado do run anterior, nunca remontado do zero (mesma lição de `avaliar_bloqueio`).
 
-## Balanço semanal (v7.23) — a semana até aqui e o histórico de todas elas
-
-Vive no TOPO do Relatório (`secaoSemanas` → `cardBalancoSemana` + `linhaHistorico` +
-`sheetBalancoSemana`), sobre `D.balancoSemana` (pura, 25 asserts). A Hoje não ganhou nada:
-princípio 2 continua valendo. O mesmo componente serve a semana em curso e as fechadas.
-
-- **Maçã com maçã**: semana em curso só se compara com o MESMO PONTO da semana anterior
-  (seg→qui vs seg→qui, `comparativo`, 1 nível de recursão com `comparar:false`). Comparar 4 dias
-  contra 7 faria toda terça parecer fracasso — e um card que sempre acusa é um card que o usuário
-  aprende a ignorar. Se mexer no comparativo, mantenha isso.
-- **Nada é "perdido" antes do dia acabar** (mesma regra da `gradeForca`): treino planejado de HOJE
-  vai para `hojePendente`, nunca para `perdidos`. `perdidos` só conta dia < hoje, sem check e sem
-  `foiPulado` — é o SEXTO lugar da família de gates de treino descrita na v7.10/v7.17/v7.20.
-- **Marca de ritmo** nas barras (`.bal-marca`): a meta PARCIAL de hoje, não a da semana. Sem ela,
-  8/28 numa terça pareceria 30% de fracasso.
-- **Deslize é ORÇAMENTO, não erro**: a barra mostra consumido/alvo (§4, −50% do baseline). Doce
-  planejado fica fora (não é deslize) mas aparece nomeado no sheet.
-- **A manchete nunca é negativa** — o catálogo `FRASE_DESTAQUE` (texto na UI; `derive` devolve só
-  `{id, tom, dados}`) não tem frase de falha. O que falta é papel da **alavanca**: UMA ação pros
-  dias restantes. Quando a semana verde sai de alcance, o alvo MUDA (`alvo_alternativo`) em vez de
-  virar derrota — é o never miss twice aplicado à semana.
-- **Risco à frente** (`risco`): o dia da semana mais vulnerável (90d, guarda de 5 deslizes) que
-  AINDA VEM. É o que uma análise parcial tem e uma retrospectiva não: dá pra mudar o resultado.
-- O sheet mostra a **nota + o ajuste da revisão de domingo** daquela semana. Até a v7.22 o evento
-  `review` era gravado pelo wizard e nunca mais lido por ninguém — o histórico é a casa dele.
-- Dev: `?semana=YYYY-MM-DD` abre o sheet daquela semana (aceita qualquer dia dela).
-
-**Leitura da IA (v7.23) — por que ela NÃO passa pelo pipeline.** Os dados de hábito vivem só no
-localStorage do aparelho; o repo é PÚBLICO. Mandar a semana pro Actions (que já tem
-`GEMINI_API_KEY`) significaria commitar peso, deslizes e adesão em repositório aberto — inclusive
-pelos logs do run. Por isso a chamada sai do próprio aparelho (`pedirLeituraIA`), com a chave do
-usuário em `settings.geminiKey` (mesma pegada do `garminPat`: só no device, nunca commitada),
-`x-goog-api-key` direto no `generativelanguage.googleapis.com` (o `sw.js` não intercepta: só trata
-GET do próprio escopo). Resposta cacheada em `settings.iaSemana` (12 semanas, podadas na escrita) com
-`assinatura` dos números lidos — se os números mudarem, o texto ganha aviso de desatualizado mas
-NUNCA some sozinho (sumir seria pior: perder a leitura por registrar uma refeição). Gera sozinha ao
-fechar o wizard de domingo (silenciosa). Regra igual à do push: **nunca é dependência** — sem chave,
-sem rede ou com erro, o card inteiro continua de pé no narrador determinístico. O prompt
-(`SYSTEM_IA_SEMANA`) repete as regras do plano e o tom sem punição, como o do pipeline.
-
-**Modelo e contexto (v7.24).** `settings.iaModelo` escolhe entre `IA_MODELOS`; padrão
-**`gemini-3.5-flash`** — é o mais capaz da linha e tem free tier, enquanto **`gemini-2.5-pro` NÃO tem**
-(exige faturamento ativo; se ele der 403/404 a mensagem manda trocar de modelo em Ajustes). A
-assinatura Gemini Pro/Google One do usuário **não** vale para a API — não confunda os dois produtos.
-`thinkingConfig.thinkingLevel` só vai nos modelos que declaram `thinking` no catálogo e, se a API
-devolver 400 citando thinking, a chamada é repetida sem o campo (degradar > falhar). O `contextoIA`
-manda, além da semana: as 6 semanas anteriores em resumo (com o ajuste de cada domingo), os pareceres
-que o pipeline já escreveu sobre as corridas/sessões da semana (o prompt manda CRUZAR com hábito, não
-repetir), o que o plano cobra no resto da semana e na próxima, o próximo checkpoint e só os ESCALARES
-de `tendencias` — as séries (`paceZ2Serie`, `efSerie`) ficam fora de propósito: inflam o payload e a
-curva inteira não ajuda a ler uma semana. Campo `padrao` no schema é a leitura entre semanas, com
-instrução de voltar vazio quando a amostra não sustenta.
-
 ## Fluxo de desenvolvimento e verificação
 
 ```bash
 cd ~/habitos-app
-python3 -m http.server 8741          # servir local
-node test/test-derive.mjs            # testes das regras (mantenha-os passando e ADICIONE para regra nova)
-node --check app.js                  # sanity de sintaxe
+python -m http.server 8741          # servir local
+node test/test-derive.mjs           # regras + catálogo × plano × figuras
+python pipeline/test_analisar.py    # pipeline
 ```
 
-**Parâmetros de dev** (query string): `?hoje=2026-07-07&agora=15:30` (simular data/hora — TODA
-lógica de tempo passa por `hojeKey()`/`agora()`, nunca use `new Date()` direto em lógica),
-`?seed=1` (dados demo em store vazio), `?aba=hoje|dieta|treino|evolucao|relatorio|ajustes`,
-`?tema=dark|light`, `?sos=ifood|doce&passo=N`, `?ressaca=1`, `?wizard=revisao&passo=N`, `?contadores=1`,
-`?contrato=1`, `?detalhe=gym|corrida`, `?dia=YYYY-MM-DD` (dia selecionado na semana do Treino),
-`?posalmoco=1` (registra café/lanche1/almoço agora → escudo pós-almoço no hero; use `hoje` = data
-REAL, senão o delta de 90 min entre ts real e relógio simulado esconde o escudo),
-`?checkpoint=1` (abre o guia do próximo checkpoint — CHECKPOINTS em data.js),
-`?semana=YYYY-MM-DD` (sheet do balanço da semana daquele dia),
-`?viagem=YYYY-MM-DD:YYYY-MM-DD` (cadastra viagem em settings — persiste, como o seed),
-`?promessa=0` (Hoje sem a promessa) · `?promessa=abrir` (overlay da promessa).
+**Parâmetros de dev**: `?hoje=2027-01-13&agora=09:00` (TODA lógica de tempo passa por `agora()`/`hojeKey()`),
+`?seed=1` (dados demo em store vazio), `?aba=hoje|academia|corrida|progresso|ajustes`, `?dia=YYYY-MM-DD`
+(dia na Academia), `?modo=treino`, `?ex=<id do catálogo>` (sheet Como fazer), `?figuras=1` (galeria),
+`?extra=1`, `?paleta=ciano|lima|laranja&tema=dark|light`, `?promessa=0`, **`?sw=0` (não registra o service
+worker — obrigatório nos screenshots headless: com SW o Chrome headless trava na troca de controller)**.
 
-**Screenshots headless** (o Chrome clampa janela em ~500px; o truque é scale factor 2):
+**Screenshots headless** (Windows): sem rodar em paralelo, com `--force-prefers-reduced-motion` (animação
+infinita + virtual time trava a captura):
 ```bash
-google-chrome --headless=new --disable-gpu --no-sandbox --force-device-scale-factor=2 \
-  --window-size=780,3000 --hide-scrollbars --virtual-time-budget=3500 \
-  --screenshot=out.png "http://localhost:8741/?seed=1&hoje=2026-07-07&tema=dark"
+"/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --disable-gpu --hide-scrollbars \
+  --force-prefers-reduced-motion --window-size=600,1500 --virtual-time-budget=3000 \
+  --user-data-dir=<pasta nova> --screenshot=out.png "http://localhost:8741/?sw=0&hoje=2027-01-13&aba=academia"
 ```
-(emojis viram tofu no headless — é só fonte faltando, no Android renderiza). Ícones do app:
-gerados com PIL (`python3` + Pillow disponíveis). Sempre olhe o screenshot antes de publicar —
-os dois temas se a mudança mexe em CSS.
-
-## Mapa do app (v6, jul/2026)
-
-- **Hoje (dashboard)**: slot contextual (máx 1) → hero da refeição da vez (badge anti-doce 16h,
-  badge ouro domingo, ajuste por tipo de dia, placar X/5 no rótulo; à noite com jantar fechado
-  vira **colheita do dia** — peak-end: refeições, treino, dia limpo→jardim, marco) → linha de
-  **abertura de semana** (só segunda <12h — fresh start: recomeço ou momentum de semanas verdes)
-  → linha **treino de hoje** (check por modalidade + › para a aba Treino) → aviso
-  never-miss-twice (só quando acionável) → card **TEMPO LIMPO** com os 2 anéis AO VIVO
-  (dias + hh:mm:ss, ticker de 1s em `hojeTimer` — sempre `clearInterval` no `render()`; arco =
-  frac do próximo marco; rodapé "próxima conquista: flor em Xd"; toque → overlay) → **strip da
-  Pampulha** (gradiente `--grad`, semanas restantes + barra de % do caminho; toque → Evolução)
-  → peso contextual (manhã) → "+ Registrar" (sheet: peso/delivery/doce/noite fora + link SOS).
-  O hero da refeição é COMPACTO de propósito (v6.1: a dieta não pode dominar o dashboard).
-- **Dieta**: contexto do dia (tipo + kcal/macros da fase + porquê) → trilha de 5 marcadores
-  (migrada da Hoje; toque → sheet da refeição) → cardápio de hoje inteiro (principal + ajuste
-  do tipo + badge ouro domingo) → semana em números (3 métricas §4, movidas da Evolução +
-  refeições X/35 com selo verde a 28). 100% read-only sobre data.js — NUNCA vira editor.
-- **Modo Ressaca**: sequestra a Hoje por 24h; checklist de zero decisões; completo = "dominó
-  quebrado". Oferecido (nunca automático) na manhã após `night_out`.
-- **SOS** (FAB + atalho do ícone PWA): iFood/doce = script do §5 passo a passo + suspiro
-  fisiológico animado + timer-onda de 10 min; desfecho surfed/gave_in + chip de gatilho.
-- **Treino**: Semana (7 dias como BOTÕES — tocar troca o card de baixo para "Treino de terça ·
-  15/07" com chip "‹ voltar para hoje"; dia passado = check retroativo, dia futuro = read-only
-  com `›`; estado `diaTreinoSel`, resetado ao trocar de aba) → Treino do dia (checks + `›` com
-  exercícios/série×reps + fase de periodização do mês — desde a v7.7 com a seção SUA SESSÃO
-  do Garmin quando há parecer de musculação da data —, ou guia de pace da corrida) → linha
-  "🛰️ Buscar análise do último treino" (só com PAT; vira "analisando…" durante o polling) →
-  Cronograma das 67 corridas (tick + `›` por linha, ✨ quando há análise do Garmin — o sheet
-  da corrida ganha a seção SUA CORRIDA: stats, zonas canônicas, splits e parecer da IA).
-- **Evolução**: hero gradiente com rota até a prova (semanas pintadas) → jardim (toque → overlay
-  de anéis ao vivo) → IDENTIDADE (frase + 4 evidências) → CORPO (tiles + gráficos peso/cintura)
-  → CORRIDA (v7: pace em Z2 ao longo do tempo + VO2max + cadência/volume; v7.2: eficiência
-  aeróbica m/batimento até Z3, volume semanal 12 sem, longão do mês com régua dos 18 km — tudo
-  lendo historico.json, só aparece com dados do pipeline. Corridas sociais >10% paradas ficam
-  fora das tendências de pace/cadência/EF de propósito, mas contam no volume) → CONSTÂNCIA (linhas semanais, ✓ verde a
-  28/35) → PADRÕES (ajuste da última revisão + gatilho×período quando ≥2 sem de dados, senão
-  barras). As métricas da semana atual moraram aqui até a v5 — hoje vivem na aba Dieta.
-- **Relatório**: **ESTA SEMANA** (v7.23: balanço da semana em curso — manchete, barras com marca de
-  ritmo, alavanca; toque → sheet da semana) → **HISTÓRICO DE SEMANAS** (uma linha por semana, ✍️ = revisada,
-  ✨ = com leitura da IA; "ver mais" soma 8) → seletor de período (30/90/tudo) → placar com deltas vs período anterior (iFood, doces, drinks/saída, adesão %, treinos %, Δ peso) → insights automáticos COM GUARDA DE AMOSTRA MÍNIMA que testam as teses do protocolo (lanche 16h × doce; saída × adesão do dia seguinte; taxa de sucesso do SOS; semana verde × Δ peso; R$ economizados vs baseline) → deslizes por dia da semana (barras empilhadas delivery/doce) → totais desde o início. Insights usam `diasObservados` (dia com ≥1 refeição registrada) para não contar dias sem uso do app.
-- **Ajustes** (acessível pelo ⚙️ no header, NÃO pela nav — decisão de UX da v6: destino de
-  manutenção ~1×/semana não merece slot na zona do polegar; 6 abas não cabem bem em 360px):
-  saúde do sistema (v7.5: `checarSaude()` — pipeline/análises/clima/token/backup; pipeline
-  quebrado ou parado >48h acende bolinha âmbar no ⚙️ via `atualizarBadgeSaude()`) + guia de
-  problemas (sheet com runbooks em linguagem de usuário), aparência (tema auto/claro/escuro em
-  `settings.tema`), baseline, override do tipo de dia, backup export/import, lembretes opt-in
-  (best-effort, sem push server — dependem do app aberto), notificação de atividade (v7.10, push
-  real via VAPID — funciona com o app fechado, setup de 1 vez colando a inscrição no Secret do
-  repo), leitura da semana por IA (v7.23: chave do Gemini, fica só neste aparelho),
-  versão + buscar atualização.
-- **Wizard de revisão** (domingo ≥18h até terça): 6 passos — métricas prontas → O ATLETA
-  (v7.4: corridas×plano + km + longão + EF da semana, via historico.json) → gatilhos →
-  1 pergunta → 1 ajuste de AMBIENTE (lista do protocolo) → frase de identidade + lembrete de
-  backup quando >30 dias (dados vivem só no localStorage — é a proteção real contra perda).
-
-## Ideias futuras e descartadas
-
-Ver `TODO.md` — tem a lista v5 e, mais importante, as **ideias descartadas de propósito** com o
-motivo. Não ressuscite nenhuma sem checar o porquê (ex.: streak que zera, XP/badges, editor de
-cardápio, ressaca automática, notificação como dependência).
+Para fluxos com clique, um script Node falando CDP (porta `--remote-debugging-port`) funciona bem — Node 24
+tem `WebSocket` nativo; foi assim que a v9 foi testada (26 passos, zero exceção).
 
 ## Sobre o usuário
 
-Fala português; é dev sênior — aceita (e prefere) explicação técnica honesta. Feedbacks dele
-moldaram o app: "muita coisa na tela" → v2; "cadê horas/minutos + SugarCut" → v3; "quero ver o
-treino completo + Evolução feia" → v4. Quando pedir funcionalidade grande, ele gosta de plan
-mode + workflows com múltiplas perspectivas antes de codar. Teste real dele: instala no Android
-(Chrome) e usa no dia a dia — a prova final é sempre no aparelho dele, não no servidor.
+Fala português; é dev sênior — prefere explicação técnica honesta. Gosta de plan mode + protótipo antes de
+codar algo grande. Teste real: Android (Chrome), no dia a dia — a prova final é no aparelho dele.

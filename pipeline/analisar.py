@@ -371,6 +371,37 @@ def compactar_atividade(a, corridas):
     }
 
 
+# treinos EXTRAS (v9): o que não é corrida nem musculação, para o app contar a semana inteira.
+# typeKey do Garmin → modalidade do app. Fora da lista = ignorado (ex.: meditação, respiração).
+TIPOS_EXTRA = {
+    "lap_swimming": "natacao", "open_water_swimming": "natacao", "swimming": "natacao",
+    "pilates": "pilates", "yoga": "yoga",
+    "cycling": "bike", "indoor_cycling": "bike", "road_biking": "bike", "virtual_ride": "bike", "mountain_biking": "bike", "gravel_cycling": "bike",
+    "walking": "caminhada", "hiking": "caminhada",
+    "elliptical": "cardio", "indoor_rowing": "cardio", "stair_climbing": "cardio", "indoor_cardio": "cardio", "hiit": "funcional",
+}
+MIN_EXTRA_S = 10 * 60  # caminhada de 3 min até a padaria não é treino
+
+
+def compactar_extra(a):
+    """Item da lista do Garmin → entrada de `extras` no historico.json, ou None se não for extra.
+    Sem lat/lon e sem nome livre além do activityName (que o próprio atleta escreveu)."""
+    tipo = TIPOS_EXTRA.get(tipo_atividade(a) or "")
+    dur = a.get("duration") or a.get("movingDuration") or 0
+    if not tipo or dur < MIN_EXTRA_S:
+        return None
+    dist = a.get("distance")
+    return {
+        "date": (a.get("startTimeLocal") or "")[:10],
+        "activityId": a.get("activityId"),
+        "tipo": tipo,
+        "minutos": round(dur / 60),
+        "fcMedia": round(a["averageHR"]) if a.get("averageHR") else None,
+        "distanciaKm": round(dist / 1000, 2) if dist else None,
+        "nome": a.get("activityName"),
+    }
+
+
 def compactar_forca(a):
     """Item da lista do Garmin (treino de força) → entrada compacta do historico.json.
     Só o suficiente pra confirmação de 1 toque no app — sem análise de IA.
@@ -897,13 +928,22 @@ def main():
         except Exception as e:
             print(f"[aviso] treinos de força indisponíveis nesta execução: {e}", file=sys.stderr)
 
+        # extras (v9): natação, pilates, bike… — lista sem filtro de categoria, só os últimos 100
+        extras = []
+        try:
+            todas = garmin_get("/activitylist-service/activities/search/activities", limit=100, start=0)
+            extras = sorted((x for x in (compactar_extra(a) for a in todas) if x), key=lambda x: x["date"])
+            print(f"{len(extras)} treinos extras no Garmin")
+        except Exception as e:
+            print(f"[aviso] extras indisponíveis nesta execução: {e}", file=sys.stderr)
+
         # histórico completo + tendências (rebuild barato e idempotente a cada run)
         compactas = [compactar_atividade(a, corridas_plano) for a in atividades]
         tend = calcular_tendencias(compactas, hoje)
         escrever_json(ARQ_HISTORICO, {
             "schema": 1, "atualizadoEm": status["ultimaExecucao"], "fcMax": FC_MAX,
             "zonas": {z: [lo, hi] for z, lo, hi in ZONAS_FC},
-            "corridas": compactas, "forcas": forcas, "tendencias": tend,
+            "corridas": compactas, "forcas": forcas, "extras": extras, "tendencias": tend,
         })
 
         corte = (agora - timedelta(days=JANELA_DIAS)).strftime("%Y-%m-%d")

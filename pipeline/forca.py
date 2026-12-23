@@ -52,13 +52,21 @@ def normalizar_sets(payload):
     return exercicios
 
 
-def eh_pulado(series):
-    """Convenção do atleta: TODO set 0 reps e 0/nenhum kg = pulado de propósito.
-    O corte de 15s protege exercícios por TEMPO (prancha/Copenhagen: 0 reps,
-    ~30s de duração — executados, não pulados)."""
-    return bool(series) and all(
-        s["reps"] == 0 and not s["kg"] and s["s"] < 15 for s in series
-    )
+# categorias do Garmin feitas por TEMPO (0 reps é o normal delas)
+CATEGORIAS_TEMPO = {"PLANK"}
+
+
+def eh_pulado(series, categoria=None):
+    """Convenção do atleta: TODO set com 0 reps e 0/nenhum kg = exercício pulado de propósito.
+
+    Só os exercícios por TEMPO (prancha/Copenhagen, categoria PLANK) usam a duração para
+    diferenciar: 0 reps com ≥15s = executado. Nos outros a duração NÃO importa (v9, 23/12/2026):
+    editar a série no relógio às vezes leva mais de 15s, e a regra antiga lia isso como executado."""
+    if not series or not all(s["reps"] == 0 and not s["kg"] for s in series):
+        return False
+    if categoria in CATEGORIAS_TEMPO or categoria is None:
+        return all(s["s"] < 15 for s in series)
+    return True
 
 
 def carga_topo(series):
@@ -110,9 +118,9 @@ def status_progressao(atual, anterior):
     carga_up | reps_up | igual | ajuste | novo | pulado. 'ajuste' (nunca
     'regressão'): qualquer queda — o parecer trata como calibragem, sem punição.
     Ciclo do método: 60×11 → 62,5×9 = carga_up com deltaReps negativo (correto)."""
-    if eh_pulado(atual["series"]):
+    if eh_pulado(atual["series"], atual.get("categoria")):
         return {"status": "pulado", "deltaCarga": None, "deltaReps": None}
-    if not anterior or eh_pulado(anterior.get("series") or []):
+    if not anterior or eh_pulado(anterior.get("series") or [], anterior.get("categoria")):
         return {"status": "novo", "deltaCarga": None, "deltaReps": None}
     kg, reps = carga_topo(atual["series"])
     kg_ant, reps_ant = carga_topo(anterior["series"])

@@ -1,9 +1,12 @@
 // Service worker — cache-first do app shell, com versionamento para updates.
-const VERSAO = 'rotina-v8.0.1';
+const VERSAO = 'rotina-v9.0';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './data.js', './derive.js',
   './store.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/badge-96.png', './fonts/outfit.woff2',
+  './figuras.js', './exercicios.js',
+  './ui/base.js', './ui/garmin.js', './ui/graficos.js', './ui/exercicio.js', './ui/modo-treino.js', './ui/extras.js',
+  './ui/promessa.js', './ui/hoje.js', './ui/academia.js', './ui/corrida.js', './ui/progresso.js', './ui/ajustes.js',
 ];
 
 self.addEventListener('install', (e) => {

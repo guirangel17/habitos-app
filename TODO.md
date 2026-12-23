@@ -783,3 +783,31 @@ https://claude.ai/artifact/DQwsHciCvVy6XM5Qm9JZn8 (fontes lá).
   (23/12/2026 → 30/07/2027). Fácil por FC (120–152), qualidade com pace placeholder (R5 = 5:34) —
   depois do teste de 10/03: editar R5 em `treinos_corrida_2027.py` + `CORRIDA_GUIA` e rodar
   `python criar_2027.py --atualizar`.
+
+# Feito na v9.0 (23/12/2026) — redesign: personal trainer de bolso
+
+Pedido dele depois de achar a v8.0 "preguiçosa": mudança real no modo de usar, app focado em treino.
+Plano em plan mode + protótipo aprovado (https://claude.ai/artifact/V9f7GG6mMjhLwxeQjTE25g).
+
+- **Saiu** (de propósito, decisão dele): aba Dieta, refeições/cardápio/tipos de dia, iFood, álcool e contrato
+  da noite, ressaca, SOS, jardim, Relatório e leitura semanal por IA, revisão de domingo, lembretes de lanche.
+  **Ficaram**: promessa do doce (até 24/01/2027), peso e cintura. Dados antigos intactos no storage/backup.
+- **4 abas**: Hoje (briefing do dia, semana com extras, 1 card contextual) · Academia (treinos da semana com
+  check, lista do dia com carga da última vez, biblioteca com busca, evolução de carga) · Corrida (próxima
+  corrida, regra dos 10%, semana, semestre, cronograma; análises; gráficos) · Progresso (metas, constância do
+  semestre, extras do mês, corpo). Ajustes pela engrenagem.
+- **Modo Treino**: um exercício por vez, figura animada, última vez × hoje (progressão dupla), séries de 1
+  toque com descanso automático e vibração, Como fazer, Trocar (substitutos), Concluir. Retoma sozinho se
+  o app reabrir no meio. Séries marcadas = plano B de quando ele esquece o Garmin.
+- **Catálogo** (`exercicios.js`, 55 exercícios) com passo a passo, erros, joelho/fascite e substitutos.
+- **Ilustrações próprias** (`figuras.js`): 34 movimentos (lado e frente) + mapa muscular. Ele aprovou o estilo.
+- **Extras**: lançar à mão (chips) ou confirmar do Garmin — o pipeline agora grava `extras` no historico.json.
+- **Pulado no relógio** (0 kg × 0 reps) não depende mais da duração da série (só prancha/Copenhagen).
+- **3 paletas** em Ajustes (azul-noite + ciano padrão, grafite + lima, grafite + laranja), claro/escuro;
+  séries de gráfico validadas para daltonismo nas 6 combinações.
+
+## Ideias para depois
+- Registrar a CARGA no Modo Treino quando ele estiver sem relógio (hoje só marca a série).
+- Pose própria para os substitutos que reusam a do movimento parecido (remada máquina, peck deck…).
+- Limpar de derive.js/data.js as funções e constantes de dieta/hábito que a UI não usa mais (com os testes).
+- Pampulha 2027 volta no 2º semestre (julho): metas e projeção de 18 km.

@@ -1,0 +1,162 @@
+// Rotina v9 — aba Academia: os 4 treinos da semana, a lista do dia, a biblioteca e a evolução.
+import * as D from '../derive.js';
+import * as S from '../store.js';
+import { EXERCICIOS, GRUPOS, NOME_MUSCULO, exercicioDoPlano } from '../exercicios.js';
+import { el, esc, fmtData, hojeKey, snackbar, IC, DIA_CURTO, num, ctx, viagensCfg } from './base.js';
+import { forcaDoDia, sessoesForca, forcasPorData, blocoAnaliseForca, acoesDiaSemCheck, carregarAnalises } from './garmin.js';
+import { itensDoDia, textoUltima, miniatura, sheetExercicio } from './exercicio.js';
+import { abrirModoTreino } from './modo-treino.js';
+import { sparkline } from './graficos.js';
+import { subabas } from './corrida.js';
+
+export const nomeTreino = (key) => (D.treinoDoDia(key).gym || '').split(' · ')[0];
+export const faseTreino = (key) => D.gymDoDia(key).fase;
+export function minutosEstimados(itens) {
+  const s = itens.reduce((t, it) => t + it.faixa.series * (40 + (it.faixa.max <= 8 ? 120 : it.faixa.max <= 12 ? 90 : 60)), 0);
+  return Math.round(s / 60 / 5) * 5;
+}
+// nome do catálogo a partir do exerciseName do Garmin (para o parecer da sessão)
+export const nomePorGarmin = (ex) => EXERCICIOS.find((e) => e.garmin?.includes(ex.nome))?.nome || null;
+
+export function marcarGym(date, feito) {
+  const e = S.addEvent({ type: 'workout', date, kind: 'gym', done: !feito, fonte: 'app' });
+  if (!feito) snackbar('Treino marcado.', () => S.removeEvent(e.id));
+}
+
+export function renderAcademia(root) {
+  carregarAnalises();
+  root.append(el('<header class="pagina-topo"><h1>Academia</h1></header>'));
+  subabas(root, ctx.sub.academia, [['treinos', 'Treinos'], ['exercicios', 'Exercícios'], ['evolucao', 'Evolução']], (v) => { ctx.sub.academia = v; ctx.render(); });
+  if (ctx.sub.academia === 'exercicios') return renderBiblioteca(root);
+  if (ctx.sub.academia === 'evolucao') return renderEvolucaoForca(root);
+  renderTreinos(root);
+}
+
+function diaPadrao(sem, key) {
+  const gyms = sem.dias.filter((d) => d.plano.gym);
+  return (gyms.find((d) => d.date === key) || gyms.find((d) => d.date > key) || gyms[gyms.length - 1])?.date || null;
+}
+
+function renderTreinos(root) {
+  const st = S.getState();
+  const key = hojeKey();
+  const sem = D.semanaTreino(st.events, ctx.diaAcademia || key, viagensCfg());
+  const alvo = ctx.diaAcademia || diaPadrao(sem, key);
+  const doDia = alvo ? D.gymDoDia(alvo) : null;
+  if (doDia?.fase) root.append(el(`<div class="faixa-fase"><b>${esc(doDia.fase[0].toUpperCase() + doDia.fase.slice(1))}.</b> ${esc(doDia.nota || '')}</div>`));
+
+  // os treinos da semana
+  const grade = el(`<div class="grade-treinos"></div>`);
+  const forcas = forcasPorData();
+  for (const d of sem.dias.filter((x) => x.plano.gym)) {
+    const feito = !!d.feito.gym;
+    const pulado = !feito && D.foiPulado(st.events, d.date, 'gym');
+    const sub = feito ? `feito${forcaDoDia(d.date)[0]?.sessao?.minutos ? ` · ${forcaDoDia(d.date)[0].sessao.minutos} min` : ''}`
+      : pulado ? 'não vai fazer' : forcas.has(d.date) ? 'no relógio — confirmar' : d.viagem ? 'viagem' : d.date === key ? 'hoje' : faseTreino(d.date) || '';
+    const c = el(`<div class="card treino-card ${d.date === alvo ? 'sel' : ''} ${feito ? 'feito' : ''}">
+      <button class="tc-info" aria-pressed="${d.date === alvo}"><span class="k">${DIA_CURTO[D.parseKey(d.date).getDay()]}${d.date === key ? ' · hoje' : ''}</span><b>${esc(nomeTreino(d.date))}</b><small>${esc(sub)}</small></button>
+      ${d.date <= key ? `<button class="check ${feito ? 'on' : ''}" aria-pressed="${feito}" aria-label="Marcar ${esc(nomeTreino(d.date))} como feito">${IC.check}</button>` : ''}
+    </div>`);
+    c.querySelector('.tc-info').onclick = () => { ctx.diaAcademia = d.date === diaPadrao(sem, key) ? null : d.date; ctx.render(); };
+    c.querySelector('.check')?.addEventListener('click', () => marcarGym(d.date, feito));
+    grade.append(c);
+  }
+  const placar = el(`<p class="placar">${sem.gymFeito} de ${sem.gymPlan} nesta semana${sem.gymFeito >= sem.gymPlan && sem.gymPlan ? ' · semana completa' : sem.gymFeito >= Math.min(3, sem.gymPlan) && sem.gymPlan ? ' · piso batido' : ` · piso ${Math.min(3, sem.gymPlan)}`}</p>`);
+  root.append(grade, placar);
+  if (!alvo) { root.append(el('<div class="card vazio"><p>Sem academia no plano nesta semana.</p></div>')); return; }
+
+  // o treino do dia selecionado
+  const itens = itensDoDia(alvo);
+  const feito = !!D.workoutsDoDia(st.events, alvo).gym;
+  const sa = D.sessaoApp(st.events, alvo);
+  const card = el(`<div class="card treino-dia">
+    <div class="linha-k"><h2>${esc(nomeTreino(alvo))}</h2><span class="sub">${itens.length} exercícios · ~${minutosEstimados(itens)} min</span></div>
+    <div class="lista-ex"></div><div class="botoes"></div></div>`);
+  for (const it of itens) {
+    const u = textoUltima(it);
+    const dir = u?.tag === 'pulado' ? '<span class="tag">pulado</span><small>0 kg × 0 no relógio</small>'
+      : u ? `<b>${u.kg ? `${num(u.kg)} kg` : '—'}</b><small>${esc(u.reps)}</small>` : '<small>sem registro</small>';
+    const row = el(`<button class="ex-row">
+      <span class="thumb">${miniatura(it.ex)}</span>
+      <span class="ex-txt"><b>${esc(it.ex?.nome || it.nomePlano)}</b><small>${esc(it.sr)}${it.obs ? ` · ${esc(it.obs)}` : ''}${it.trocado ? ' · trocado hoje' : ''}</small></span>
+      <span class="ex-carga">${dir}${it.feitas ? `<small class="acento">${it.feitas}/${it.faixa.series} no app</small>` : ''}</span>
+    </button>`);
+    row.onclick = () => sheetExercicio(it.ex);
+    card.querySelector('.lista-ex').append(row);
+  }
+  const bt = card.querySelector('.botoes');
+  if (alvo === key && !feito) {
+    const b = el(`<button class="btn pri">${IC.play}${sa.iniciada ? `Continuar (${sa.total} séries)` : `Começar ${esc(nomeTreino(alvo))}`}</button>`);
+    b.onclick = () => abrirModoTreino(alvo);
+    bt.append(b);
+  }
+  if (alvo <= key) {
+    const b = el(`<button class="btn ${feito ? 'sec' : alvo === key ? 'sec' : 'pri'}">${IC.check}${feito ? 'Feito — desmarcar' : 'Já fiz'}</button>`);
+    b.onclick = () => marcarGym(alvo, feito);
+    bt.append(b);
+  }
+  root.append(card);
+  root.append(acoesDiaSemCheck(st, 'gym', alvo));
+  for (const a of forcaDoDia(D.origemAtividade(st.events, alvo, 'gym'))) root.append(blocoAnaliseForca(a, nomePorGarmin));
+}
+
+function renderBiblioteca(root) {
+  const busca = el(`<label class="busca">${IC.busca}<input type="search" placeholder="Buscar exercício ou músculo" aria-label="Buscar exercício"></label>`);
+  const lista = el('<div></div>');
+  const desenhar = (q) => {
+    const n = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const qq = n(q || '');
+    lista.innerHTML = '';
+    for (const [grupo, musculos] of GRUPOS) {
+      const exs = EXERCICIOS.filter((e) => musculos.includes(e.prim[0])
+        && (!qq || n(e.nome).includes(qq) || e.prim.some((m) => n(NOME_MUSCULO[m]).includes(qq)) || n(grupo).includes(qq)));
+      if (!exs.length) continue;
+      const sec = el(`<div class="grupo"><p class="k">${esc(grupo)}</p></div>`);
+      for (const e of exs) {
+        const b = el(`<button class="ex-row"><span class="thumb">${miniatura(e)}</span><span class="ex-txt"><b>${esc(e.nome)}</b><small>${esc(e.prim.map((m) => NOME_MUSCULO[m]).join(', '))} · ${esc(e.equip)}</small></span><span class="seta">${IC.seta}</span></button>`);
+        b.onclick = () => sheetExercicio(e);
+        sec.append(b);
+      }
+      lista.append(sec);
+    }
+    if (!lista.children.length) lista.append(el('<p class="sub centro">Nada com esse nome.</p>'));
+  };
+  busca.querySelector('input').oninput = (ev) => desenhar(ev.target.value);
+  root.append(busca, lista);
+  desenhar('');
+}
+
+function renderEvolucaoForca(root) {
+  const st = S.getState();
+  const key = hojeKey();
+  const gf = D.gradeForca(st.events, key, 10, forcasPorData(), viagensCfg());
+  root.append(el(`<div class="card"><p class="k">Academia por semana · meta 4, piso 3</p>
+    <div class="grade-semanas"><span></span>${['T', 'Q', 'Q', 'S'].map((l) => `<span class="cab">${l}</span>`).join('')}<span></span>
+    ${gf.map((s) => `<span class="rot">${fmtData(s.ini)}</span>${s.dias.map((d) => `<span class="cel ${d.estado}"></span>`).join('')}<span class="tot ${s.completa ? 'cheio' : s.piso ? 'piso' : ''}">${s.plan ? `${s.feitos}/${s.plan}` : '–'}</span>`).join('')}</div>
+    <div class="legenda"><span><i class="cel feito"></i>feito</span><span><i class="cel evidencia"></i>no relógio, sem confirmar</span><span><i class="cel perdido"></i>não feito</span></div></div>`));
+
+  // carga topo de cada exercício do plano, sessão a sessão
+  const vistos = new Set();
+  const linhas = [];
+  for (const lista of [2, 3, 4, 5].map((dow) => D.gymDoDia(D.addDays(D.inicioSemana(key), dow - 1)).exercicios)) {
+    for (const [nome] of lista) {
+      const ex = exercicioDoPlano(nome);
+      if (!ex || vistos.has(ex.id) || ex.porTempo) continue;
+      vistos.add(ex.id);
+      const serie = sessoesForca().filter((a) => a.sessao?.exercicios?.some((e) => ex.garmin.includes(e.nome)))
+        .sort((a, b) => (a.date < b.date ? -1 : 1))
+        .map((a) => { const e = a.sessao.exercicios.find((x) => ex.garmin.includes(x.nome)); return D.ehPulado(e.series) ? null : Math.max(0, ...e.series.map((s) => s.kg || 0)); })
+        .filter((v) => v);
+      if (serie.length) linhas.push({ ex, serie: serie.slice(-10) });
+    }
+  }
+  const card = el(`<div class="card"><p class="k">Carga topo · últimas sessões no relógio</p><div class="evol"></div></div>`);
+  if (!linhas.length) card.querySelector('.evol').append(el('<p class="sub">Aparece depois das primeiras sessões gravadas com o treino do relógio.</p>'));
+  for (const { ex, serie } of linhas) {
+    const delta = serie[serie.length - 1] - serie[0];
+    const b = el(`<button class="evol-linha"><span>${esc(ex.nome)}</span>${sparkline(serie)}<b>${num(serie[serie.length - 1])} kg</b><small class="${delta > 0 ? 'acento' : ''}">${delta > 0 ? `+${num(delta)}` : delta < 0 ? num(delta) : '='}</small></button>`);
+    b.onclick = () => sheetExercicio(ex);
+    card.querySelector('.evol').append(b);
+  }
+  root.append(card);
+}

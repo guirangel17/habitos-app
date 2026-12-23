@@ -245,12 +245,26 @@ class TestForca(unittest.TestCase):
         self.assertEqual(forca.normalizar_sets({}), [])
         self.assertEqual(forca.normalizar_sets(None), [])
 
+    def test_compactar_extra(self):
+        nat = {"activityType": {"typeKey": "lap_swimming"}, "duration": 2100, "startTimeLocal": "2027-01-08 07:10:00",
+               "activityId": 9, "averageHR": 131.4, "distance": 1500.0, "activityName": "Natação", "startLatitude": -19.9}
+        x = analisar.compactar_extra(nat)
+        self.assertEqual((x["tipo"], x["minutos"], x["fcMedia"], x["distanciaKm"], x["date"]), ("natacao", 35, 131, 1.5, "2027-01-08"))
+        self.assertNotIn("startLatitude", x)
+        self.assertIsNone(analisar.compactar_extra({"activityType": {"typeKey": "running"}, "duration": 3000}))
+        self.assertIsNone(analisar.compactar_extra({"activityType": {"typeKey": "walking"}, "duration": 200}))
+        self.assertEqual(analisar.compactar_extra({"activityType": {"typeKey": "pilates"}, "duration": 3300, "startTimeLocal": "2027-02-01 18:00:00"})["tipo"], "pilates")
+
     def test_eh_pulado(self):
         self.assertTrue(forca.eh_pulado([{"reps": 0, "kg": None, "s": 2}, {"reps": 0, "kg": 0, "s": 1}]))
         # exercício por TEMPO (prancha): reps 0 mas 30s de duração = executado
         self.assertFalse(forca.eh_pulado([{"reps": 0, "kg": None, "s": 30}]))
         self.assertFalse(forca.eh_pulado([{"reps": 0, "kg": 20.0, "s": 2}]))
         self.assertFalse(forca.eh_pulado([]))
+        # v9: fora dos exercícios por tempo, a duração não importa — 0×0 é pulado mesmo com 40s
+        self.assertTrue(forca.eh_pulado([{"reps": 0, "kg": 0, "s": 40}], "LEG_PRESS"))
+        self.assertFalse(forca.eh_pulado([{"reps": 0, "kg": None, "s": 30}], "PLANK"))
+        self.assertTrue(forca.eh_pulado([{"reps": 0, "kg": None, "s": 3}], "PLANK"))
 
     def test_dia_semana_js(self):
         self.assertEqual(forca.dia_semana_js("2026-07-09"), 4)   # quinta

@@ -1,5 +1,7 @@
 import * as D from '../derive.js';
-import { CORRIDAS } from '../data.js';
+import { CORRIDAS, GYM_TREINOS, GYM_FASES } from '../data.js';
+import { EXERCICIOS, POR_ID, exercicioDoPlano } from '../exercicios.js';
+import { POSES } from '../figuras.js';
 
 let falhas = 0;
 const ok = (cond, msg) => { if (!cond) { falhas++; console.error('FALHA:', msg); } else console.log('ok:', msg); };
@@ -533,6 +535,60 @@ ok(D.fase('2026-12-23') === 'manutencao', 'dieta: depois da prova de 2026 volta 
   ok(P([], '2027-01-27').fase === 'cumprida' && P([], '2027-01-28').fase === 'inativa', 'promessa: celebra 3 dias e sai da Hoje');
   p = P([], '2026-11-06');
   ok(p.desbloqueados.length === 4 && p.proximoBeneficio.dia === 14 && p.proximoBeneficio.emDias === 2, 'promessa: no dia 12, 4 benefícios e o próximo em 2d');
+}
+
+// ---- v9: personal trainer ----
+{
+  const f = D.parseFaixa('4 × 6-8');
+  ok(f.series === 4 && f.min === 6 && f.max === 8 && !f.porTempo, 'parseFaixa 4 × 6-8');
+  ok(D.parseFaixa('3 × 20-30 s/lado').porTempo, 'parseFaixa por tempo');
+  ok(D.parseFaixa('2 × 10/perna').max === 10, 'parseFaixa sem intervalo');
+  ok(D.ehPulado([{ reps: 0, kg: 0, s: 40 }, { reps: 0, kg: null, s: 30 }]), 'pulado: 0×0 mesmo com 40 s (não é por tempo)');
+  ok(!D.ehPulado([{ reps: 0, kg: null, s: 30 }], true), 'prancha de 30 s não é pulada');
+  ok(!D.ehPulado([{ reps: 10, kg: 0, s: 30 }]), 'peso do corpo com reps não é pulado');
+  const an = [
+    { date: '2026-12-23', sessao: { exercicios: [{ nome: 'LEG_PRESS', series: [{ reps: 0, kg: 0, s: 50 }] }, { nome: 'STANDING_CALF_RAISE', series: [{ reps: 12, kg: 52.5, s: 30 }, { reps: 12, kg: 46, s: 30 }] }, { nome: 'STANDING_CALF_RAISE', series: [{ reps: 10, kg: 10, s: 30 }] }] } },
+    { date: '2026-12-16', sessao: { exercicios: [{ nome: 'LEG_PRESS', series: [{ reps: 8, kg: 100, s: 40 }, { reps: 7, kg: 100, s: 40 }] }] } },
+  ];
+  const lp = D.ultimaCarga(an, ['LEG_PRESS'], '2026-12-30');
+  ok(lp.date === '2026-12-16' && lp.kg === 100 && lp.puladoNaUltima === '2026-12-23', 'ultimaCarga pula a sessão em que foi pulado e avisa');
+  ok(D.ultimaCarga(an, ['STANDING_CALF_RAISE'], '2026-12-30').kg === 52.5, 'ultimaCarga: carga topo');
+  ok(D.ultimaCarga(an, ['STANDING_CALF_RAISE'], '2026-12-30', { ocorrencia: 1 }).kg === 10, 'ultimaCarga: 2ª ocorrência do mesmo nome');
+  ok(D.ultimaCarga(an, ['LEG_PRESS'], '2026-12-16') === null, 'ultimaCarga só olha antes da data');
+  const sub = D.sugestaoCarga({ kg: 40, reps: [8, 8, 8] }, D.parseFaixa('3 × 6-8'));
+  ok(sub.acao === 'subir' && sub.kg === 42.5 && sub.reps === 6, 'sugestão: topo em todas → +2,5 kg');
+  ok(D.sugestaoCarga({ kg: 40, reps: [8, 7, 6] }, D.parseFaixa('3 × 6-8')).acao === 'reps', 'sugestão: dentro da faixa → +1 rep');
+  ok(D.sugestaoCarga({ kg: 8, reps: [15, 15] }, D.parseFaixa('2 × 12-15')).kg === 9, 'sugestão: halter leve sobe 1 kg');
+  ok(D.sugestaoCarga({ kg: 40, reps: [8, 8] }, D.parseFaixa('3 × 6-8'), { segurar: true }).acao === 'manter', 'sugestão: semana leve segura a carga');
+  ok(D.sugestaoCarga({ kg: null, reps: [] }, D.parseFaixa('3 × 6-8')) === null, 'sugestão: sem carga, sem palpite');
+  const ev = [
+    { type: 'gym_set', date: '2027-01-06', idx: 0, n: 0, done: true },
+    { type: 'gym_set', date: '2027-01-06', idx: 0, n: 1, done: true },
+    { type: 'gym_set', date: '2027-01-06', idx: 0, n: 1, done: false },
+    { type: 'gym_troca', date: '2027-01-06', idx: 2, para: 'step_up' },
+  ];
+  const sa = D.sessaoApp(ev, '2027-01-06');
+  ok(sa.feitas(0) === 1 && sa.total === 1 && sa.iniciada && sa.trocas.get(2) === 'step_up', 'sessaoApp: último vence + trocas');
+  const evx = [{ type: 'extra', date: '2027-01-08', tipo: 'natacao', min: 35, activityId: 9 }];
+  ok(D.extrasDoPeriodo(evx, '2027-01-04', '2027-01-10').length === 1, 'extras da semana');
+  const gx = [{ date: '2027-01-08', activityId: 9, tipo: 'natacao' }, { date: '2027-01-09', activityId: 10, tipo: 'pilates' }];
+  ok(D.extraPendente(evx, gx, '2027-01-10').activityId === 10, 'extra pendente ignora o já confirmado');
+  ok(D.extraPendente(evx, gx, '2027-01-10', { 10: true }) === null, 'extra pendente respeita o dispensado');
+  ok(D.extraPendente(evx, gx, '2027-01-20') === null, 'extra pendente só olha 3 dias');
+}
+
+// ---- v9: catálogo de exercícios fecha com o plano e com as figuras ----
+{
+  const nomesPlano = [...Object.values(GYM_TREINOS).flat(), ...GYM_FASES.flatMap((f) => f[5] || [])].map((x) => x[0]);
+  const semCatalogo = nomesPlano.filter((n) => !exercicioDoPlano(n));
+  ok(semCatalogo.length === 0, `todo exercício do plano tem catálogo (${semCatalogo.join(', ') || 'ok'})`);
+  ok(exercicioDoPlano('Panturrilha em pé, pesada').id === 'panturrilha_pe' && exercicioDoPlano('Panturrilha sentado (sóleo)').id === 'panturrilha_sentado', 'alias mais específico vence');
+  ok(exercicioDoPlano('Elevação lateral na polia').id === 'elevacao_lateral_polia' && exercicioDoPlano('Elevação pélvica leve').id === 'elevacao_pelvica', 'elevação lateral ≠ pélvica');
+  const semPose = EXERCICIOS.filter((e) => !POSES[e.pose]).map((e) => e.id);
+  ok(semPose.length === 0, `todo exercício tem figura (${semPose.join(', ') || 'ok'})`);
+  const subsQuebrados = EXERCICIOS.flatMap((e) => (e.subs || []).filter(([id]) => !POR_ID[id]).map(([id]) => `${e.id}→${id}`));
+  ok(subsQuebrados.length === 0, `substitutos existem (${subsQuebrados.join(', ') || 'ok'})`);
+  ok(EXERCICIOS.every((e) => e.passos?.length >= 2 && e.prim?.length), 'todo exercício tem passo a passo e músculo principal');
 }
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTODOS OS TESTES PASSARAM');

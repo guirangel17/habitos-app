@@ -1,25 +1,56 @@
 {
-  "name": "Rotina — Protocolo de Hábitos",
+  "name": "Rotina — treino",
   "short_name": "Rotina",
-  "description": "Painel de execução do protocolo de hábitos e do plano alimentar — rumo à Volta da Pampulha 18k (06/12/2026).",
+  "description": "Personal trainer de bolso: academia, corrida e o plano do semestre.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0e0d12",
-  "theme_color": "#0e0d12",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
   "lang": "pt-BR",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
     {
-      "name": "SOS — gatilho agora",
-      "short_name": "SOS",
-      "url": "./?sos=1",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "name": "Começar o treino de hoje",
+      "short_name": "Treinar",
+      "url": "./?modo=treino",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Lançar treino extra",
+      "short_name": "Extra",
+      "url": "./?extra=1",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
