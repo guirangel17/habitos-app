@@ -92,7 +92,7 @@ export function sheetCorridaDetalhe(date, c) {
   const feito = !!D.workoutsDoDia(st.events, date).corrida;
   const box = el(`<div class="corrida-det"><p class="k">${DIA_CURTO[D.parseKey(date).getDay()]} · ${fmtData(date)}${c ? ` · ${TIPO_NOME[c.tipo] || ''}` : ''}</p>
     <h3>${c ? esc(tituloCorrida(c)) : 'Corrida extra'}</h3>
-    ${c && detalheNome(c.nome) ? `<p class="sub">${esc(detalheNome(c.nome))}</p>` : ''}<div id="corpo"></div><div id="acoes"></div></div>`);
+    ${c && detalheNome(c.nome) ? `<p class="sub">${esc(detalheNome(c.nome))}</p>` : ''}<div id="parecer"></div><div id="corpo"></div><div id="acoes"></div></div>`);
   if (c) {
     const m = comoCorrer(c, date);
     box.querySelector('#corpo').append(el(`<div>
@@ -110,7 +110,9 @@ export function sheetCorridaDetalhe(date, c) {
     b.onclick = () => { marcarCorrida(date, feito); fecharSheet(); };
     box.querySelector('#acoes').append(b, acoesDiaSemCheck(st, 'corrida', date));
   }
-  for (const a of analisesDoDia(D.origemAtividade(st.events, date, 'corrida'))) box.append(blocoAnalise(a));
+  const pareceres = analisesDoDia(D.origemAtividade(st.events, date, 'corrida'));
+  for (const a of pareceres) box.querySelector('#parecer').append(blocoAnalise(a));
+  if (pareceres.length) box.querySelector('#corpo').prepend(el('<p class="k separador">O plano desta corrida</p>'));
   abrirSheet(box, { classe: 'alta' });
 }
 
@@ -197,7 +199,7 @@ function renderPlano(root) {
     const an = analisesDoDia(D.origemAtividade(st.events, d.date, 'corrida'))[0];
     const row = el(`<div class="dia-linha ${d.date === key ? 'hoje' : ''}">
       <span class="dia-rot">${DIA_CURTO[D.parseKey(d.date).getDay()]}<small>${fmtData(d.date)}</small></span>
-      <button class="dia-info"><b>${esc(tituloCorrida(c))}</b><small>${an ? `feita · ${num(an.garmin.distanciaKm)} km · ${an.garmin.paceMedio || '–'}/km · FC ${an.garmin.fcMedia ?? '–'}` : pulado ? 'não vai fazer' : d.date === key ? 'hoje · toque para ver como fazer' : 'toque para ver como fazer'}</small></button>
+      <button class="dia-info"><b>${esc(tituloCorrida(c))}</b><small>${an ? `feita · ${num(an.garmin.distanciaKm)} km · ${an.garmin.paceMedio || '–'}/km${an.ia ? ' · <span class="acento">parecer da IA ›</span>' : ''}` : pulado ? 'não vai fazer' : d.date === key ? 'hoje · toque para ver como fazer' : 'toque para ver como fazer'}</small></button>
       ${d.date <= key ? `<button class="check ${feito ? 'on' : ''}" aria-pressed="${feito}" aria-label="Marcar ${esc(tituloCorrida(c))} como feita">${IC.check}</button>` : '<span class="check futuro" aria-hidden="true"></span>'}
     </div>`);
     row.querySelector('.dia-info').onclick = () => sheetCorridaDetalhe(d.date, c);

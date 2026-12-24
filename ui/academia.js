@@ -128,7 +128,14 @@ function renderTreinos(root) {
   }
   root.append(card);
   root.append(acoesDiaSemCheck(st, 'gym', alvo));
-  for (const a of forcaDoDia(D.origemAtividade(st.events, alvo, 'gym'))) root.append(blocoAnaliseForca(a, nomePorGarmin));
+  const pareceres = forcaDoDia(D.origemAtividade(st.events, alvo, 'gym'));
+  if (pareceres.some((p) => p.ia)) {
+    // atalho no topo do card: o parecer fica embaixo da lista, longe de quem abre o treino
+    const ir = el(`<button class="linha-acao destaque" id="ver-parecer"><span>Ver o parecer da IA sobre este treino</span><span class="seta">${IC.seta}</span></button>`);
+    card.querySelector('.linha-k').after(ir);
+  }
+  for (const p of pareceres) { const b = blocoAnaliseForca(p, nomePorGarmin); b.id = 'parecer'; b.classList.add('card'); root.append(b); }
+  card.querySelector('#ver-parecer')?.addEventListener('click', () => document.getElementById('parecer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }
 
 function renderBiblioteca(root) {

@@ -218,6 +218,15 @@ function sheetVincular(kind, alvo, candidatos) {
 }
 
 // ---------- pareceres ----------
+// quem escreveu o parecer: o pipeline grava ia.modelo desde a v9.7; antes disso tudo era Gemini
+export function autorIA(a) {
+  return a.ia?.modelo || 'Gemini 3.5 flash';
+}
+const quandoIA = (a) => (a.geradoEm ? `${a.geradoEm.slice(8, 10)}/${a.geradoEm.slice(5, 7)} às ${a.geradoEm.slice(11, 16)}` : '');
+const ICO_IA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
+function cabIA(a, tipo) {
+  return `<div class="ia-cab">${ICO_IA}<span><b>Parecer da IA</b><small>${esc(autorIA(a))}${quandoIA(a) ? ` · ${quandoIA(a)}` : ''} · ${tipo}</small></span>${a.ia?.nota_execucao ? `<span class="ia-nota">${a.ia.nota_execucao}<small>/10</small></span>` : ''}</div>`;
+}
 const ROTULO_TE = { RECOVERY: 'Recuperação', AEROBIC_BASE: 'Base aeróbica', TEMPO: 'Tempo', LACTATE_THRESHOLD: 'Limiar', VO2MAX: 'VO2max', ANAEROBIC_CAPACITY: 'Anaeróbico', SPRINT: 'Sprint' };
 const stat = (l, v) => `<div class="stat"><span>${l}</span><b>${v ?? '–'}</b></div>`;
 function blocoIA(ia) {
@@ -234,10 +243,12 @@ export function blocoAnalise(a) {
     <div class="zleg">${['z1', 'z2', 'z3', 'z4', 'z5'].map((z, i) => (g.zonasFc[z] ? `<span><i style="background:var(--zona-${i + 1})"></i>${z.toUpperCase()} <b>${g.zonasFc[z]}%</b></span>` : '')).join('')}</div></div>` : '';
   const splits = g.splits?.length ? `<div class="splits">${g.splits.map((s) => `<span>${s.km}k ${s.pace}${s.fc ? ` · ${s.fc}` : ''}</span>`).join('')}</div>` : '';
   return el(`<div class="analise">
-    <div class="analise-cab"><span>Sua corrida · Garmin</span>${a.ia?.nota_execucao ? `<b>execução ${a.ia.nota_execucao}/10</b>` : ''}</div>
+    ${a.ia ? cabIA(a, 'corrida do Garmin') : ''}
+    ${a.ia ? `<div class="ia-corpo">${blocoIA(a.ia)}</div>` : ''}
+    <p class="k">Dados do relógio</p>
     <div class="stats">${stat('pace', g.paceMedio ? `${g.paceMedio}/km` : null)}${stat('distância', `${num(g.distanciaKm, 2)} km`)}${stat('tempo', `${g.duracaoMin} min`)}
       ${stat('FC méd/máx', g.fcMedia ? `${g.fcMedia}/${g.fcMax}` : null)}${stat('cadência', g.cadencia ? `${g.cadencia} spm` : null)}${stat('Garmin diz', ROTULO_TE[g.trainingEffect?.label] || '–')}</div>
-    ${zonas}${splits}${blocoIA(a.ia)}</div>`);
+    ${zonas}${splits}</div>`);
 }
 const nomeGarmin = (ex) => ([ex.nome, ex.categoria].find((v) => v && v !== 'UNKNOWN') || 'exercício').replaceAll('_', ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
 export function blocoAnaliseForca(a, nomePara = null) {
@@ -252,8 +263,10 @@ export function blocoAnaliseForca(a, nomePara = null) {
     return `${reps.join(' · ')}${kg ? ` · ${num(kg)} kg` : ''}`;
   };
   return el(`<div class="analise">
-    <div class="analise-cab"><span>Sua sessão · Garmin</span>${a.ia?.nota_execucao ? `<b>execução ${a.ia.nota_execucao}/10</b>` : ''}</div>
+    ${a.ia ? cabIA(a, a.outraAcademia ? 'sessão em outra academia' : 'sessão do Garmin') : '<p class="k">Sua sessão · Garmin</p>'}
+    ${a.ia ? `<div class="ia-corpo">${blocoIA(a.ia)}</div>` : ''}
+    <p class="k">Dados do relógio</p>
     <div class="stats">${stat('volume', s.volumeKg ? `${s.volumeKg.toLocaleString('pt-BR')} kg` : null)}${stat('séries', s.series || null)}${stat('tempo', s.minutos ? `${s.minutos} min` : null)}</div>
     ${s.exercicios?.length ? `<div class="lista-ex">${s.exercicios.map((ex) => `<div class="ex-linha ${ex.status === 'pulado' ? 'pulado' : ''}"><span>${esc(nomePara?.(ex) || nomeGarmin(ex))}<small>${esc(badge(ex))}</small></span><b>${series(ex)}</b></div>`).join('')}</div>` : ''}
-    ${blocoIA(a.ia)}</div>`);
+    </div>`);
 }

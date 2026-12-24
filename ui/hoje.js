@@ -61,7 +61,7 @@ export function renderHoje(root) {
       ${ok ? `<p class="txt acento">${IC.check} Feito${sa.total ? ` · ${sa.total} séries marcadas no app` : forcaDoDia(key).length ? ' · sessão no relógio' : ''}</p>`
     : ultima && subiu ? `<p class="txt">Na última ${esc(nomeTreino(key))} (${fmtData(ultima.date)}), ${subiu} de ${ultima.sessao.exercicios.length} exercícios evoluíram.</p>` : ''}
       <div class="botoes">
-        ${ok ? '<button class="btn sec" id="ver">Ver treino</button>' : `<button class="btn pri grande" id="comecar">${IC.play}${sa.iniciada ? `Continuar · ${sa.total}/${totalSeries}` : 'Começar treino'}</button>`}
+        ${ok ? `<button class="btn sec" id="ver">${forcaDoDia(key).some((p) => p.ia) ? 'Ver parecer da IA' : 'Ver treino'}</button>` : `<button class="btn pri grande" id="comecar">${IC.play}${sa.iniciada ? `Continuar · ${sa.total}/${totalSeries}` : 'Começar treino'}</button>`}
         <button class="btn sec" id="feito" aria-pressed="${ok}">${IC.check}${ok ? 'Desmarcar' : 'Já fiz'}</button>
       </div>
       ${ok ? '' : '<p class="mini">Gravou no relógio? Ele aparece aqui para confirmar quando sincronizar.</p>'}
@@ -83,7 +83,7 @@ export function renderHoje(root) {
     const linha2 = [(g.fc || '').replace(' (Z2)', '').replace('≤', 'FC até').replace(' bpm', ''), cli ? `${cli.rotulo} · ${cli.temp}°${(cli.chuvaPct ?? 0) >= 50 ? ' · chuva' : ''}` : null].filter(Boolean).join(' · ');
     const card = el(`<div class="card linha-sessao ${ok ? 'feito' : ''}">
       <span class="ic-sessao">${IC.corrida}</span>
-      <button class="ls-info"><span class="k">Corrida${plano.gym ? ' · outro turno' : ''}</span><b>${esc(tituloCorrida(c))}</b><small>${esc(linha2)}</small></button>
+      <button class="ls-info"><span class="k">Corrida${plano.gym ? ' · outro turno' : ''}</span><b>${esc(tituloCorrida(c))}</b><small>${dados.analises?.porData?.[key]?.some((x) => x.ia) ? '<span class="acento">Parecer da IA pronto — toque para ler</span>' : esc(linha2)}</small></button>
       <button class="check grande ${ok ? 'on' : ''}" aria-pressed="${ok}" aria-label="Marcar corrida como feita">${IC.check}</button>
     </div>`);
     card.querySelector('.ls-info').onclick = () => sheetCorridaDetalhe(key, c);

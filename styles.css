@@ -309,8 +309,18 @@ svg { flex: none; }
 .tiles div { display: flex; flex-direction: column; font-size: 11px; color: var(--texto-2); }
 .tiles b { font: 600 19px Outfit, sans-serif; color: var(--texto); }
 
+/* parecer da IA (v9.7: deixa claro QUE é da IA e QUAL IA escreveu) */
+.ia-cab { display: flex; align-items: center; gap: 10px; background: var(--acento-fundo); border: 1px solid var(--acento-borda); border-radius: 14px 14px 0 0; padding: 10px 12px; color: var(--acento); }
+.ia-cab span:not(.ia-nota) { flex: 1; display: flex; flex-direction: column; }
+.ia-cab b { color: var(--texto); font-size: 14px; }
+.ia-cab small { color: var(--texto-2); font-size: 12px; }
+.ia-nota { font: 600 22px Outfit, sans-serif; color: var(--acento); }
+.ia-nota small { font-size: 11px; color: var(--texto-2); }
+.ia-corpo { border: 1px solid var(--acento-borda); border-top: 0; border-radius: 0 0 14px 14px; padding: 12px; margin-top: -10px; }
+.separador { margin-top: 16px !important; }
+
 /* análises (garmin) */
-.analise { margin-top: 14px; border-top: 1px solid var(--borda); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.analise { margin-top: 14px; padding-top: 4px; display: flex; flex-direction: column; gap: 10px; }
 .analise-cab { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); font-weight: 600; }
 .analise-cab b { color: var(--acento); letter-spacing: 0; text-transform: none; font-size: 13px; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

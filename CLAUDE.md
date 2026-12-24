@@ -273,7 +273,8 @@ Terminou a corrida → GitHub Actions busca no Garmin, o Gemini analisa e o app 
   instala o CLI com `npm i -g @anthropic-ai/claude-code`. Qualquer falha (sem Secret, limite de uso, JSON fora do
   formato) cai no Gemini e não insiste no resto do run; o status grava `modeloIA` = quem escreveu e
   `claudeFalhou` (vira item INFO na saúde). NUNCA ponha `ANTHROPIC_API_KEY` no job: ela passa na frente do token.
-  Testado localmente em 24/12/2026 (Sonnet 5.5, 26 s, JSON válido).
+  Testado localmente em 24/12/2026 (Sonnet 5.5, 26 s, JSON válido). Cada parecer grava `ia.modelo` (v9.7) e o app mostra
+  "Parecer da IA · <modelo> · data" no topo do bloco; parecer sem `modelo` = Gemini (tudo antes de 24/12/2026).
 - **Modelo (v7.24)**: `MODELO_GEMINI` vem da env `GEMINI_MODELO` (input `modelo` do workflow), padrão
   `gemini-3.5-flash`, com **fallback automático** pro `gemini-2.5-flash` (`MODELO_FALLBACK`). As duas
   funções que decidem são puras e testadas: `modelo_indisponivel` (403/404 sim; 400 só quando a

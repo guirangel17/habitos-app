@@ -704,6 +704,7 @@ def chamar_gemini(chave, contexto, system=None):
 # cai no Gemini — "o app não analisou meu treino" é o sintoma mais caro do projeto.
 MODELO_CLAUDE = os.environ.get("CLAUDE_MODELO") or "opus"  # Opus 5.5 roda no Pro (testado 24/12/2026)
 TIMEOUT_CLAUDE = 240
+ROTULO_CLAUDE = {"opus": "Claude Opus 5.5", "sonnet": "Claude Sonnet 5.5", "haiku": "Claude Haiku 5.5"}
 
 
 def extrair_json(texto):
@@ -743,12 +744,14 @@ def chamar_ia(chave_gemini, contexto, system=None):
         try:
             ia = chamar_claude(contexto, system)
             _MODELO["usado"] = f"claude-{MODELO_CLAUDE} (assinatura)"
+            ia["modelo"] = ROTULO_CLAUDE.get(MODELO_CLAUDE, f"Claude {MODELO_CLAUDE}")
             return ia
         except Exception as e:  # noqa: BLE001 — degrada para o Gemini, nunca derruba a análise
             print(f"[aviso] {e} — usando o Gemini", file=sys.stderr)
             _MODELO["claude_falhou"] = str(e)[:160]  # não insiste no resto do run (limite de uso etc.)
     ia = chamar_gemini(chave_gemini, contexto, system)
     _MODELO["usado"] = _MODELO["atual"]
+    ia["modelo"] = "Gemini " + _MODELO["atual"].replace("gemini-", "").replace("-", " ")
     return ia
 
 
