@@ -135,6 +135,21 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
    Academia → aba Hoje → sai. Toda camada nova chama `protegerVoltar()` ao abrir e entra no `popstate` do app.js.
 9. **Escuro é o padrão** (ele prefere); 3 paletas trocáveis em Ajustes porque ele enjoa das cores.
 
+## Avaliação da execução por vídeo (v9.8, `ui/video.js`)
+
+- **O vídeo nunca sai do celular.** O app tira 10 fotos do trecho escolhido (canvas, lado maior 720 px, JPEG 0,8)
+  e sobe SÓ as fotos no repositório **PRIVADO `guirangel17/habitos-videos`** (`pedidos/<id>/f01..f10.jpg` + `meta.json`
+  com a régua do catálogo: passos, erros, joelho/fascite, vista da câmera), um arquivo por vez (escrita paralela dá 409).
+- Dispara `avaliar.yml` lá; `avaliar.py` roda o Claude Code (Opus, assinatura Pro, Secret `CLAUDE_CODE_OAUTH_TOKEN`
+  DAQUELE repo) com `--tools Read --allowedTools Read` para ler as fotos e grava `resultados/<id>.json`
+  (`nota`, `resumo`, `checklist[{item,status ok|atencao|nao_visivel,comentario,foto}]`, `dica`, `camera`, `modelo`).
+- O app acompanha a cada 20 s (até 10 min; retoma pendentes ao abrir) e guarda o resultado em `settings.avaliacoes`
+  (as fotos são buscadas do repo privado na hora de mostrar). Fotos com mais de 120 dias são apagadas lá.
+- Token: o mesmo `garminPat` do celular, com acesso também a habitos-videos (Contents RW + Actions RW).
+- **Nunca** mova isso para o repo público nem para o pipeline do habitos-app: são fotos dele treinando.
+- Entradas: "Avaliar minha execução por vídeo" no Como fazer de qualquer exercício (o Modo Treino chega por lá) e a
+  lista das últimas avaliações no topo de Academia → Exercícios.
+
 ## Ilustrações (figuras.js)
 
 - `POSES[id] = { vb, poses: [início, fim] }`. Pose de LADO por **ângulos** (`A: {q:[x,y] quadril, t

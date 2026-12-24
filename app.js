@@ -1,7 +1,7 @@
 // Rotina v9 — personal trainer de bolso: academia, corrida e o semestre de 2027.
 // Este arquivo só monta o app (navegação, voltar do Android, service worker). As telas moram em
 // ui/*.js; as regras puras em derive.js; o catálogo de exercícios em exercicios.js; os desenhos em figuras.js.
-const VERSAO_APP = '9.7'; // manter em sincronia com VERSAO do sw.js
+const VERSAO_APP = '9.8'; // manter em sincronia com VERSAO do sw.js
 const VAPID_PUBLIC_KEY = 'BL_iF6KiwVFtImwEIwv1ew0dDN1djLynA-IYKh_73TNft_74xUDhGiTLNIhYDyvSAaix-jU9Y9qj4Igf2yyTSgI';
 import * as D from './derive.js';
 import * as S from './store.js';
@@ -15,6 +15,7 @@ import { renderCorrida } from './ui/corrida.js';
 import { renderProgresso } from './ui/progresso.js';
 import { renderAjustes, aplicarTema, atualizarBadgeSaude } from './ui/ajustes.js';
 import { abrirModoTreino, fecharModoTreino, modoTreinoAberto, sessaoParaRetomar } from './ui/modo-treino.js';
+import { retomarPendentes } from './ui/video.js';
 
 ctx.versao = VERSAO_APP;
 ctx.vapid = VAPID_PUBLIC_KEY;
@@ -109,6 +110,7 @@ carregarAnalises().then(() => {
   else if (sessaoParaRetomar() && ctx.aba === 'hoje') { abrirModoTreino(hojeKey()); snackbar('Treino em andamento — voltei para onde você parou.'); }
 });
 autoDisparar();
+retomarPendentes();
 if (params.get('figuras')) galeria();
 if (params.get('ex')) import('./ui/exercicio.js').then((m) => m.sheetExercicio(EXERCICIOS.find((e) => e.id === params.get('ex')))); // dev: ?ex=elevacao_pelvica
 if (params.get('extra')) import('./ui/extras.js').then((m) => m.sheetExtra());

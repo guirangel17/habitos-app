@@ -8,6 +8,7 @@ import { itensDoDia, textoUltima, miniatura, sheetExercicio, todasSessoes, nomes
 import { abrirModoTreino } from './modo-treino.js';
 import { sparkline } from './graficos.js';
 import { subabas } from './corrida.js';
+import { avaliacoes, sheetResultado } from './video.js';
 
 export const nomeTreino = (key) => (D.treinoDoDia(key).gym || '').split(' · ')[0];
 export const faseTreino = (key) => D.gymDoDia(key).fase;
@@ -160,6 +161,19 @@ function renderBiblioteca(root) {
     if (!lista.children.length) lista.append(el('<p class="sub centro">Nada com esse nome.</p>'));
   };
   busca.querySelector('input').oninput = (ev) => desenhar(ev.target.value);
+  // as últimas avaliações por vídeo, de qualquer exercício (v9.8)
+  const avs = avaliacoes().slice(-5).reverse();
+  if (avs.length) {
+    const c = el('<div class="card"><p class="k">Suas avaliações por vídeo</p><div class="av-lista"></div></div>');
+    for (const av of avs) {
+      const b = el(`<button class="av-item"><span><b>${esc(av.nome)}</b><small>${fmtData(av.date)} · ${av.status === 'pronta' ? 'pronta' : av.status === 'erro' ? 'falhou' : 'avaliando…'}</small></span>${av.resultado?.nota != null ? `<span class="ia-nota">${av.resultado.nota}<small>/10</small></span>` : ''}</button>`);
+      b.onclick = () => sheetResultado(av);
+      c.querySelector('.av-lista').append(b);
+    }
+    root.append(c);
+  } else {
+    root.append(el('<p class="sub">Dica: abra um exercício e toque em <b>Avaliar minha execução por vídeo</b> — a IA olha a sua técnica.</p>'));
+  }
   root.append(busca, lista);
   desenhar('');
 }

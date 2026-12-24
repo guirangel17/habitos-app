@@ -5,6 +5,7 @@ import { exercicioDoPlano, substitutos, NOME_MUSCULO, EXERCICIOS } from '../exer
 import { figura, mapa } from '../figuras.js';
 import { el, esc, abrirSheet, fecharSheet, fmtData, num, IC } from './base.js';
 import { sessoesForca, forcasPorData, marcarOutraAcademia } from './garmin.js';
+import { sheetAvaliarVideo, listaAvaliacoes } from './video.js';
 
 // nomes pelos quais o exercício aparece nas sessões: os do Garmin + o do app (sem relógio)
 export const nomesDe = (ex) => [...(ex?.garmin || []), `APP_${ex?.id}`];
@@ -103,9 +104,18 @@ export function sheetExercicio(ex, { onTrocar = null, item = null } = {}) {
     ${ex.joelho ? `<p class="aviso">${IC.joelho}<span><b>Joelho:</b> ${esc(ex.joelho)}</span></p>` : ''}
     ${ex.fascite ? `<p class="aviso">${IC.pe}<span><b>Pé:</b> ${esc(ex.fascite)}</span></p>` : ''}
     ${ex.nota ? `<p class="nota">${esc(ex.nota)}</p>` : ''}
+    <div id="video"></div>
     <div id="hist"></div>
     <div id="subs"></div>
   </div>`);
+  // avaliação da execução por vídeo (v9.8)
+  const vbox = box.querySelector('#video');
+  const bv = el(`<button class="linha-acao destaque">${IC.play}<span>Avaliar minha execução por vídeo</span><span class="seta">${IC.seta}</span></button>`);
+  bv.onclick = () => sheetAvaliarVideo(ex);
+  vbox.append(bv);
+  const lv = listaAvaliacoes(ex.id);
+  if (lv) vbox.append(el('<p class="k">Suas avaliações por vídeo</p>'), lv);
+
   // últimas sessões no relógio (carga topo)
   const nomes = nomesDe(ex);
   const outras = D.datasOutraAcademia(S.getState().events, sessoesForca());
