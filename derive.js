@@ -1077,3 +1077,13 @@ export function sessoesDoApp(events, datasGarmin = new Set()) {
     sessao: { exercicios: [...m.entries()].sort((a, b) => a[0] - b[0]).map(([, x]) => ({ nome: x.nome, series: x.series.filter(Boolean) })) },
   }));
 }
+
+// Treino em OUTRA academia (v9.4): equipamento diferente = cargas não comparáveis. Marcado no app
+// ({type:'gym_local', date, outra}) ou no relógio (pipeline lê "outra academia" no nome da atividade →
+// sessão com outraAcademia:true). Essas datas ficam FORA da "última vez" e da sugestão de carga.
+export function datasOutraAcademia(events, sessoesGarmin = []) {
+  const ult = new Map();
+  for (const e of events) if (e.type === 'gym_local') ult.set(e.date, !!e.outra);
+  for (const s of sessoesGarmin) if (s.outraAcademia && !ult.has(s.date)) ult.set(s.date, true);
+  return new Set([...ult.entries()].filter(([, v]) => v).map(([d]) => d));
+}

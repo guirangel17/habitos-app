@@ -164,12 +164,24 @@ def eh_semana_deload(date_str, corridas):
                for c in corridas or [])
 
 
+
+
+def eh_outra_academia(nome_atividade):
+    """v9.4: o atleta renomeia a atividade no Garmin Connect com "outra academia" quando treina fora
+    (equipamento diferente → cargas não comparáveis). Acento e caixa não importam."""
+    import re
+    import unicodedata
+    n = unicodedata.normalize("NFD", nome_atividade or "").encode("ascii", "ignore").decode().lower()
+    return bool(re.search(r"outra\s+academia|academia\s+diferente|#fora", n))
+
+
 def baseline_mesmo_dia(date_str, activity_id, analises):
     """Sessão mais RECENTE do mesmo dia da semana em forca-analises.json.
     Duas sessões no mesmo dia: a primeira vira baseline da segunda."""
     alvo = dia_semana_js(date_str)
     cands = [a for a in analises or []
              if a.get("activityId") != activity_id and a.get("date") and a["date"] <= date_str
+             and not a.get("outraAcademia")
              and dia_semana_js(a["date"]) == alvo and (a.get("sessao") or {}).get("exercicios")]
     return max(cands, key=lambda a: (a["date"], a.get("geradoEm") or ""), default=None)
 
@@ -206,9 +218,12 @@ def dias_desde_baseline(date_str, baseline_date):
     return (datetime.strptime(date_str, "%Y-%m-%d") - datetime.strptime(baseline_date, "%Y-%m-%d")).days
 
 
-def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes, dias_baseline=None):
+def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes, dias_baseline=None, outra_academia=False):
     """Contexto enxuto para o Gemini — os fatos já vêm calculados."""
-    return {
+    extra = {"sessao_em_outra_academia": "SIM — equipamentos diferentes dos de sempre: as cargas NÃO são comparáveis "
+             "com as sessões anteriores. Não fale em subir/cair carga nem sugira carga para a próxima sessão; "
+             "avalie execução, volume e se o treino planejado foi cumprido."} if outra_academia else {}
+    return {**extra,
         "sessao_executada": sessao,
         "dias_desde_a_sessao_anterior_deste_treino": dias_baseline,
         "treino_planejado_do_dia": plano_dia or "nenhum treino de musculação planejado para este dia",

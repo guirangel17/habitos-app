@@ -95,6 +95,9 @@ svg { flex: none; }
 .oculto { display: none !important; }
 .tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 7px; background: var(--superficie-2); color: var(--texto-2); white-space: nowrap; }
 .tag.ambar { background: var(--ambar-fundo); color: var(--ambar); }
+.link.esq { display: block; text-align: left; margin-top: 4px; }
+.mt-local { align-self: flex-start; min-height: 36px; font-size: 13px; }
+.hist-cargas span.fora { opacity: .6; }
 .link { color: var(--acento); font-size: 13px; font-weight: 600; padding: 8px 0; }
 .seta { color: var(--texto-2); display: inline-flex; }
 
@@ -165,6 +168,18 @@ svg { flex: none; }
 .legenda-mini span { display: inline-flex; align-items: center; gap: 5px; }
 .legenda-mini .pt { width: 10px; height: 10px; }
 .legenda-mini .pt.corrida { border-radius: 2px; }
+
+/* ícones do calendário da semana (v9.4: halter e corredor em vez de quadrado e bolinha) */
+.ic-dia { width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--linha-base); color: var(--texto-2); flex: none; }
+.ic-dia svg { width: 17px; height: 17px; }
+.ic-dia.on { background: var(--acento); border-color: var(--acento); color: var(--acento-txt); }
+.ic-dia.on.extra { background: var(--ambar); border-color: var(--ambar); color: var(--fundo); }
+.ic-dia.passou { opacity: .4; }
+.ic-dia.pulado { border-style: dashed; opacity: .6; }
+.ic-dia.viagem { opacity: .3; }
+.legenda-mini .ic-dia { width: 20px; height: 20px; border-radius: 6px; }
+.legenda-mini .ic-dia svg { width: 12px; height: 12px; }
+.sem-dia { gap: 5px; }
 
 /* slot contextual */
 .card.slot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-color: var(--acento-borda); }

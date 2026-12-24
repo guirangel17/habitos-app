@@ -255,6 +255,16 @@ class TestForca(unittest.TestCase):
         self.assertIsNone(analisar.compactar_extra({"activityType": {"typeKey": "walking"}, "duration": 200}))
         self.assertEqual(analisar.compactar_extra({"activityType": {"typeKey": "pilates"}, "duration": 3300, "startTimeLocal": "2027-02-01 18:00:00"})["tipo"], "pilates")
 
+    def test_outra_academia(self):
+        self.assertTrue(forca.eh_outra_academia("27 Superior B - outra academia"))
+        self.assertTrue(forca.eh_outra_academia("Treino OUTRA ACADEMIA"))
+        self.assertFalse(forca.eh_outra_academia("27 Superior B"))
+        self.assertFalse(forca.eh_outra_academia(None))
+        an = [{"date": "2026-12-17", "activityId": 1, "sessao": {"exercicios": [{"nome": "X"}]}},
+              {"date": "2026-12-24", "activityId": 2, "outraAcademia": True, "sessao": {"exercicios": [{"nome": "X"}]}}]
+        self.assertEqual(forca.baseline_mesmo_dia("2026-12-31", 3, an)["date"], "2026-12-17")
+        self.assertIn("sessao_em_outra_academia", forca.digest_forca({}, None, None, False, [], [], outra_academia=True))
+
     def test_eh_pulado(self):
         self.assertTrue(forca.eh_pulado([{"reps": 0, "kg": None, "s": 2}, {"reps": 0, "kg": 0, "s": 1}]))
         # exercício por TEMPO (prancha): reps 0 mas 30s de duração = executado

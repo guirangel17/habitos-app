@@ -6,7 +6,7 @@ import * as D from '../derive.js';
 import * as S from '../store.js';
 import { figura } from '../figuras.js';
 import { el, esc, num, hojeKey, snackbar, protegerVoltar, IC, $, fmtData } from './base.js';
-import { itensDoDia, textoUltima, descansoS, sheetExercicio, nomeGravado } from './exercicio.js';
+import { itensDoDia, textoUltima, descansoS, sheetExercicio, nomeGravado, alternarOutraAcademia } from './exercicio.js';
 
 let sess = null; // { date, i, inicioTs }
 // rascunho do registro de cada exercício (carga e reps da PRÓXIMA série marcada): date|idx → {kg, reps}
@@ -109,6 +109,7 @@ function desenhar() {
       </div>
       <span class="mt-tempo">0 min</span>
     </header>
+    <button class="chip mt-local ${it.outraAcademia ? 'sel' : ''}" id="mt-local" aria-pressed="${it.outraAcademia}">${it.outraAcademia ? 'Outra academia hoje — toque para desfazer' : 'Treinando em outra academia?'}</button>
     <div class="mt-fig">${nomeFig}</div>
     <div class="mt-nome">
       <h1>${esc(ex?.nome || it.nomePlano)}</h1>
@@ -116,13 +117,13 @@ function desenhar() {
       ${it.obs ? `<p class="mt-obs">${esc(it.obs)}</p>` : ''}
     </div>
     <div class="mt-cargas">
-      <div class="mt-carga"><p class="k">Última vez${ult?.data ? ` · ${fmtData(ult.data)}` : ''}</p>
+      <div class="mt-carga"><p class="k">${it.outraAcademia ? 'Na sua academia' : 'Última vez'}${ult?.data ? ` · ${fmtData(ult.data)}` : ''}</p>
         ${ult?.tag === 'pulado' ? '<b>—</b><span>pulado na última</span>'
     : ult ? `<b>${ult.kg ? `${num(ult.kg)} kg` : 'peso do corpo'}</b><span>${esc(ult.reps)}${ult.pulado ? ' · pulado depois' : ''}</span>` : '<b>—</b><span>sem registro no relógio</span>'}</div>
       <div class="mt-carga hoje"><p class="k">Hoje</p>
-        ${sug ? `<b>${num(sug.kg)} kg</b><span>${sug.acao === 'subir' ? 'sobe um degrau' : `buscar ${sug.reps} reps`}</span>` : `<b>${it.faixa.porTempo ? `${it.faixa.max} s` : `${it.faixa.min}–${it.faixa.max}`}</b><span>${it.faixa.porTempo ? 'por série' : 'reps, carga que deixe 2 na reserva'}</span>`}</div>
+        ${it.outraAcademia ? `<b>pelo esforço</b><span>${it.faixa.porTempo ? `${it.faixa.max} s` : `${it.faixa.min}–${it.faixa.max} reps`}, 2 na reserva</span>` : sug ? `<b>${num(sug.kg)} kg</b><span>${sug.acao === 'subir' ? 'sobe um degrau' : `buscar ${sug.reps} reps`}</span>` : `<b>${it.faixa.porTempo ? `${it.faixa.max} s` : `${it.faixa.min}–${it.faixa.max}`}</b><span>${it.faixa.porTempo ? 'por série' : 'reps, carga que deixe 2 na reserva'}</span>`}</div>
     </div>
-    ${sug ? `<p class="mt-motivo">${esc(sug.motivo)}</p>` : ''}
+    ${it.outraAcademia ? '<p class="mt-motivo">Equipamento diferente: a carga de casa é só referência. Escolha uma que deixe 2 reps na reserva. Esta sessão fica fora da comparação.</p>' : sug ? `<p class="mt-motivo">${esc(sug.motivo)}</p>` : ''}
     <div class="mt-registro" aria-label="Carga e repetições da próxima série">
       <div class="mt-passo"><button class="mt-pb" id="kgmenos" aria-label="Menos carga">−</button><span><b id="kgv"></b><small>carga</small></span><button class="mt-pb" id="kgmais" aria-label="Mais carga">+</button></div>
       <div class="mt-passo"><button class="mt-pb" id="rpmenos" aria-label="Menos">−</button><span><b id="rpv"></b><small>${it.faixa.porTempo ? 'segundos' : 'reps'}</small></span><button class="mt-pb" id="rpmais" aria-label="Mais">+</button></div>
@@ -147,6 +148,7 @@ function desenhar() {
   const ir = (d) => { sess.i += d; salvar(); descansoFim = 0; desenhar(); window.scrollTo(0, 0); };
   tela.querySelector('#mt-fechar').onclick = () => fecharModoTreino();
   tela.querySelector('#mt-ant').onclick = () => ir(-1);
+  tela.querySelector('#mt-local').onclick = () => { alternarOutraAcademia(sess.date); rascunho.clear(); desenhar(); };
   tela.querySelector('#mt-como').onclick = () => sheetExercicio(ex);
   tela.querySelector('#mt-trocar').onclick = () => sheetExercicio(it.original || ex, {
     item: it,

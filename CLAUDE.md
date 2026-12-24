@@ -95,6 +95,11 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
 - **"Como fazer" de cada corrida** (`comoCorrer` em ui/corrida.js): objetivo, passo a passo, alvos, duração
   estimada pelo pace de Z2 atual e dicas — montado do TIPO + nome do plano; os ritmos vêm do `CORRIDA_GUIA`
   (recalibra após cada teste). Abre pela semana e pelo botão "Como fazer" de cada linha do cronograma.
+- **Outra academia** (v9.4): equipamento diferente = cargas não comparáveis. Marcado no app (evento
+  `gym_local {date, outra}`, na Hoje, no Modo Treino ou na Academia) ou no relógio — o pipeline lê "outra
+  academia" no NOME da atividade (`forca.eh_outra_academia`), grava `outraAcademia:true`, tira a sessão do
+  baseline e avisa a IA. `D.datasOutraAcademia` junta as duas fontes; essas datas saem da "última vez", da
+  sugestão de carga e da evolução. No Modo Treino a meta vira "pelo esforço, 2 na reserva".
 - **Progressão dupla** (`sugestaoCarga`): topo da faixa em todas as séries → +1 degrau (halter <12 kg: +1;
   <45: +2,5; acima: +5); abaixo da faixa → mantém; no meio → mesma carga, +1 rep.
 - **Regra dos 10%** (`regra10` em ui/corrida.js): nenhuma corrida acima de 110% da maior dos últimos 30

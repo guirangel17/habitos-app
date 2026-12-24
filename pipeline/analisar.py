@@ -1053,7 +1053,8 @@ def main():
                         doc_forca["analises"].append({"date": date, "activityId": aid, "geradoEm": gerado_em,
                                                       "sessao": {"minutos": minutos, "series": 0, "volumeKg": None, "exercicios": []}})
                         continue
-                    baseline = F.baseline_mesmo_dia(date, aid, doc_forca["analises"])
+                    fora = F.eh_outra_academia(a.get("activityName"))
+                    baseline = None if fora else F.baseline_mesmo_dia(date, aid, doc_forca["analises"])
                     sessao = F.resumir_sessao(minutos, exercicios, baseline)
                     dia = F.dia_semana_js(date)
                     plano_dia = None
@@ -1063,7 +1064,7 @@ def main():
                     # estagnação e skips recorrentes: sessão atual + 2 anteriores do MESMO dia da semana
                     anteriores_dia = [x for x in doc_forca["analises"]
                                       if x.get("activityId") != aid and x.get("date") and x["date"] <= date
-                                      and F.dia_semana_js(x["date"]) == dia
+                                      and F.dia_semana_js(x["date"]) == dia and not x.get("outraAcademia")
                                       and (x.get("sessao") or {}).get("exercicios")]
                     anteriores_dia.sort(key=lambda x: (x["date"], x.get("geradoEm") or ""), reverse=True)
                     anteriores_dia = anteriores_dia[:2]
@@ -1078,12 +1079,12 @@ def main():
                     fase = gym_fases.get(str(int(date[5:7]))) if len(date) >= 7 else None
                     deload = F.eh_semana_deload(date, corridas_plano)
                     contexto = F.digest_forca(sessao, plano_dia, fase, deload, estagnados, skips,
-                                              F.dias_desde_baseline(date, (baseline or {}).get("date")))
+                                              F.dias_desde_baseline(date, (baseline or {}).get("date")), outra_academia=fora)
                     ia = chamar_gemini(os.environ["GEMINI_API_KEY"], contexto, system=F.SYSTEM_PROMPT_FORCA)
                     if not plano_dia:
                         ia["nota_execucao"] = None
                     doc_forca["analises"].append({"date": date, "activityId": aid, "geradoEm": gerado_em,
-                                                  "sessao": sessao, "ia": ia})
+                                                  "sessao": sessao, "ia": ia, **({"outraAcademia": True} if fora else {})})
                     print(f"[ok] parecer de força: {date} · {a.get('activityName')} ({aid})")
                 except Exception as e:
                     print(f"[aviso] sessão de força {aid}: {e}", file=sys.stderr)

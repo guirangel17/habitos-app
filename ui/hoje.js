@@ -5,7 +5,7 @@ import * as S from '../store.js';
 import { CORRIDA_GUIA, CHECKPOINTS, CICLO } from '../data.js';
 import { el, esc, hojeKey, agora, fmtData, fmtDiaLongo, IC, ctx, irPara, viagensCfg, num, NOME_MODALIDADE, DIA_CURTO } from './base.js';
 import { dados, carregarAnalises, corridaPendente, forcaPendente, cardConfirmacao, climaProximaJanela, forcaDoDia } from './garmin.js';
-import { itensDoDia } from './exercicio.js';
+import { itensDoDia, ehOutraAcademia, alternarOutraAcademia } from './exercicio.js';
 import { abrirModoTreino } from './modo-treino.js';
 import { nomeTreino, minutosEstimados, marcarGym } from './academia.js';
 import { tituloCorrida, sheetCorridaDetalhe, sheetCheckpoint, marcarCorrida, regra10, kmDoNome } from './corrida.js';
@@ -65,7 +65,9 @@ export function renderHoje(root) {
         <button class="btn sec" id="feito" aria-pressed="${ok}">${IC.check}${ok ? 'Desmarcar' : 'Já fiz'}</button>
       </div>
       ${ok ? '' : '<p class="mini">Gravou no relógio? Ele aparece aqui para confirmar quando sincronizar.</p>'}
+      <button class="link esq" id="local">${ehOutraAcademia(key) ? '✓ Outra academia hoje — desfazer' : 'Vai treinar em outra academia hoje?'}</button>
     </div>`);
+    card.querySelector('#local').onclick = () => alternarOutraAcademia(key);
     card.querySelector('#comecar')?.addEventListener('click', () => abrirModoTreino(key));
     card.querySelector('#ver')?.addEventListener('click', () => irPara('academia', { diaAcademia: null, semAcademia: null }));
     card.querySelector('#feito').onclick = () => marcarGym(key, ok);
@@ -111,18 +113,21 @@ function cardSemana(st, key) {
   const sem = D.semanaTreino(st.events, key, viagensCfg());
   const extras = D.extrasDoPeriodo(st.events, sem.ini, D.addDays(sem.ini, 6));
   const LET = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  // ícone por modalidade (halter, corredor, e o da modalidade extra), preenchido quando feito
+  const ic = (svg, est, rot) => `<span class="ic-dia ${est}" role="img" aria-label="${rot}">${svg}</span>`;
   const pt = (d, kind) => {
     if (!d.plano[kind] && !d.feito[kind]) return '';
     const est = d.feito[kind] ? 'on' : d.viagem ? 'viagem' : D.foiPulado(st.events, d.date, kind) ? 'pulado' : d.date < key ? 'passou' : '';
-    return `<i class="pt ${kind} ${est}"></i>`;
+    const nome = kind === 'gym' ? 'academia' : 'corrida';
+    return ic(kind === 'gym' ? IC.academia : IC.corrida, est, `${nome}${est === 'on' ? ' feita' : est === 'passou' ? ' não feita' : est === 'pulado' ? ' pulada' : ' planejada'}`);
   };
   const piso = Math.min(3, sem.gymPlan);
   const card = el(`<div class="card semana">
     <div class="linha-k"><p class="k">Semana</p><p class="sub"><b>${sem.gymFeito}/${sem.gymPlan}</b> academia${sem.gymPlan && sem.gymFeito >= piso && sem.gymFeito < sem.gymPlan ? ' (piso ok)' : ''} · <b>${sem.corridaFeita}/${sem.corridaPlan}</b> corrida${extras.length ? ` · <b class="ambar">${extras.length}</b> extra${extras.length > 1 ? 's' : ''}` : ''}</p></div>
     <div class="sem-dias">${sem.dias.map((d, i) => `<button class="sem-dia ${d.date === key ? 'hoje' : ''}" data-d="${d.date}" aria-label="${DIA_CURTO[i === 6 ? 0 : i + 1]} ${fmtData(d.date)}">
-      <span>${LET[i]}</span>${pt(d, 'corrida')}${pt(d, 'gym')}${extras.filter((x) => x.date === d.date).map(() => '<i class="pt extra on"></i>').join('')}
+      <span>${LET[i]}</span>${pt(d, 'corrida')}${pt(d, 'gym')}${extras.filter((x) => x.date === d.date).map((x) => ic(IC.extra[x.tipo] || IC.extra.outro, 'on extra', `extra: ${x.tipo}`)).join('')}
       ${!d.plano.gym && !d.plano.corrida && !d.feito.gym && !d.feito.corrida && !extras.some((x) => x.date === d.date) ? '<i class="pt nada"></i>' : ''}</button>`).join('')}</div>
-    <p class="legenda-mini"><span><i class="pt corrida on"></i>corrida</span><span><i class="pt gym on"></i>academia</span><span><i class="pt extra on"></i>extra</span></p>
+    <p class="legenda-mini"><span>${ic(IC.corrida, 'on', 'corrida')}corrida</span><span>${ic(IC.academia, 'on', 'academia')}academia</span><span>${ic(IC.extra.outro, 'on extra', 'extra')}extra</span><span>${ic(IC.academia, '', 'a fazer')}a fazer</span></p>
   </div>`);
   card.querySelectorAll('.sem-dia').forEach((b) => {
     b.onclick = () => {

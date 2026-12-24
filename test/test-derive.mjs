@@ -600,6 +600,13 @@ ok(D.fase('2026-12-23') === 'manutencao', 'dieta: depois da prova de 2026 volta 
   ok(b.reps.join() === '10,10' && b.kg === 10, 'séries juntadas: 2º exercício fica com as 2 últimas');
 }
 
+// ---- v9.4: outra academia ----
+{
+  const ev = [{ type: 'gym_local', date: '2026-12-24', outra: true }, { type: 'gym_local', date: '2026-12-20', outra: true }, { type: 'gym_local', date: '2026-12-20', outra: false }];
+  const s = D.datasOutraAcademia(ev, [{ date: '2026-12-10', outraAcademia: true }, { date: '2026-12-20', outraAcademia: true }]);
+  ok(s.has('2026-12-24') && s.has('2026-12-10') && !s.has('2026-12-20'), 'outra academia: app vence o relógio, último vence');
+}
+
 // ---- v9.1: sessão registrada no app ----
 {
   const ev = [

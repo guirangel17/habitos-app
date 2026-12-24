@@ -25,11 +25,16 @@ export function itensDoDia(key, events = S.getState().events) {
   const sa = D.sessaoApp(events, key);
   const contagem = {};
   const seriesAcum = {};
-  const sessoes = todasSessoes(events);
+  const todas = todasSessoes(events);
+  const outras = D.datasOutraAcademia(events, sessoesForca());
+  const outraHoje = outras.has(key);
+  // "última vez" e sugestão só com sessões da academia de sempre; o feito do dia vem de todas
+  const sessoes = todas.filter((a) => !outras.has(a.date));
   // quantas vezes cada nome do Garmin aparece no plano do dia (para repartir séries juntadas pelo relógio)
   const repete = {};
   for (const [n] of doDia.exercicios) { const g = exercicioDoPlano(n)?.garmin?.[0]; if (g) repete[g] = (repete[g] || 0) + 1; }
   const segurar = !!doDia.fase; // adaptação, descarga ou joelho: semana leve
+  // (outraHoje: equipamento diferente — a carga de casa vira só referência, sem sugestão)
   return doDia.exercicios.map(([nome, sr, obs], idx) => {
     const original = exercicioDoPlano(nome);
     const trocaId = sa.trocas.get(idx);
@@ -42,10 +47,10 @@ export function itensDoDia(key, events = S.getState().events) {
     const opts = { ocorrencia, porTempo: ex?.porTempo || faixa.porTempo, preferirDow: D.parseKey(key).getDay(), seriesAntes, nSeries: faixa.series, garminRepete: (repete[g] || 0) > 1 };
     const ultima = ex ? D.ultimaCarga(sessoes, nomesDe(ex), key, opts) : null;
     // o que foi feito NO PRÓPRIO dia exibido (relógio ou app) — é isso que o card mostra depois do treino
-    const noDia = ex ? D.ultimaCarga(sessoes.filter((a) => a.date === key), nomesDe(ex), D.addDays(key, 1), opts) : null;
+    const noDia = ex ? D.ultimaCarga(todas.filter((a) => a.date === key), nomesDe(ex), D.addDays(key, 1), opts) : null;
     return {
       idx, nomePlano: nome, sr, obs, ex, original, trocado: !!trocaId && ex !== original, faixa, noDia: noDia?.date === key ? noDia : null, puladoNoDia: !!noDia && !noDia.date,
-      ultima, sugestao: D.sugestaoCarga(ultima, faixa, { segurar }), feitas: sa.feitas(idx), registros: registrosDoItem(events, key, idx),
+      ultima, outraAcademia: outraHoje, sugestao: outraHoje ? null : D.sugestaoCarga(ultima, faixa, { segurar }), feitas: sa.feitas(idx), registros: registrosDoItem(events, key, idx),
     };
   });
 }
@@ -63,6 +68,12 @@ function registrosDoItem(events, date, idx) {
   const r = [];
   for (const e of events) if (e.type === 'gym_set' && e.date === date && e.idx === idx) r[e.n] = e.done ? { kg: e.kg, reps: e.reps } : null;
   return r;
+}
+
+// treino em outra academia (v9.4): marcar/desmarcar o dia
+export const ehOutraAcademia = (date, events = S.getState().events) => D.datasOutraAcademia(events, sessoesForca()).has(date);
+export function alternarOutraAcademia(date) {
+  S.addEvent({ type: 'gym_local', date, outra: !ehOutraAcademia(date) });
 }
 
 // miniatura: o mapa na vista que mostra o músculo principal
@@ -97,6 +108,7 @@ export function sheetExercicio(ex, { onTrocar = null, item = null } = {}) {
   </div>`);
   // últimas sessões no relógio (carga topo)
   const nomes = nomesDe(ex);
+  const outras = D.datasOutraAcademia(S.getState().events, sessoesForca());
   const hist = todasSessoes().filter((a) => a.sessao?.exercicios?.some((e) => nomes.includes(e.nome)))
     .sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
   if (hist.length) {
@@ -104,7 +116,7 @@ export function sheetExercicio(ex, { onTrocar = null, item = null } = {}) {
       const e = a.sessao.exercicios.find((x) => nomes.includes(x.nome));
       const pul = D.ehPulado(e.series, ex.porTempo);
       const kg = Math.max(0, ...e.series.map((s) => s.kg || 0));
-      return `<span><small>${fmtData(a.date)}${a.fonte === 'app' ? ' · app' : ''}</small><b>${pul ? 'pulado' : kg ? `${num(kg)} kg` : '—'}</b><small>${pul ? '' : e.series.map((s) => s.reps || `${s.s}s`).join(' · ')}</small></span>`;
+      return `<span class="${outras.has(a.date) ? 'fora' : ''}"><small>${fmtData(a.date)}${a.fonte === 'app' ? ' · app' : ''}${outras.has(a.date) ? ' · outra academia' : ''}</small><b>${pul ? 'pulado' : kg ? `${num(kg)} kg` : '—'}</b><small>${pul ? '' : e.series.map((s) => s.reps || `${s.s}s`).join(' · ')}</small></span>`;
     }).join('')}</div></div>`));
   }
   const subs = substitutos(ex);
