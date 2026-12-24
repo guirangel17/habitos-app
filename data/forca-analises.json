@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-23T18:45:03-03:00",
+ "atualizadoEm": "2026-12-24T10:47:38-03:00",
  "analises": [
   {
    "date": "2026-12-23",
    "activityId": 25487722178,
-   "geradoEm": "2026-12-23T18:45:04-03:00",
+   "geradoEm": "2026-12-24T10:47:40-03:00",
    "sessao": {
     "minutos": 35,
     "series": 15,
@@ -143,18 +143,19 @@
     ]
    },
    "ia": {
-    "resumo": "Sessão de re-entrada no treino Inferior A após 35 dias de intervalo, realizada com foco na proteção articular e modulação de volume. A escolha de gerenciar as cargas nos compostos e manter os exercícios de blindagem foi fisiologicamente perfeita para reativar os padrões motores sem gerar DOMS excessivo.",
-    "comparacao_plano": "Execução alinhada com a fase de retorno e pós-infiltração do joelho: Leg Press foi corretamente omitido conforme o protocolo, enquanto Elevação Pélvica e Stiff foram realizados com cargas reduzidas estratégicas. A blindagem com abdução, panturrilha e tibial anterior foi inteiramente cumprida.",
+    "resumo": "Sessão de Inferior A na versão \"Joelho — pós-infiltração\": 15 séries em 35 minutos, 5.266 kg de volume, 35 dias depois da última sessão deste treino. A blindagem (abdução, panturrilha, calcanhar e tibial) veio completa em exercícios, e a cadeia posterior voltou com carga leve em quase tudo. É uma reentrada bem dosada para esta fase.",
+    "comparacao_plano": "O Inferior A cheio prevê leg press 4×6-8 e cargas altas, mas até 03/01 vale a versão do joelho, então a ausência do leg press e a carga baixa são o próprio plano. Abdução fechou 3×15 com 39 kg, no topo da faixa de 12-15. Elevação pélvica (2×11 com 12,5 kg) e stiff (2×10 com 10 kg) ficaram leves e com reps mais altas, coerentes com a fase. Os 19,5 kg a menos na elevação pélvica são reentrada planejada após 35 dias, não uma régua de força.",
     "pontos_fortes": [
-     "Re-entrada planejada impecável após 35 dias: a redução estratégica de carga na Elevação Pélvica e Stiff protege os tendões e o joelho em fase de readaptação.",
-     "Execução completa dos preventivos de tornozelo, pé e joelho (Lateral Band Walks, Panturrilha e Tibial Anterior), garantindo a estabilidade necessária para a corrida.",
-     "Progressão consistente de carga na mesa flexora (+7kg) mantendo o volume efetivo para isquiotibiais sem comprometer a articulação patelar."
+     "Abdução de quadril em 3×15 com 39 kg: topo da faixa nas três séries e 4 reps a mais que na sessão anterior, com praticamente a mesma carga (-1 kg). É estímulo consistente para o glúteo médio, que estabiliza a pelve na corrida.",
+     "Flexora com 52,5 kg em 11 e 10 reps, 7 kg acima da última vez e sem perder reps: sobrecarga progressiva mesmo depois de 35 dias.",
+     "Panturrilha em 3×12 e mais 2×10 com 10 kg, que pela carga parecem ser a elevação de calcanhar: bom volume para panturrilha e pé, com a carga ajustada de 52,5 para 46 kg depois da primeira série para manter as 12 reps."
     ],
     "pontos_atencao": [
-     "Lembrar que o ganho de força inicial pós-layoff é predominantemente neural e as cargas de antes retornarão naturalmente em 2 a 3 sessões.",
-     "Manter o volume moderado nos treinos de perna para preservar o recovery muscular para os treinos de corrida da semana."
+     "A flexora já deu um salto de 7 kg nesta volta: vale repetir os 52,5 kg na próxima e consolidar as reps antes de subir de novo, porque o tendão se adapta mais devagar que o músculo.",
+     "Na panturrilha em pé, começar direto nos 46 kg deixa as três séries uniformes e facilita controlar a descida em 3 s.",
+     "O tibial aparece com 1 série de 17 reps, dentro da faixa de 15-20, e o plano prevê 2. O registro durou 343 s, então a segunda pode ter ficado junto no relógio; se foi só uma, basta incluir a outra na próxima."
     ],
-    "proxima_dica": "Na próxima quarta-feira de Inferior A, mantenha a Elevação Pélvica em 12,5kg e o Stiff em 10kg, buscando apenas +1 a 2 repetições por série para consolidar a readaptação neural sem induzir dor muscular tardia.",
+    "proxima_dica": "Abdução de quadril: bateu 3×15 com 39 kg, então na próxima quarta suba só o menor degrau da máquina (cerca de 2 kg) e volte para 12 reps, mantendo as cargas dos outros exercícios. As cargas anteriores voltam em 2-3 sessões, porque o ganho inicial da volta é sobretudo neural.",
     "nota_execucao": 9
    }
   },
