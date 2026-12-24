@@ -23,6 +23,10 @@ on:
         description: 'Enviar push de teste (ignora se há análise nova — só valida o setup)'
         type: boolean
         default: false
+      reanalisar:
+        description: 'activityIds para refazer o parecer (corrida ou força), separados por vírgula'
+        type: string
+        default: ''
       outra_academia:
         description: 'activityIds de força em OUTRA academia, separados por vírgula (prefixo ! = voltar ao normal). O app manda sozinho.'
         type: string
@@ -69,6 +73,7 @@ jobs:
           PUSH_TESTE: ${{ inputs.push_teste }}
           GEMINI_MODELO: ${{ inputs.modelo }}
           OUTRA_ACADEMIA: ${{ inputs.outra_academia }}
+          REANALISAR: ${{ inputs.reanalisar }}
       - name: Previsão do tempo das janelas de treino
         if: always()
         run: python pipeline/clima.py || echo "clima indisponível — segue sem"

@@ -752,6 +752,12 @@ def chamar_ia(chave_gemini, contexto, system=None):
     return ia
 
 
+def F_marcacoes(texto):
+    """'1,2' → ({1, 2}, set()) — mesmo parser das marcações de outra academia (forca.py)."""
+    import forca
+    return forca.ler_marcacoes_outra_academia(texto)
+
+
 def contexto_de_retorno(date, compactas):
     """Quanto tempo o atleta ficou sem correr antes DESTA corrida, e quanto correu nas 2
     semanas anteriores. Existe porque o resto do histórico (pace em Z2, VO2max, km/semana
@@ -950,6 +956,7 @@ def resolver_push_erro(status_prev, enviou, erro):
 
 def main():
     agora = datetime.now(BRT)
+    reanalisar, _ = F_marcacoes(os.environ.get("REANALISAR", ""))  # input do workflow: refazer pareceres
     hoje = agora.strftime("%Y-%m-%d")
     status = {"ultimaExecucao": agora.isoformat(timespec="seconds"), "status": "ok", "mensagem": "", "ultimaAnalise": None, "pendentes": 0}
     status_prev = carregar_json(ARQ_STATUS, {})  # p/ rastrear há quanto tempo o pipeline não fica "ok"
@@ -966,6 +973,9 @@ def main():
         corridas_plano = plano_doc["CORRIDAS"]
         guias = plano_doc["CORRIDA_GUIA"]
         doc = carregar_json(ARQ_ANALISES, {"schema": 1, "atualizadoEm": None, "analises": []})
+        # refazer pareceres sob demanda (input `reanalisar` do workflow) — só dentro da janela, senão se perderiam
+        corte_re = (agora - timedelta(days=JANELA_DIAS)).strftime("%Y-%m-%d")
+        doc["analises"] = [x for x in doc["analises"] if not (x.get("activityId") in reanalisar and (x.get("date") or "") >= corte_re)]
         processados = {x["activityId"] for x in doc["analises"]}
 
         atividades = garmin_get("/activitylist-service/activities/search/activities", limit=200, start=0, activityType="running")
@@ -1085,6 +1095,7 @@ def main():
             # a entrada sai do JSON e a sessão é reanalisada com a marcação certa neste mesmo run
             ids_fora, ids_normal = F.ler_marcacoes_outra_academia(os.environ.get("OUTRA_ACADEMIA", ""))
             doc_forca["analises"] = F.aplicar_marcacoes(doc_forca["analises"], ids_fora, ids_normal, corte[:10])
+            doc_forca["analises"] = [x for x in doc_forca["analises"] if not (x.get("activityId") in reanalisar and (x.get("date") or "") >= corte[:10])]
             processados_f = {x["activityId"] for x in doc_forca["analises"]}
             gym_treinos = plano_doc.get("GYM_TREINOS") or {}
             gym_nomes = plano_doc.get("GYM_POR_DIA") or []
