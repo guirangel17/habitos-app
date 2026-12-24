@@ -261,7 +261,7 @@ class TestForca(unittest.TestCase):
         analisar.chamar_gemini = lambda k, c, s=None: {"ok": True}
         analisar._MODELO.pop("claude_falhou", None)
         try:
-            self.assertEqual(analisar.chamar_ia("k", {}), {"ok": True})
+            self.assertEqual(analisar.chamar_ia("k", {}), {"ok": True, "modelo": "Gemini 3.5 flash"})
             self.assertIn("limite", analisar._MODELO["claude_falhou"])
         finally:
             analisar.chamar_claude, analisar.chamar_gemini = original, antigo[1]
