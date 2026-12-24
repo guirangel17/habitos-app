@@ -36,7 +36,12 @@ export function itensDoDia(key, events = S.getState().events) {
   for (const [n] of doDia.exercicios) { const g = exercicioDoPlano(n)?.garmin?.[0]; if (g) repete[g] = (repete[g] || 0) + 1; }
   const segurar = !!doDia.fase; // adaptação, descarga ou joelho: semana leve
   // (outraHoje: equipamento diferente — a carga de casa vira só referência, sem sugestão)
-  return doDia.exercicios.map(([nome, sr, obs], idx) => {
+  const curto = ehCurto(key, events);
+  const manter = curto ? indicesCurtos(doDia.exercicios) : null;
+  return doDia.exercicios.map(([nome, sr0, obs], idx) => {
+    // contagens de ocorrência/séries usam o plano COMPLETO (é o que o relógio grava); o corte vem no fim
+    const sr = manter ? sr0.replace(/^\d+(-\d+)? ×/, '2 ×') : sr0;
+    const faixaPlano = D.parseFaixa(sr0);
     const original = exercicioDoPlano(nome);
     const trocaId = sa.trocas.get(idx);
     const ex = (trocaId && EXERCICIOS.find((e) => e.id === trocaId)) || original;
@@ -44,16 +49,17 @@ export function itensDoDia(key, events = S.getState().events) {
     const g = ex?.garmin?.[0];
     const ocorrencia = g ? (contagem[g] = (contagem[g] ?? -1) + 1) : 0;
     const seriesAntes = g ? (seriesAcum[g] || 0) : 0;
-    if (g) seriesAcum[g] = seriesAntes + faixa.series;
-    const opts = { ocorrencia, porTempo: ex?.porTempo || faixa.porTempo, preferirDow: D.parseKey(key).getDay(), seriesAntes, nSeries: faixa.series, garminRepete: (repete[g] || 0) > 1 };
+    if (g) seriesAcum[g] = seriesAntes + faixaPlano.series;
+    if (manter && !manter.has(idx)) return null;
+    const opts = { ocorrencia, porTempo: ex?.porTempo || faixa.porTempo, preferirDow: D.parseKey(key).getDay(), seriesAntes, nSeries: faixaPlano.series, garminRepete: (repete[g] || 0) > 1 };
     const ultima = ex ? D.ultimaCarga(sessoes, nomesDe(ex), key, opts) : null;
     // o que foi feito NO PRÓPRIO dia exibido (relógio ou app) — é isso que o card mostra depois do treino
     const noDia = ex ? D.ultimaCarga(todas.filter((a) => a.date === key), nomesDe(ex), D.addDays(key, 1), opts) : null;
     return {
       idx, nomePlano: nome, sr, obs, ex, original, trocado: !!trocaId && ex !== original, faixa, noDia: noDia?.date === key ? noDia : null, puladoNoDia: !!noDia && !noDia.date,
-      ultima, outraAcademia: outraHoje, sugestao: outraHoje ? null : D.sugestaoCarga(ultima, faixa, { segurar }), feitas: sa.feitas(idx), registros: registrosDoItem(events, key, idx),
+      ultima, outraAcademia: outraHoje, curto, sugestao: outraHoje ? null : D.sugestaoCarga(ultima, faixa, { segurar }), feitas: sa.feitas(idx), registros: registrosDoItem(events, key, idx),
     };
-  });
+  }).filter(Boolean);
 }
 
 export function textoUltima(it) {
@@ -69,6 +75,25 @@ function registrosDoItem(events, date, idx) {
   const r = [];
   for (const e of events) if (e.type === 'gym_set' && e.date === date && e.idx === idx) r[e.n] = e.done ? { kg: e.kg, reps: e.reps } : null;
   return r;
+}
+
+// versão curta (v9.9): "hoje não dá o treino inteiro" → ~25 min com o essencial, 2 séries cada.
+// Principais = os primeiros do dia (o plano já começa pelos compostos); proteção = joelho/pé/canela/virilha.
+const PROTECAO = new Set(['abducao_maquina', 'panturrilha_pe', 'panturrilha_sentado', 'calcanhar_anilha', 'tibial', 'copenhagen']);
+export function indicesCurtos(exercicios) {
+  const ids = exercicios.map(([nome]) => exercicioDoPlano(nome)?.id);
+  const prot = ids.map((id, i) => (PROTECAO.has(id) ? i : -1)).filter((i) => i >= 0);
+  const princ = ids.map((id, i) => (PROTECAO.has(id) ? -1 : i)).filter((i) => i >= 0);
+  return new Set([...princ.slice(0, prot.length ? 2 : 4), ...prot.slice(0, 2)]);
+}
+export function ehCurto(date, events = S.getState().events) {
+  let v = false;
+  for (const e of events) if (e.type === 'gym_curto' && e.date === date) v = !!e.curto;
+  return v;
+}
+export function alternarCurto(date) {
+  const novo = !ehCurto(date);
+  S.addEvent({ type: 'gym_curto', date, curto: novo });
 }
 
 // treino em outra academia (v9.4): marcar/desmarcar o dia

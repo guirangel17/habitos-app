@@ -6,7 +6,7 @@ import * as S from '../store.js';
 import { el, esc, fmtData, hojeKey, agora, snackbar, abrirSheet, fecharSheet, DIA_NOME, num, ctx } from './base.js';
 
 const REPO_API = 'https://api.github.com/repos/guirangel17/habitos-app';
-export const dados = { analises: null, historico: null, forca: null, clima: null, status: null };
+export const dados = { analises: null, historico: null, forca: null, clima: null, status: null, semanas: null };
 let carregando = null, tentou = false, pollAnalise = null;
 export const estado = { aguardando: false };
 
@@ -40,13 +40,15 @@ export function carregarAnalises(force = false) {
   if ((dados.analises || tentou) && !force) return Promise.resolve();
   carregando = (async () => {
     const antes = [dados.analises?.doc?.atualizadoEm, dados.forca?.doc?.atualizadoEm, dados.historico?.atualizadoEm].join('|');
-    const [an, hist, cli, fa] = await Promise.all(['analises.json', 'historico.json', 'clima.json', 'forca-analises.json'].map(fetchDados));
+    const [an, hist, cli, fa, sem] = await Promise.all(['analises.json', 'historico.json', 'clima.json', 'forca-analises.json', 'semanas.json'].map(fetchDados));
     tentou = true;
+    dados.semanas = sem || { semanas: [] };
     if (hist) dados.historico = hist;
     if (cli) dados.clima = cli;
     if (fa) dados.forca = indexar(fa);
     if (an) dados.analises = indexar(an);
     const depois = [dados.analises?.doc?.atualizadoEm, dados.forca?.doc?.atualizadoEm, dados.historico?.atualizadoEm].join('|');
+    sincronizarMarcacoes();
     if (depois !== antes) ctx.render();
   })().finally(() => { carregando = null; });
   return carregando;
@@ -118,6 +120,33 @@ export function autoDisparar() {
   if (!p.corrida && !p.gym) return;
   if (p.corrida && analisesDoDia(key).length) return;
   dispararAnalise('auto');
+}
+
+// ---------- marcações do app que o parecer da IA precisa saber (v9.9) ----------
+// "versão curta" e "outra academia" costumam ser marcadas ANTES do treino, quando o relógio ainda não
+// gravou nada. Depois que a sessão chega analisada sem a marcação, o app pede a reanálise UMA vez.
+function sincronizarMarcacoes() {
+  if (!patGarmin()) return;
+  const st = S.getState();
+  const ult = (tipo) => { const m = new Map(); for (const e of st.events) if (e.type === tipo) m.set(e.date, e); return m; };
+  const curtos = ult('gym_curto'), locais = ult('gym_local');
+  const limite = D.addDays(hojeKey(), -6);
+  const curto = [], fora = [];
+  for (const a of sessoesForca()) {
+    if (!a.ia || a.date < limite) continue;
+    const pedido = st.settings.marcacoesPedidas || {};
+    if (curtos.get(a.date)?.curto && !a.versaoCurta && !pedido[`c${a.activityId}`]) curto.push(a.activityId);
+    if (locais.get(a.date)?.outra && !a.outraAcademia && !pedido[`o${a.activityId}`]) fora.push(a.activityId);
+  }
+  if (!curto.length && !fora.length) return;
+  const marca = { ...(st.settings.marcacoesPedidas || {}) };
+  curto.forEach((i) => { marca[`c${i}`] = Date.now(); });
+  fora.forEach((i) => { marca[`o${i}`] = Date.now(); });
+  S.setSetting('marcacoesPedidas', marca);
+  const inputs = {};
+  if (curto.length) inputs.versao_curta = curto.join(',');
+  if (fora.length) inputs.outra_academia = fora.join(',');
+  dispararAnalise('auto', inputs);
 }
 
 // ---------- treino em outra academia (v9.4) ----------

@@ -189,6 +189,12 @@ def ler_marcacoes_outra_academia(texto):
     return fora, normal
 
 
+def aplicar_curto(analises, ids_curto, desde=""):
+    """v9.9: sessões feitas na versão curta de propósito que ainda não têm a marcação → reanalisar."""
+    return [x for x in analises or [] if not (x.get("activityId") in ids_curto and not x.get("versaoCurta")
+                                               and (x.get("date") or "") >= desde)]
+
+
 def aplicar_marcacoes(analises, ids_fora, ids_normal, desde=""):
     """Tira do JSON as sessões cuja marcação mudou, para o run reanalisá-las. Só dentro da janela de
     análise (`desde`): fora dela a sessão não seria buscada de novo e o parecer se perderia."""
@@ -243,11 +249,15 @@ def dias_desde_baseline(date_str, baseline_date):
     return (datetime.strptime(date_str, "%Y-%m-%d") - datetime.strptime(baseline_date, "%Y-%m-%d")).days
 
 
-def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes, dias_baseline=None, outra_academia=False):
+def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes, dias_baseline=None, outra_academia=False, versao_curta=False):
     """Contexto enxuto para o Gemini — os fatos já vêm calculados."""
-    extra = {"sessao_em_outra_academia": "SIM — equipamentos diferentes dos de sempre: as cargas NÃO são comparáveis "
-             "com as sessões anteriores. Não fale em subir/cair carga nem sugira carga para a próxima sessão; "
-             "avalie execução, volume e se o treino planejado foi cumprido."} if outra_academia else {}
+    curto = {"versao_curta": "SIM — o atleta escolheu de propósito a versão de ~25 min (só os exercícios principais e de "
+             "proteção, 2 séries cada) porque não dava o treino inteiro. Exercícios faltando NÃO são falha: avalie o que foi "
+             "feito e reconheça que manter o treino curto vale mais que faltar."} if versao_curta else {}
+    fora = {"sessao_em_outra_academia": "SIM — equipamentos diferentes dos de sempre: as cargas NÃO são comparáveis "
+            "com as sessões anteriores. Não fale em subir/cair carga nem sugira carga para a próxima sessão; "
+            "avalie execução, volume e se o treino planejado foi cumprido."} if outra_academia else {}
+    extra = {**curto, **fora}
     return {**extra,
         "sessao_executada": sessao,
         "dias_desde_a_sessao_anterior_deste_treino": dias_baseline,

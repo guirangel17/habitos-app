@@ -1098,6 +1098,8 @@ def main():
             ids_fora, ids_normal = F.ler_marcacoes_outra_academia(os.environ.get("OUTRA_ACADEMIA", ""))
             doc_forca["analises"] = F.aplicar_marcacoes(doc_forca["analises"], ids_fora, ids_normal, corte[:10])
             doc_forca["analises"] = [x for x in doc_forca["analises"] if not (x.get("activityId") in reanalisar and (x.get("date") or "") >= corte[:10])]
+            ids_curto, _ = F.ler_marcacoes_outra_academia(os.environ.get("VERSAO_CURTA", ""))  # v9.9: mesmo formato
+            doc_forca["analises"] = F.aplicar_curto(doc_forca["analises"], ids_curto, corte[:10])
             # conta DEPOIS de tirar as que vão ser refeitas: senão refazer 1 parecer dá saldo 0 e o arquivo não é salvo
             antes_forca = len(doc_forca["analises"])
             processados_f = {x["activityId"] for x in doc_forca["analises"]}
@@ -1156,12 +1158,14 @@ def main():
                     fase = gym_fases.get(str(int(date[5:7]))) if len(date) >= 7 else None
                     deload = F.eh_semana_deload(date, corridas_plano)
                     contexto = F.digest_forca(sessao, plano_dia, fase, deload, estagnados, skips,
-                                              F.dias_desde_baseline(date, (baseline or {}).get("date")), outra_academia=fora)
+                                              F.dias_desde_baseline(date, (baseline or {}).get("date")), outra_academia=fora,
+                                              versao_curta=aid in ids_curto)
                     ia = chamar_ia(os.environ.get("GEMINI_API_KEY", ""), contexto, system=F.SYSTEM_PROMPT_FORCA)
                     if not plano_dia:
                         ia["nota_execucao"] = None
                     doc_forca["analises"].append({"date": date, "activityId": aid, "geradoEm": gerado_em,
-                                                  "sessao": sessao, "ia": ia, **({"outraAcademia": True} if fora else {})})
+                                                  "sessao": sessao, "ia": ia, **({"outraAcademia": True} if fora else {}),
+                                                  **({"versaoCurta": True} if aid in ids_curto else {})})
                     print(f"[ok] parecer de força: {date} · {a.get('activityName')} ({aid})")
                 except Exception as e:
                     print(f"[aviso] sessão de força {aid}: {e}", file=sys.stderr)

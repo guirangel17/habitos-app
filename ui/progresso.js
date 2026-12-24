@@ -6,6 +6,7 @@ import { el, esc, fmtData, hojeKey, snackbar, abrirSheet, fecharSheet, IC, num, 
 import { dados, carregarAnalises } from './garmin.js';
 import { graficoTendencia } from './graficos.js';
 import { sheetExtra } from './extras.js';
+import { listaResumos } from './semana.js';
 
 const fmtTempo = (s) => { const m = Math.floor(s / 60); return `${m}:${String(Math.round(s % 60)).padStart(2, '0')}`; };
 // melhor esforço numa distância (±8%) dentro do semestre, pelo pace médio
@@ -46,6 +47,10 @@ export function renderProgresso(root) {
   root.append(el(`<div class="card"><div class="linha-k"><p class="k">Academia por semana · semestre</p><span class="sub">${fechadas.length} de ${semanasPassadas.length}</span></div>
     <div class="constancia">${cel}</div>
     <p class="legenda-mini"><span><i class="q cheio"></i>4 de 4</span><span><i class="q piso"></i>piso (3)</span><span><i class="q baixo"></i>abaixo</span><span><i class="q"></i>a vir</span></p></div>`));
+
+  // resumos das semanas pela IA (v9.9)
+  const lr = listaResumos();
+  if (lr) root.append(lr);
 
   // extras do mês
   const iniMes = key.slice(0, 8) + '01';

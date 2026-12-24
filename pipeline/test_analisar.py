@@ -278,6 +278,33 @@ class TestForca(unittest.TestCase):
         self.assertIsNone(analisar.compactar_extra({"activityType": {"typeKey": "walking"}, "duration": 200}))
         self.assertEqual(analisar.compactar_extra({"activityType": {"typeKey": "pilates"}, "duration": 3300, "startTimeLocal": "2027-02-01 18:00:00"})["tipo"], "pilates")
 
+    def test_versao_curta(self):
+        an = [{"activityId": 1, "date": "2026-12-30"}, {"activityId": 2, "date": "2026-12-30", "versaoCurta": True}]
+        self.assertEqual([x["activityId"] for x in forca.aplicar_curto(an, {1, 2}, "2026-12-20")], [2])
+        d = forca.digest_forca({}, None, None, False, [], [], versao_curta=True, outra_academia=True)
+        self.assertIn("versao_curta", d)
+        self.assertIn("sessao_em_outra_academia", d)
+
+    def test_resumo_semana(self):
+        import semana
+        from datetime import datetime, date
+        BRT = analisar.BRT
+        self.assertEqual(semana.semana_alvo(datetime(2027, 1, 10, 20, tzinfo=BRT), {})[0], date(2027, 1, 4))  # domingo 20h
+        self.assertEqual(semana.semana_alvo(datetime(2027, 1, 11, 9, tzinfo=BRT), {})[0], date(2027, 1, 4))   # segunda 9h
+        self.assertIsNone(semana.semana_alvo(datetime(2027, 1, 12, 9, tzinfo=BRT), {})[0])                  # terça: nada
+        self.assertEqual(semana.semana_alvo(datetime(2027, 1, 12, 9, tzinfo=BRT), {"semana": "2027-01-04"}), (date(2027, 1, 4), True))
+        plano = {"GYM_POR_DIA": [None, None, "Superior A", "Inferior A", "Superior B", "Inferior B", None],
+                 "CORRIDAS": [["2027-01-04", "longo", "LONGÃO 4 km"], ["2027-01-11", "longo", "LONGÃO 5,5 km"]],
+                 "CHECKPOINTS": [{"date": "2027-03-10", "titulo": "TESTE 5 km", "alvo": "x"}]}
+        hist = {"corridas": [{"date": "2027-01-04", "distanciaKm": 4.1, "paceMedio": "7:10", "fcMedia": 140}], "extras": [], "forcas": []}
+        ctx = semana.contexto_semana(date(2027, 1, 4), plano, hist, {"analises": []}, {"analises": [{"date": "2027-01-06", "sessao": {"minutos": 40}, "versaoCurta": True, "ia": {"resumo": "ok"}}]}, None)
+        self.assertEqual(ctx["plano"]["academia"], ["ter Superior A", "qua Inferior A", "qui Superior B", "sex Inferior B"])
+        self.assertEqual(ctx["plano"]["corridas"], ["seg: LONGÃO 4 km"])
+        self.assertEqual(ctx["proxima_semana"]["corridas"], ["LONGÃO 5,5 km"])
+        self.assertTrue(ctx["garmin"]["sessoes_forca"][0]["versao_curta"])
+        self.assertNotIn("peso", json.dumps(ctx))
+        self.assertTrue(semana.validar({"manchete": "a", "academia": "b", "corrida": "c", "destaque": "d", "ajuste": "e", "proxima_semana": "f"}))
+
     def test_marcacoes_outra_academia(self):
         fora, normal = forca.ler_marcacoes_outra_academia("123, !456,abc,")
         self.assertEqual((fora, normal), ({123}, {456}))

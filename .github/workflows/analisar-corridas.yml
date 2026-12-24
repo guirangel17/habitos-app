@@ -23,6 +23,14 @@ on:
         description: 'Enviar push de teste (ignora se há análise nova — só valida o setup)'
         type: boolean
         default: false
+      versao_curta:
+        description: 'activityIds de força feitos na versão curta de propósito (o app manda sozinho)'
+        type: string
+        default: ''
+      resumo_semana:
+        description: 'JSON {"semana":"AAAA-MM-DD","app":{...}} para gerar o resumo da semana (o app manda sozinho)'
+        type: string
+        default: ''
       reanalisar:
         description: 'activityIds para refazer o parecer (corrida ou força), separados por vírgula'
         type: string
@@ -75,6 +83,14 @@ jobs:
           GEMINI_MODELO: ${{ inputs.modelo }}
           OUTRA_ACADEMIA: ${{ inputs.outra_academia }}
           REANALISAR: ${{ inputs.reanalisar }}
+          VERSAO_CURTA: ${{ inputs.versao_curta }}
+      - name: Resumo da semana (domingo à noite / segunda de manhã, ou quando o app pede)
+        if: always()
+        run: python pipeline/semana.py || echo "resumo da semana indisponível — segue sem"
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          RESUMO_SEMANA: ${{ inputs.resumo_semana }}
       - name: Previsão do tempo das janelas de treino
         if: always()
         run: python pipeline/clima.py || echo "clima indisponível — segue sem"

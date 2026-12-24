@@ -5,7 +5,8 @@ import * as S from '../store.js';
 import { CORRIDA_GUIA, CHECKPOINTS, CICLO } from '../data.js';
 import { el, esc, hojeKey, agora, fmtData, fmtDiaLongo, IC, ctx, irPara, viagensCfg, num, NOME_MODALIDADE, DIA_CURTO } from './base.js';
 import { dados, carregarAnalises, corridaPendente, forcaPendente, cardConfirmacao, climaProximaJanela, forcaDoDia } from './garmin.js';
-import { itensDoDia, ehOutraAcademia, alternarOutraAcademia } from './exercicio.js';
+import { itensDoDia, ehOutraAcademia, alternarOutraAcademia, ehCurto, alternarCurto } from './exercicio.js';
+import { cardResumo } from './semana.js';
 import { abrirModoTreino } from './modo-treino.js';
 import { nomeTreino, minutosEstimados, marcarGym } from './academia.js';
 import { tituloCorrida, sheetCorridaDetalhe, sheetCheckpoint, marcarCorrida, regra10, kmDoNome } from './corrida.js';
@@ -55,7 +56,7 @@ export function renderHoje(root) {
     const ultima = (dados.forca?.doc?.analises || []).filter((a) => a.date < key && D.parseKey(a.date).getDay() === D.parseKey(key).getDay()).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     const subiu = ultima?.sessao?.exercicios?.filter((e) => ['carga_up', 'reps_up'].includes(e.status)).length;
     const card = el(`<div class="card hero ${ok ? 'feito' : ''}">
-      <div class="linha-k"><p class="k acento">Academia</p>${fase ? `<span class="tag ambar">${esc(fase.split(' — ')[0])}</span>` : ''}</div>
+      <div class="linha-k"><p class="k acento">Academia</p>${ehCurto(key) ? '<span class="tag ambar">versão curta</span>' : fase ? `<span class="tag ambar">${esc(fase.split(' — ')[0])}</span>` : ''}</div>
       <h2>${esc(nomeTreino(key))}</h2>
       <p class="sub">${itens.length} exercícios · ${totalSeries} séries · ~${minutosEstimados(itens)} min</p>
       ${ok ? `<p class="txt acento">${IC.check} Feito${sa.total ? ` · ${sa.total} séries marcadas no app` : forcaDoDia(key).length ? ' · sessão no relógio' : ''}</p>`
@@ -65,9 +66,11 @@ export function renderHoje(root) {
         <button class="btn sec" id="feito" aria-pressed="${ok}">${IC.check}${ok ? 'Desmarcar' : 'Já fiz'}</button>
       </div>
       ${ok ? '' : '<p class="mini">Gravou no relógio? Ele aparece aqui para confirmar quando sincronizar.</p>'}
+      ${ok ? '' : `<button class="link esq" id="curto">${ehCurto(key) ? 'Voltar para o treino completo' : 'Hoje não dá o treino inteiro? Fazer a versão de 25 min'}</button>`}
       ${ehOutraAcademia(key) ? '<button class="link esq" id="local">Outra academia hoje — desfazer</button>' : ''}
     </div>`);
     card.querySelector('#local')?.addEventListener('click', () => alternarOutraAcademia(key));
+    card.querySelector('#curto')?.addEventListener('click', () => alternarCurto(key));
     card.querySelector('#comecar')?.addEventListener('click', () => abrirModoTreino(key));
     card.querySelector('#ver')?.addEventListener('click', () => irPara('academia', { diaAcademia: null, semAcademia: null }));
     card.querySelector('#feito').onclick = () => marcarGym(key, ok);
@@ -165,5 +168,7 @@ function slotContextual(st, key) {
   if (fp) return [cardConfirmacao({ kind: 'gym', dataReal: fp.date, sugestaoData: fp.sugestaoData, resumo: fp.minutos ? `${fp.minutos} min de sessão.` : '', dispensarChave: `garminDispensadoGym_${fp.date}` })];
   const ex = cardExtraPendente(st, key);
   if (ex) return [ex];
+  const rs = cardResumo(key);
+  if (rs) return [rs];
   return [];
 }

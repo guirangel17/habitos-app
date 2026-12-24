@@ -135,6 +135,20 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
    Academia → aba Hoje → sai. Toda camada nova chama `protegerVoltar()` ao abrir e entra no `popstate` do app.js.
 9. **Escuro é o padrão** (ele prefere); 3 paletas trocáveis em Ajustes porque ele enjoa das cores.
 
+## Versão curta e resumo da semana (v9.9)
+
+- **Versão curta** ("hoje não dá o treino inteiro"): evento `gym_curto {date, curto}`; `indicesCurtos` (ui/exercicio.js)
+  mantém os 2 primeiros exercícios do dia + até 2 de proteção (abdução, panturrilhas, calcanhar, tibial,
+  Copenhagen) — ou os 4 primeiros nos dias de superior —, todos com 2 séries; conta como treino feito (piso).
+  As contagens de ocorrência/séries do Garmin continuam sobre o plano COMPLETO (é o que o relógio grava).
+- **Marcações que a IA precisa saber** (versão curta, outra academia) normalmente são feitas ANTES do treino.
+  `sincronizarMarcacoes` (ui/garmin.js), depois de carregar os dados, pede UMA reanálise (inputs `versao_curta` /
+  `outra_academia`) para cada sessão analisada sem a marcação (guarda em `settings.marcacoesPedidas`).
+- **Resumo da semana** (`pipeline/semana.py` → `data/semanas.json`): Claude (Opus, assinatura) com Gemini de
+  reserva. Gera sozinho domingo ≥19h / segunda <14h (BRT) se faltar, ou quando o app pede (input `resumo_semana`
+  com os números que só o app sabe). Só dados de TREINO — o repo é público, peso/cintura nunca entram.
+  No app: card no slot da Hoje (domingo ≥18h e segunda, prioridade mais baixa) e lista em Progresso.
+
 ## Avaliação da execução por vídeo (v9.8, `ui/video.js`)
 
 - **O vídeo nunca sai do celular.** O app tira 10 fotos do trecho escolhido (canvas, lado maior 720 px, JPEG 0,8)

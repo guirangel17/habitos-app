@@ -4,7 +4,7 @@ import * as S from '../store.js';
 import { EXERCICIOS, GRUPOS, NOME_MUSCULO, exercicioDoPlano } from '../exercicios.js';
 import { el, esc, fmtData, hojeKey, snackbar, IC, DIA_CURTO, num, ctx, viagensCfg } from './base.js';
 import { forcaDoDia, sessoesForca, forcasPorData, blocoAnaliseForca, acoesDiaSemCheck, carregarAnalises } from './garmin.js';
-import { itensDoDia, textoUltima, miniatura, sheetExercicio, todasSessoes, nomesDe, ehOutraAcademia, alternarOutraAcademia } from './exercicio.js';
+import { itensDoDia, textoUltima, miniatura, sheetExercicio, todasSessoes, nomesDe, ehOutraAcademia, alternarOutraAcademia, ehCurto, alternarCurto } from './exercicio.js';
 import { abrirModoTreino } from './modo-treino.js';
 import { sparkline } from './graficos.js';
 import { subabas } from './corrida.js';
@@ -93,6 +93,7 @@ function renderTreinos(root) {
   const card = el(`<div class="card treino-dia">
     <div class="linha-k"><h2>${esc(nomeTreino(alvo))}</h2><span class="sub">${itens.length} exercícios · ~${minutosEstimados(itens)} min</span></div>
     ${ehOutraAcademia(alvo) ? '<p class="nota">Treino em <b>outra academia</b>: fica fora da comparação de cargas.</p>' : ''}
+    ${ehCurto(alvo) ? '<p class="nota"><b>Versão curta</b>: só o essencial, 2 séries cada. Conta para o mínimo de 3 na semana.</p>' : ''}
     <div class="lista-ex"></div><div class="botoes"></div></div>`);
   for (const it of itens) {
     // direita do card: o que foi feito NESSE dia (se já treinou); senão, a última vez antes dele
@@ -121,6 +122,11 @@ function renderTreinos(root) {
     const b = el(`<button class="btn ${feito ? 'sec' : alvo === key ? 'sec' : 'pri'}">${IC.check}${feito ? 'Feito — desmarcar' : 'Já fiz'}</button>`);
     b.onclick = () => marcarGym(alvo, feito);
     bt.append(b);
+  }
+  if (alvo >= key && !feito) {
+    const lc = el(`<button class="link esq">${ehCurto(alvo) ? 'Voltar para o treino completo' : 'Não dá o treino inteiro? Versão de 25 min'}</button>`);
+    lc.onclick = () => alternarCurto(alvo);
+    bt.after(lc);
   }
   if (alvo <= D.addDays(key, 1)) {
     const l = el(`<button class="link esq">${ehOutraAcademia(alvo) ? 'Desfazer "outra academia"' : 'Foi em outra academia (equipamento diferente)'}</button>`);

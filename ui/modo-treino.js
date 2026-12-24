@@ -104,7 +104,7 @@ function desenhar() {
     <header class="mt-topo">
       <button class="icone-btn" id="mt-fechar" aria-label="Sair do modo treino (o progresso fica salvo)">${IC.fechar}</button>
       <div class="mt-prog">
-        <p class="k">${esc(plano.split(' · ')[0])} · ${sess.i + 1} de ${itens.length}</p>
+        <p class="k">${esc(plano.split(' · ')[0])}${it.curto ? ' · versão curta' : ''} · ${sess.i + 1} de ${itens.length}</p>
         <div class="mt-segs">${itens.map((x, j) => `<i class="${x.feitas >= x.faixa.series ? 'cheio' : x.feitas ? 'meio' : ''} ${j === sess.i ? 'atual' : ''}"></i>`).join('')}</div>
       </div>
       <span class="mt-tempo">0 min</span>
