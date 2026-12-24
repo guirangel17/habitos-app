@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "semanas": [
+  {
+   "semana": "2026-12-14",
+   "geradoEm": "2026-12-24T17:20:47-03:00",
+   "modelo": "Claude Opus 5.5",
+   "manchete": "Semana sem registro no Garmin e sem corrida no plano: a próxima começa leve e com a mesma divisão.",
+   "academia": "O plano tinha 4 sessões, de terça a sexta, e nenhuma chegou pelo Garmin. Se você treinou sem o relógio, vale marcar no app para a semana ficar completa.",
+   "corrida": "Não havia corrida no plano e nenhuma foi registrada, então está tudo dentro do previsto.",
+   "destaque": "O plano da academia já está definido e segue igual, sem nada para reorganizar. E há tempo até o teste de 5 km, em 10/03/2027.",
+   "atencao": "Sem sessões registradas, não dá para avaliar cargas nem a resposta do joelho esquerdo. Na volta, comece confortável e mantenha a dor em até 3/10.",
+   "ajuste": "Escolha já o dia e a hora do primeiro treino da semana; se o tempo apertar, faça a versão curta, que conta como treino feito.",
+   "proxima_semana": "Academia de terça a sexta na mesma divisão, com meta 4 e piso 3, e nenhuma corrida no plano."
+  }
+ ],
+ "atualizadoEm": "2026-12-24T17:20:47-03:00"
+}
