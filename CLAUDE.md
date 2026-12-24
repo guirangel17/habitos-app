@@ -86,6 +86,12 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
   (prancha/Copenhagen) usa duração (≥15 s = feito). Mesma regra no app (`ehPulado`) e no pipeline
   (`forca.eh_pulado(series, categoria)`, categoria PLANK = por tempo). Até a v8 a regra exigia série <15 s
   em todo exercício e falhava quando ele demorava para editar no relógio.
+- **Card da lista do dia (Academia)**: à direita mostra o que foi FEITO naquele dia (relógio ou app, rótulo
+  "feito"); sem treino no dia, a ÚLTIMA VEZ antes dele, com a data. Até a v9.1 mostrava sempre a anterior e ele
+  achou que era bug (abdução 32 kg de novembro no dia em que fez 39).
+- **Séries juntadas pelo relógio**: o Garmin às vezes funde dois exercícios de mesmo exerciseName (panturrilha
+  em pé + calcanhar = 5 séries de STANDING_CALF_RAISE). `ultimaCarga` reparte pela contagem de séries do plano
+  (`seriesAntes`/`nSeries`/`garminRepete`).
 - **Progressão dupla** (`sugestaoCarga`): topo da faixa em todas as séries → +1 degrau (halter <12 kg: +1;
   <45: +2,5; acima: +5); abaixo da faixa → mantém; no meio → mesma carga, +1 rep.
 - **Regra dos 10%** (`regra10` em ui/corrida.js): nenhuma corrida acima de 110% da maior dos últimos 30
@@ -103,7 +109,8 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
    Garmin > extra do Garmin). Nada novo ganha card fixo na Hoje sem pensar nisso.
 3. **Sempre dá para marcar à mão** (treino inteiro e série por série). O Garmin confirma com 1 toque,
    **nunca sozinho** — a sincronização dele falha às vezes.
-4. **Sem gestos escondidos.** Toda ação tem botão visível. Alvos ≥ 44 px (Modo Treino: séries de 70 px,
+4. **Sem gestos escondidos.** Sheets fecham pelo **X** (o tracinho de arrastar saiu na v9.2: arrastar não
+   fechava e disparava o "puxar para atualizar" do Chrome — `overscroll-behavior: contain` segura isso). Toda ação tem botão visível. Alvos ≥ 44 px (Modo Treino: séries de 70 px,
    botões de 58 px, ações na zona do polegar).
 5. **Custo de registro mínimo**: zero digitação obrigatória (extras e peso em chips/stepper).
 6. **Gráficos**: um eixo Y; um matiz por série; texto em cor de texto; tendência (média 7d) > ponto cru.

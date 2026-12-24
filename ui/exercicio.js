@@ -24,7 +24,11 @@ export function itensDoDia(key, events = S.getState().events) {
   const doDia = D.gymDoDia(key);
   const sa = D.sessaoApp(events, key);
   const contagem = {};
+  const seriesAcum = {};
   const sessoes = todasSessoes(events);
+  // quantas vezes cada nome do Garmin aparece no plano do dia (para repartir séries juntadas pelo relógio)
+  const repete = {};
+  for (const [n] of doDia.exercicios) { const g = exercicioDoPlano(n)?.garmin?.[0]; if (g) repete[g] = (repete[g] || 0) + 1; }
   const segurar = !!doDia.fase; // adaptação, descarga ou joelho: semana leve
   return doDia.exercicios.map(([nome, sr, obs], idx) => {
     const original = exercicioDoPlano(nome);
@@ -33,9 +37,14 @@ export function itensDoDia(key, events = S.getState().events) {
     const faixa = D.parseFaixa(sr);
     const g = ex?.garmin?.[0];
     const ocorrencia = g ? (contagem[g] = (contagem[g] ?? -1) + 1) : 0;
-    const ultima = ex ? D.ultimaCarga(sessoes, nomesDe(ex), key, { ocorrencia, porTempo: ex.porTempo || faixa.porTempo, preferirDow: D.parseKey(key).getDay() }) : null;
+    const seriesAntes = g ? (seriesAcum[g] || 0) : 0;
+    if (g) seriesAcum[g] = seriesAntes + faixa.series;
+    const opts = { ocorrencia, porTempo: ex?.porTempo || faixa.porTempo, preferirDow: D.parseKey(key).getDay(), seriesAntes, nSeries: faixa.series, garminRepete: (repete[g] || 0) > 1 };
+    const ultima = ex ? D.ultimaCarga(sessoes, nomesDe(ex), key, opts) : null;
+    // o que foi feito NO PRÓPRIO dia exibido (relógio ou app) — é isso que o card mostra depois do treino
+    const noDia = ex ? D.ultimaCarga(sessoes.filter((a) => a.date === key), nomesDe(ex), D.addDays(key, 1), opts) : null;
     return {
-      idx, nomePlano: nome, sr, obs, ex, original, trocado: !!trocaId && ex !== original, faixa,
+      idx, nomePlano: nome, sr, obs, ex, original, trocado: !!trocaId && ex !== original, faixa, noDia: noDia?.date === key ? noDia : null, puladoNoDia: !!noDia && !noDia.date,
       ultima, sugestao: D.sugestaoCarga(ultima, faixa, { segurar }), feitas: sa.feitas(idx), registros: registrosDoItem(events, key, idx),
     };
   });

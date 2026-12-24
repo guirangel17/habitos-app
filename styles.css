@@ -70,7 +70,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--fundo); color: var(--texto); font: 15px/1.45 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-body.travado { overflow: hidden; }
+body.travado, body:has(.sheet-fundo) { overflow: hidden; overscroll-behavior: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 button:disabled { opacity: .35; cursor: default; }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 8px; }
@@ -208,6 +208,8 @@ svg { flex: none; }
 .ex-carga { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; max-width: 34%; }
 .ex-carga b { font-family: Outfit, sans-serif; font-size: 16px; }
 .ex-carga small { font-size: 11px; color: var(--texto-2); }
+.ex-carga .rot { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.ex-carga .rot.acento { color: var(--acento); }
 .acoes-dia { display: flex; flex-direction: column; gap: 6px; }
 .linha-acao { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px; border-radius: 14px; background: var(--superficie); border: 1px solid var(--borda); font-size: 14px; width: 100%; }
 .linha-acao.destaque { justify-content: flex-start; color: var(--acento); font-weight: 600; }
@@ -369,9 +371,10 @@ nav.abas button.ativa { color: var(--acento); font-weight: 600; }
 
 /* sheet */
 .sheet-fundo { position: fixed; inset: 0; background: rgb(0 0 0 / .55); z-index: 60; display: flex; align-items: flex-end; justify-content: center; animation: aparece .15s; }
-.sheet { background: var(--superficie); border-radius: 22px 22px 0 0; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 8px 18px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; animation: sobe .2s ease-out; }
+.sheet { overscroll-behavior: contain; background: var(--superficie); border-radius: 22px 22px 0 0; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 14px 18px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; animation: sobe .2s ease-out; }
 .sheet.alta { max-height: 94vh; }
-.sheet-alca { width: 40px; height: 4px; border-radius: 2px; background: var(--linha-base); margin: 4px auto 8px; flex: none; }
+.sheet-x { position: sticky; top: 0; align-self: flex-end; width: 40px; height: 40px; margin: 4px -6px -36px 0; border-radius: 50%; background: var(--superficie-2); color: var(--texto-2); display: inline-flex; align-items: center; justify-content: center; flex: none; z-index: 2; }
+.sheet > div > h3:first-child, .sheet > div > .k:first-child { padding-right: 44px; }
 .sheet .k { margin-top: 10px; }
 .lista { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .item-lista { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 12px; background: var(--superficie-2); }
@@ -408,7 +411,7 @@ svg.figura .pb { animation: pose-b 3.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { svg.figura .pa, svg.figura .pb { animation: none; } svg.figura .pb { opacity: 0; } }
 
 /* modo treino */
-.modo-treino { position: fixed; inset: 0; z-index: 50; background: var(--fundo); overflow-y: auto; }
+.modo-treino { overscroll-behavior: contain; position: fixed; inset: 0; z-index: 50; background: var(--fundo); overflow-y: auto; }
 .mt { max-width: 560px; margin: 0 auto; min-height: 100%; padding: calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
 .mt-topo { display: flex; align-items: center; gap: 12px; }
 .mt-prog { flex: 1; min-width: 0; }

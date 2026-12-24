@@ -980,7 +980,7 @@ export function ehPulado(series, porTempo = false) {
 // (o plano pode repetir o mesmo nome do Garmin — ex.: STANDING_CALF_RAISE duas vezes no Inferior B).
 // Retorna a sessão mais recente ANTES de `antes` em que o exercício foi FEITO; se a mais recente
 // tem ele pulado, avisa (puladoNaUltima) mas busca a carga numa anterior.
-export function ultimaCarga(analises, garminNomes, antes, { ocorrencia = 0, porTempo = false, preferirDow = null } = {}) {
+export function ultimaCarga(analises, garminNomes, antes, { ocorrencia = 0, porTempo = false, preferirDow = null, seriesAntes = 0, nSeries = null, garminRepete = false } = {}) {
   const nomes = new Set(garminNomes || []);
   if (!nomes.size) return null;
   const sessoes = (analises || []).filter((a) => a.date < antes && a.sessao?.exercicios?.length)
@@ -991,8 +991,15 @@ export function ultimaCarga(analises, garminNomes, antes, { ocorrencia = 0, porT
   let puladoNaUltima = null;
   for (const s of ordem) {
     const achados = s.sessao.exercicios.filter((e) => nomes.has(e.nome));
-    const ex = achados[Math.min(ocorrencia, achados.length - 1)];
+    let ex = achados[Math.min(ocorrencia, achados.length - 1)];
     if (!ex) continue;
+    // o relógio às vezes junta dois exercícios de mesmo nome numa sequência só (ex.: panturrilha em pé
+    // 3 séries + calcanhar 2 séries = 5 séries de STANDING_CALF_RAISE): reparte pelas séries do plano
+    if (ocorrencia >= achados.length && nSeries && ex.series.length >= seriesAntes + 1) {
+      ex = { ...ex, series: ex.series.slice(seriesAntes, seriesAntes + nSeries) };
+    } else if (ocorrencia === 0 && achados.length === 1 && nSeries && ex.series.length > nSeries && seriesAntes === 0 && garminRepete) {
+      ex = { ...ex, series: ex.series.slice(0, nSeries) };
+    }
     if (ehPulado(ex.series, porTempo)) { if (puladoNaUltima === null) puladoNaUltima = s.date; continue; }
     const validas = ex.series.filter((x) => x.reps > 0 || (porTempo && x.s >= 15));
     const kg = Math.max(0, ...validas.map((x) => x.kg || 0));

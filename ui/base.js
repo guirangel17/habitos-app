@@ -75,8 +75,11 @@ export function snackbar(msg, undoFn) {
 // ---------- sheet (gaveta de baixo) ----------
 export function abrirSheet(conteudo, { classe = '' } = {}) {
   fecharSheet();
-  const fundo = el(`<div class="sheet-fundo"><div class="sheet ${classe}" role="dialog" aria-modal="true"><div class="sheet-alca" aria-hidden="true"></div></div></div>`);
+  // fecha pelo X, tocando fora ou no voltar do Android (o arrastar para baixo não existe: ele confundia
+  // com o "puxar para atualizar" do navegador — pedido dele, v9.2)
+  const fundo = el(`<div class="sheet-fundo"><div class="sheet ${classe}" role="dialog" aria-modal="true"><button class="sheet-x" aria-label="Fechar">${IC.fechar}</button></div></div>`);
   fundo.querySelector('.sheet').appendChild(conteudo);
+  fundo.querySelector('.sheet-x').onclick = () => history.back();
   fundo.addEventListener('click', (e) => { if (e.target === fundo) fecharSheet(); });
   document.body.appendChild(fundo);
   protegerVoltar();

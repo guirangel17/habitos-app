@@ -1,7 +1,7 @@
 // Rotina v9 — personal trainer de bolso: academia, corrida e o semestre de 2027.
 // Este arquivo só monta o app (navegação, voltar do Android, service worker). As telas moram em
 // ui/*.js; as regras puras em derive.js; o catálogo de exercícios em exercicios.js; os desenhos em figuras.js.
-const VERSAO_APP = '9.1'; // manter em sincronia com VERSAO do sw.js
+const VERSAO_APP = '9.2'; // manter em sincronia com VERSAO do sw.js
 const VAPID_PUBLIC_KEY = 'BL_iF6KiwVFtImwEIwv1ew0dDN1djLynA-IYKh_73TNft_74xUDhGiTLNIhYDyvSAaix-jU9Y9qj4Igf2yyTSgI';
 import * as D from './derive.js';
 import * as S from './store.js';

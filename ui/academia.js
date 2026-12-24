@@ -93,13 +93,18 @@ function renderTreinos(root) {
     <div class="linha-k"><h2>${esc(nomeTreino(alvo))}</h2><span class="sub">${itens.length} exercícios · ~${minutosEstimados(itens)} min</span></div>
     <div class="lista-ex"></div><div class="botoes"></div></div>`);
   for (const it of itens) {
+    // direita do card: o que foi feito NESSE dia (se já treinou); senão, a última vez antes dele
+    const fmtSeries = (x) => (it.faixa.porTempo ? x.segundos.map((s) => `${s}s`) : x.reps).join(' · ');
     const u = textoUltima(it);
-    const dir = u?.tag === 'pulado' ? '<span class="tag">pulado</span><small>0 kg × 0 no relógio</small>'
-      : u ? `<b>${u.kg ? `${num(u.kg)} kg` : '—'}</b><small>${esc(u.reps)}</small>` : '<small>sem registro</small>';
+    const dir = it.noDia ? `<small class="rot acento">feito</small><b>${it.noDia.kg ? `${num(it.noDia.kg)} kg` : 'sem carga'}</b><small>${esc(fmtSeries(it.noDia))}</small>`
+      : it.puladoNoDia ? '<small class="rot">nesse dia</small><span class="tag">pulado</span>'
+      : u?.tag === 'pulado' ? `<small class="rot">última vez</small><span class="tag">pulado</span>`
+      : u ? `<small class="rot">última vez · ${fmtData(u.data)}</small><b>${u.kg ? `${num(u.kg)} kg` : 'sem carga'}</b><small>${esc(u.reps)}</small>`
+      : '<small class="rot">primeira vez</small>';
     const row = el(`<button class="ex-row">
       <span class="thumb">${miniatura(it.ex)}</span>
       <span class="ex-txt"><b>${esc(it.ex?.nome || it.nomePlano)}</b><small>${esc(it.sr)}${it.obs ? ` · ${esc(it.obs)}` : ''}${it.trocado ? ' · trocado hoje' : ''}</small></span>
-      <span class="ex-carga">${dir}${it.feitas ? `<small class="acento">${it.feitas}/${it.faixa.series} no app</small>` : ''}</span>
+      <span class="ex-carga">${dir}</span>
     </button>`);
     row.onclick = () => sheetExercicio(it.ex);
     card.querySelector('.lista-ex').append(row);

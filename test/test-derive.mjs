@@ -591,6 +591,15 @@ ok(D.fase('2026-12-23') === 'manutencao', 'dieta: depois da prova de 2026 volta 
   ok(EXERCICIOS.every((e) => e.passos?.length >= 2 && e.prim?.length), 'todo exercício tem passo a passo e músculo principal');
 }
 
+// ---- v9.2: relógio juntou dois exercícios de mesmo nome ----
+{
+  const an = [{ date: '2026-12-23', sessao: { exercicios: [{ nome: 'STANDING_CALF_RAISE', series: [{ reps: 12, kg: 52.5 }, { reps: 12, kg: 46 }, { reps: 12, kg: 46 }, { reps: 10, kg: 10 }, { reps: 10, kg: 10 }] }] } }];
+  const a = D.ultimaCarga(an, ['STANDING_CALF_RAISE'], '2026-12-24', { ocorrencia: 0, nSeries: 3, garminRepete: true });
+  const b = D.ultimaCarga(an, ['STANDING_CALF_RAISE'], '2026-12-24', { ocorrencia: 1, seriesAntes: 3, nSeries: 2, garminRepete: true });
+  ok(a.reps.join() === '12,12,12' && a.kg === 52.5, 'séries juntadas: 1º exercício fica com as 3 primeiras');
+  ok(b.reps.join() === '10,10' && b.kg === 10, 'séries juntadas: 2º exercício fica com as 2 últimas');
+}
+
 // ---- v9.1: sessão registrada no app ----
 {
   const ev = [
