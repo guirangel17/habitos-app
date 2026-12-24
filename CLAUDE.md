@@ -267,7 +267,7 @@ Terminou a corrida → GitHub Actions busca no Garmin, o Gemini analisa e o app 
   `chamar_gemini` levanta ao desistir, carregando `code` e a exceção original) — classificar
   pelo `.code` solto faria um 429 do Garmin virar `gemini_quota`.
 - **Claude pela assinatura Pro (v9.6)** — `chamar_ia` tenta o **Claude Code headless** primeiro (`claude -p … --tools ""
-  --max-turns 1 --model sonnet`, `CLAUDE_MODELO` muda o alias) com o token da ASSINATURA do usuário
+  --max-turns 1 --model opus`, `CLAUDE_MODELO` muda o alias; Opus 5.5 testado no Pro) com o token da ASSINATURA do usuário
   (`claude setup-token` → Secret `CLAUDE_CODE_OAUTH_TOKEN`; vale 1 ano — **renovar antes de dez/2027**). Conta no
   limite de uso do Pro, sem cobrança por análise (uso pessoal no próprio repo é o caso documentado). O workflow
   instala o CLI com `npm i -g @anthropic-ai/claude-code`. Qualquer falha (sem Secret, limite de uso, JSON fora do

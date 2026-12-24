@@ -702,7 +702,7 @@ def chamar_gemini(chave, contexto, system=None):
 # o token da assinatura (`claude setup-token`, Secret CLAUDE_CODE_OAUTH_TOKEN, vale 1 ano). Cada análise
 # conta no limite de uso do plano. Qualquer falha (sem token, limite atingido, resposta fora do formato)
 # cai no Gemini — "o app não analisou meu treino" é o sintoma mais caro do projeto.
-MODELO_CLAUDE = os.environ.get("CLAUDE_MODELO") or "sonnet"
+MODELO_CLAUDE = os.environ.get("CLAUDE_MODELO") or "opus"  # Opus 5.5 roda no Pro (testado 24/12/2026)
 TIMEOUT_CLAUDE = 240
 
 
@@ -1090,12 +1090,13 @@ def main():
         try:
             import forca as F
             doc_forca = carregar_json(ARQ_FORCA, {"schema": 1, "atualizadoEm": None, "analises": []})
-            antes_forca = len(doc_forca["analises"])
             # v9.4: o app avisa pelo dispatch quais sessões foram em OUTRA academia (ou voltaram ao normal):
             # a entrada sai do JSON e a sessão é reanalisada com a marcação certa neste mesmo run
             ids_fora, ids_normal = F.ler_marcacoes_outra_academia(os.environ.get("OUTRA_ACADEMIA", ""))
             doc_forca["analises"] = F.aplicar_marcacoes(doc_forca["analises"], ids_fora, ids_normal, corte[:10])
             doc_forca["analises"] = [x for x in doc_forca["analises"] if not (x.get("activityId") in reanalisar and (x.get("date") or "") >= corte[:10])]
+            # conta DEPOIS de tirar as que vão ser refeitas: senão refazer 1 parecer dá saldo 0 e o arquivo não é salvo
+            antes_forca = len(doc_forca["analises"])
             processados_f = {x["activityId"] for x in doc_forca["analises"]}
             gym_treinos = plano_doc.get("GYM_TREINOS") or {}
             gym_nomes = plano_doc.get("GYM_POR_DIA") or []
