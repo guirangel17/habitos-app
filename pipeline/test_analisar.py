@@ -255,6 +255,14 @@ class TestForca(unittest.TestCase):
         self.assertIsNone(analisar.compactar_extra({"activityType": {"typeKey": "walking"}, "duration": 200}))
         self.assertEqual(analisar.compactar_extra({"activityType": {"typeKey": "pilates"}, "duration": 3300, "startTimeLocal": "2027-02-01 18:00:00"})["tipo"], "pilates")
 
+    def test_marcacoes_outra_academia(self):
+        fora, normal = forca.ler_marcacoes_outra_academia("123, !456,abc,")
+        self.assertEqual((fora, normal), ({123}, {456}))
+        an = [{"activityId": 123}, {"activityId": 456, "outraAcademia": True}, {"activityId": 789}, {"activityId": 124, "outraAcademia": True}]
+        self.assertEqual([x["activityId"] for x in forca.aplicar_marcacoes(an, {123, 124}, {456})], [789, 124])
+        velho = [{"activityId": 1, "date": "2026-01-01"}]
+        self.assertEqual(len(forca.aplicar_marcacoes(velho, {1}, set(), "2026-12-01")), 1)
+
     def test_outra_academia(self):
         self.assertTrue(forca.eh_outra_academia("27 Superior B - outra academia"))
         self.assertTrue(forca.eh_outra_academia("Treino OUTRA ACADEMIA"))

@@ -23,6 +23,10 @@ on:
         description: 'Enviar push de teste (ignora se há análise nova — só valida o setup)'
         type: boolean
         default: false
+      outra_academia:
+        description: 'activityIds de força em OUTRA academia, separados por vírgula (prefixo ! = voltar ao normal). O app manda sozinho.'
+        type: string
+        default: ''
       modelo:
         description: 'Modelo do Gemini (vazio = gemini-3.5-flash; cai pro 2.5-flash sozinho se não houver acesso)'
         type: string
@@ -60,6 +64,7 @@ jobs:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_TESTE: ${{ inputs.push_teste }}
           GEMINI_MODELO: ${{ inputs.modelo }}
+          OUTRA_ACADEMIA: ${{ inputs.outra_academia }}
       - name: Previsão do tempo das janelas de treino
         if: always()
         run: python pipeline/clima.py || echo "clima indisponível — segue sem"

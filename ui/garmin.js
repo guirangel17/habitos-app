@@ -66,12 +66,12 @@ export function climaProximaJanela(key) {
   return { ...p, rotulo: `${d === key ? '' : 'amanhã '}${parseInt(h, 10)}h` };
 }
 
-export async function dispararAnalise(origem) {
+export async function dispararAnalise(origem, inputs = null) {
   const pat = patGarmin();
   if (!pat) return false;
   const ultimo = Number(S.getState().settings.garminUltimoDisparo || 0);
   const cooldown = origem === 'auto' ? 20 * 60e3 : 3 * 60e3;
-  if (Date.now() - ultimo < cooldown) {
+  if (!inputs && Date.now() - ultimo < cooldown) { // marcação de outra academia passa direto
     if (origem !== 'auto') snackbar('Análise já disparada há pouco — aguarde alguns minutos.');
     return false;
   }
@@ -80,11 +80,11 @@ export async function dispararAnalise(origem) {
     const r = await fetch(`${REPO_API}/actions/workflows/analisar-corridas.yml/dispatches`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ref: 'main' }),
+      body: JSON.stringify(inputs ? { ref: 'main', inputs } : { ref: 'main' }),
     });
     if (r.status !== 204) throw new Error(`HTTP ${r.status}`);
     iniciarPolling();
-    if (origem !== 'auto') snackbar('Buscando no Garmin — chega em 2 a 4 min.');
+    if (origem !== 'auto' && !inputs) snackbar('Buscando no Garmin — chega em 2 a 4 min.');
     return true;
   } catch {
     if (origem !== 'auto') snackbar('Não consegui disparar — confira o token em Ajustes e a rede.');
@@ -118,6 +118,20 @@ export function autoDisparar() {
   if (!p.corrida && !p.gym) return;
   if (p.corrida && analisesDoDia(key).length) return;
   dispararAnalise('auto');
+}
+
+// ---------- treino em outra academia (v9.4) ----------
+// Marca no app (sai da comparação aqui) e, com token, pede ao pipeline para reanalisar a sessão do
+// relógio daquele dia sem comparar cargas (input outra_academia do workflow; "!" = voltar ao normal).
+export function marcarOutraAcademia(date, outra = true) {
+  S.addEvent({ type: 'gym_local', date, outra });
+  const ids = (dados.historico?.forcas || []).filter((f) => f.date === date).map((f) => f.activityId);
+  if (ids.length && patGarmin()) {
+    dispararAnalise('manual', { outra_academia: ids.map((i) => `${outra ? '' : '!'}${i}`).join(',') });
+    snackbar(outra ? 'Marcado: outra academia. O parecer do relógio é refeito sem comparar cargas (2 a 4 min).' : 'Desfeito. O parecer volta a comparar com as sessões de sempre (2 a 4 min).');
+  } else {
+    snackbar(outra ? 'Marcado: outra academia — fica fora da comparação.' : 'Desfeito.');
+  }
 }
 
 // ---------- confirmações de 1 toque ----------
@@ -158,8 +172,10 @@ export function cardConfirmacao({ kind, dataReal, sugestaoData, resumo, dispensa
     return c;
   }
   const c = el(`<div class="card slot"><p class="slot-txt">O Garmin registrou ${kind === 'corrida' ? 'sua corrida' : 'seu treino de força'} de ${fmtData(dataReal)}. ${esc(resumo)} Marcar como feito?</p>
-    <div class="botoes"><button class="btn sec" id="nao">Agora não</button><button class="btn pri" id="sim">Marcar feito</button></div></div>`);
+    <div class="botoes"><button class="btn sec" id="nao">Agora não</button><button class="btn pri" id="sim">Marcar feito</button></div>
+    ${kind === 'gym' ? '<button class="link esq" id="fora">Foi em outra academia (equipamento diferente)</button>' : ''}</div>`);
   c.querySelector('#sim').onclick = () => { S.addEvent({ type: 'workout', date: dataReal, kind, done: true }); snackbar('Treino marcado.'); };
+  c.querySelector('#fora')?.addEventListener('click', () => { S.addEvent({ type: 'workout', date: dataReal, kind, done: true }); marcarOutraAcademia(dataReal, true); });
   c.querySelector('#nao').onclick = () => S.setSetting(dispensarChave, true);
   return c;
 }

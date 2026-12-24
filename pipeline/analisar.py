@@ -1023,6 +1023,10 @@ def main():
             import forca as F
             doc_forca = carregar_json(ARQ_FORCA, {"schema": 1, "atualizadoEm": None, "analises": []})
             antes_forca = len(doc_forca["analises"])
+            # v9.4: o app avisa pelo dispatch quais sessões foram em OUTRA academia (ou voltaram ao normal):
+            # a entrada sai do JSON e a sessão é reanalisada com a marcação certa neste mesmo run
+            ids_fora, ids_normal = F.ler_marcacoes_outra_academia(os.environ.get("OUTRA_ACADEMIA", ""))
+            doc_forca["analises"] = F.aplicar_marcacoes(doc_forca["analises"], ids_fora, ids_normal, corte[:10])
             processados_f = {x["activityId"] for x in doc_forca["analises"]}
             gym_treinos = plano_doc.get("GYM_TREINOS") or {}
             gym_nomes = plano_doc.get("GYM_POR_DIA") or []
@@ -1053,7 +1057,7 @@ def main():
                         doc_forca["analises"].append({"date": date, "activityId": aid, "geradoEm": gerado_em,
                                                       "sessao": {"minutos": minutos, "series": 0, "volumeKg": None, "exercicios": []}})
                         continue
-                    fora = F.eh_outra_academia(a.get("activityName"))
+                    fora = (aid in ids_fora or F.eh_outra_academia(a.get("activityName"))) and aid not in ids_normal
                     baseline = None if fora else F.baseline_mesmo_dia(date, aid, doc_forca["analises"])
                     sessao = F.resumir_sessao(minutos, exercicios, baseline)
                     dia = F.dia_semana_js(date)

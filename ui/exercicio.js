@@ -4,7 +4,7 @@ import * as S from '../store.js';
 import { exercicioDoPlano, substitutos, NOME_MUSCULO, EXERCICIOS } from '../exercicios.js';
 import { figura, mapa } from '../figuras.js';
 import { el, esc, abrirSheet, fecharSheet, fmtData, num, IC } from './base.js';
-import { sessoesForca, forcasPorData } from './garmin.js';
+import { sessoesForca, forcasPorData, marcarOutraAcademia } from './garmin.js';
 
 // nomes pelos quais o exercício aparece nas sessões: os do Garmin + o do app (sem relógio)
 export const nomesDe = (ex) => [...(ex?.garmin || []), `APP_${ex?.id}`];
@@ -73,7 +73,7 @@ function registrosDoItem(events, date, idx) {
 // treino em outra academia (v9.4): marcar/desmarcar o dia
 export const ehOutraAcademia = (date, events = S.getState().events) => D.datasOutraAcademia(events, sessoesForca()).has(date);
 export function alternarOutraAcademia(date) {
-  S.addEvent({ type: 'gym_local', date, outra: !ehOutraAcademia(date) });
+  marcarOutraAcademia(date, !ehOutraAcademia(date));
 }
 
 // miniatura: o mapa na vista que mostra o músculo principal

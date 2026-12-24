@@ -65,9 +65,9 @@ export function renderHoje(root) {
         <button class="btn sec" id="feito" aria-pressed="${ok}">${IC.check}${ok ? 'Desmarcar' : 'Já fiz'}</button>
       </div>
       ${ok ? '' : '<p class="mini">Gravou no relógio? Ele aparece aqui para confirmar quando sincronizar.</p>'}
-      <button class="link esq" id="local">${ehOutraAcademia(key) ? '✓ Outra academia hoje — desfazer' : 'Vai treinar em outra academia hoje?'}</button>
+      ${ehOutraAcademia(key) ? '<button class="link esq" id="local">Outra academia hoje — desfazer</button>' : ''}
     </div>`);
-    card.querySelector('#local').onclick = () => alternarOutraAcademia(key);
+    card.querySelector('#local')?.addEventListener('click', () => alternarOutraAcademia(key));
     card.querySelector('#comecar')?.addEventListener('click', () => abrirModoTreino(key));
     card.querySelector('#ver')?.addEventListener('click', () => irPara('academia', { diaAcademia: null, semAcademia: null }));
     card.querySelector('#feito').onclick = () => marcarGym(key, ok);

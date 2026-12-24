@@ -100,6 +100,10 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
   academia" no NOME da atividade (`forca.eh_outra_academia`), grava `outraAcademia:true`, tira a sessão do
   baseline e avisa a IA. `D.datasOutraAcademia` junta as duas fontes; essas datas saem da "última vez", da
   sugestão de carga e da evolução. No Modo Treino a meta vira "pelo esforço, 2 na reserva".
+  **O jeito principal (v9.5, pedido dele: marcar DEPOIS, sem renomear nada)**: o card de confirmação do Garmin
+  tem "Foi em outra academia". Com token, o app dispara o workflow com o input `outra_academia` (activityIds;
+  `!id` = voltar ao normal) — `forca.aplicar_marcacoes` tira a entrada do JSON e o mesmo run reanalisa a sessão
+  sem comparar cargas (só dentro da janela de análise, senão o parecer se perderia).
 - **Progressão dupla** (`sugestaoCarga`): topo da faixa em todas as séries → +1 degrau (halter <12 kg: +1;
   <45: +2,5; acima: +5); abaixo da faixa → mantém; no meio → mesma carga, +1 rep.
 - **Regra dos 10%** (`regra10` em ui/corrida.js): nenhuma corrida acima de 110% da maior dos últimos 30

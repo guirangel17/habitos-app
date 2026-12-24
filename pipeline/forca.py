@@ -175,6 +175,31 @@ def eh_outra_academia(nome_atividade):
     return bool(re.search(r"outra\s+academia|academia\s+diferente|#fora", n))
 
 
+def ler_marcacoes_outra_academia(texto):
+    """'123,!456' → ({123}, {456}): ids marcados como outra academia / devolvidos ao normal pelo app."""
+    fora, normal = set(), set()
+    for p in (texto or "").replace(" ", "").split(","):
+        if not p:
+            continue
+        alvo = normal if p.startswith("!") else fora
+        try:
+            alvo.add(int(p.lstrip("!")))
+        except ValueError:
+            pass
+    return fora, normal
+
+
+def aplicar_marcacoes(analises, ids_fora, ids_normal, desde=""):
+    """Tira do JSON as sessões cuja marcação mudou, para o run reanalisá-las. Só dentro da janela de
+    análise (`desde`): fora dela a sessão não seria buscada de novo e o parecer se perderia."""
+    def mudou(x):
+        aid = x.get("activityId")
+        if (x.get("date") or "") < desde:
+            return False
+        return (aid in ids_fora and not x.get("outraAcademia")) or (aid in ids_normal and x.get("outraAcademia"))
+    return [x for x in analises or [] if not mudou(x)]
+
+
 def baseline_mesmo_dia(date_str, activity_id, analises):
     """Sessão mais RECENTE do mesmo dia da semana em forca-analises.json.
     Duas sessões no mesmo dia: a primeira vira baseline da segunda."""
