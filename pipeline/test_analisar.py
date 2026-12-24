@@ -245,6 +245,29 @@ class TestForca(unittest.TestCase):
         self.assertEqual(forca.normalizar_sets({}), [])
         self.assertEqual(forca.normalizar_sets(None), [])
 
+    def test_extrair_json_claude(self):
+        self.assertEqual(analisar.extrair_json('```json\n{"a": 1}\n```')["a"], 1)
+        self.assertEqual(analisar.extrair_json('Aqui está:\n{"a": {"b": 2}}\nPronto.')["a"]["b"], 2)
+        with self.assertRaises(ValueError):
+            analisar.extrair_json("sem json aqui")
+        p = analisar.prompt_claude({"x": 1}, "SISTEMA")
+        self.assertTrue(p.startswith("SISTEMA") and "proxima_dica" in p and '"x": 1' in p)
+
+    def test_chamar_ia_cai_no_gemini(self):
+        import os
+        antigo = (os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"), analisar.chamar_gemini)
+        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = "x"
+        analisar.chamar_claude, original = (lambda c, s=None: (_ for _ in ()).throw(RuntimeError("limite"))), analisar.chamar_claude
+        analisar.chamar_gemini = lambda k, c, s=None: {"ok": True}
+        analisar._MODELO.pop("claude_falhou", None)
+        try:
+            self.assertEqual(analisar.chamar_ia("k", {}), {"ok": True})
+            self.assertIn("limite", analisar._MODELO["claude_falhou"])
+        finally:
+            analisar.chamar_claude, analisar.chamar_gemini = original, antigo[1]
+            analisar._MODELO.pop("claude_falhou", None); analisar._MODELO.pop("usado", None)
+            if antigo[0] is None: os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN", None)
+
     def test_compactar_extra(self):
         nat = {"activityType": {"typeKey": "lap_swimming"}, "duration": 2100, "startTimeLocal": "2027-01-08 07:10:00",
                "activityId": 9, "averageHR": 131.4, "distance": 1500.0, "activityName": "Natação", "startLatitude": -19.9}

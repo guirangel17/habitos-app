@@ -53,6 +53,9 @@ jobs:
       # curl_cffi: TLS de Chrome na troca OAuth1→OAuth2 (Cloudflare bloqueia o
       # fingerprint do python-requests nos runners — ver analisar.py)
       - run: pip install garth==0.8.0 curl_cffi pywebpush
+      # v9.6: Claude Code headless com o token da assinatura Pro (Secret CLAUDE_CODE_OAUTH_TOKEN, gerado
+      # com `claude setup-token`, vale 1 ano). Sem o Secret, o pipeline segue só com o Gemini.
+      - run: npm i -g @anthropic-ai/claude-code || echo "Claude Code não instalou — segue com o Gemini"
       - name: Dump do plano (data.js → JSON)
         run: node pipeline/dump-plano.mjs > pipeline/plano.json
       - name: Analisar corridas novas
@@ -60,6 +63,7 @@ jobs:
         env:
           GARTH_TOKEN: ${{ secrets.GARMIN_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_TESTE: ${{ inputs.push_teste }}

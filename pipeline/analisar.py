@@ -15,6 +15,9 @@ descartados na leitura e nunca tocam os JSONs.
 """
 import json
 import os
+import re
+import shutil
+import subprocess
 import sys
 import time
 import urllib.error
@@ -694,6 +697,61 @@ def chamar_gemini(chave, contexto, system=None):
             raise FalhaIA(code, e) from e
 
 
+# ---------------- Claude (assinatura Pro via Claude Code, v9.6) ----------------
+# O atleta paga o Claude Pro e não quer API à parte: o pipeline roda o Claude Code em modo headless com
+# o token da assinatura (`claude setup-token`, Secret CLAUDE_CODE_OAUTH_TOKEN, vale 1 ano). Cada análise
+# conta no limite de uso do plano. Qualquer falha (sem token, limite atingido, resposta fora do formato)
+# cai no Gemini — "o app não analisou meu treino" é o sintoma mais caro do projeto.
+MODELO_CLAUDE = os.environ.get("CLAUDE_MODELO") or "sonnet"
+TIMEOUT_CLAUDE = 240
+
+
+def extrair_json(texto):
+    """Primeiro objeto JSON do texto (tolera cerca ```json e frase antes/depois)."""
+    t = (texto or "").strip()
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
+    ini, fim = t.find("{"), t.rfind("}")
+    if ini < 0 or fim <= ini:
+        raise ValueError("resposta sem JSON")
+    return json.loads(t[ini:fim + 1])
+
+
+def prompt_claude(contexto, system):
+    campos = {k: v.get("description", v["type"].lower()) for k, v in SCHEMA_IA["properties"].items()}
+    return (f"{system}\n\n---\nResponda SOMENTE com um objeto JSON (sem texto antes ou depois, sem cerca de código) "
+            f"com exatamente estes campos: {json.dumps(campos, ensure_ascii=False)}. "
+            "pontos_fortes e pontos_atencao são listas de frases; nota_execucao é um inteiro de 0 a 10 ou null.\n\n"
+            f"DADOS DO TREINO:\n{json.dumps(contexto, ensure_ascii=False, indent=1)}")
+
+
+def chamar_claude(contexto, system=None):
+    if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") or not shutil.which("claude"):
+        raise RuntimeError("Claude Code indisponível (sem token ou CLI)")
+    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}  # a chave de API passaria na frente
+    r = subprocess.run(["claude", "-p", prompt_claude(contexto, system or SYSTEM_PROMPT), "--output-format", "json",
+                        "--tools", "", "--max-turns", "1", "--model", MODELO_CLAUDE],
+                       capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT_CLAUDE, env=env)
+    saida = json.loads(r.stdout or "{}")
+    if r.returncode != 0 or saida.get("is_error"):
+        raise RuntimeError(f"Claude Code falhou: {str(saida.get('result') or r.stderr)[:200]}")
+    return validar_ia(extrair_json(saida.get("result")))
+
+
+def chamar_ia(chave_gemini, contexto, system=None):
+    """Claude pela assinatura primeiro; Gemini se der qualquer problema."""
+    if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") and not _MODELO.get("claude_falhou"):
+        try:
+            ia = chamar_claude(contexto, system)
+            _MODELO["usado"] = f"claude-{MODELO_CLAUDE} (assinatura)"
+            return ia
+        except Exception as e:  # noqa: BLE001 — degrada para o Gemini, nunca derruba a análise
+            print(f"[aviso] {e} — usando o Gemini", file=sys.stderr)
+            _MODELO["claude_falhou"] = str(e)[:160]  # não insiste no resto do run (limite de uso etc.)
+    ia = chamar_gemini(chave_gemini, contexto, system)
+    _MODELO["usado"] = _MODELO["atual"]
+    return ia
+
+
 def contexto_de_retorno(date, compactas):
     """Quanto tempo o atleta ficou sem correr antes DESTA corrida, e quanto correu nas 2
     semanas anteriores. Existe porque o resto do histórico (pace em Z2, VO2max, km/semana
@@ -778,7 +836,7 @@ def analisar_uma(a, detalhe, splits, deriva, zonas, plano_dia, guia, hist_ctx, p
         "proxima_corrida_do_calendario": prox,
         "zonas_de_fc_do_atleta": "FCmax 190 · Z1 <133 · Z2 133-152 · Z3 153-165 · Z4 166-177 · Z5 178+",
     }
-    ia = chamar_gemini(chave, contexto)
+    ia = chamar_ia(chave, contexto)
     if not plano:
         ia["nota_execucao"] = None
     return {
@@ -1084,7 +1142,7 @@ def main():
                     deload = F.eh_semana_deload(date, corridas_plano)
                     contexto = F.digest_forca(sessao, plano_dia, fase, deload, estagnados, skips,
                                               F.dias_desde_baseline(date, (baseline or {}).get("date")), outra_academia=fora)
-                    ia = chamar_gemini(os.environ["GEMINI_API_KEY"], contexto, system=F.SYSTEM_PROMPT_FORCA)
+                    ia = chamar_ia(os.environ.get("GEMINI_API_KEY", ""), contexto, system=F.SYSTEM_PROMPT_FORCA)
                     if not plano_dia:
                         ia["nota_execucao"] = None
                     doc_forca["analises"].append({"date": date, "activityId": aid, "geradoEm": gerado_em,
@@ -1149,7 +1207,9 @@ def main():
         push_enviou, push_erro = push_enviou or enviou, erro or push_erro
         status["ultimoAlertaTs"] = status["ultimaExecucao"]
     # qual modelo escreveu os pareceres deste run (e se caiu pro fallback) — visível em Ajustes
-    status["modeloIA"] = _MODELO["atual"]
+    status["modeloIA"] = _MODELO.get("usado") or _MODELO["atual"]
+    if _MODELO.get("claude_falhou"):
+        status["claudeFalhou"] = _MODELO["claude_falhou"]
     if _MODELO["trocou"]:
         status["modeloTrocou"] = _MODELO["trocou"]
     # só uma entrega de fato limpa o erro; run que nem tentou push carrega o diagnóstico anterior

@@ -36,6 +36,7 @@ function checarSaude(st, sp) {
     else if (sp.status !== 'ok') itens.push(['warn', `Pipeline: ${ROT[sp.status] || sp.status}`]);
     else if (h > 26) itens.push(['warn', `Pipeline parado há ${Math.round(h / 24)} dia(s)`]);
     else itens.push(['ok', `Pipeline do Garmin rodou há ${h < 1 ? 'menos de 1h' : `${h}h`}${sp.modeloIA ? ` · ${sp.modeloTrocou || sp.modeloIA}` : ''}`]);
+    if (sp.claudeFalhou) itens.push(['info', `Claude indisponível no último ciclo — a análise saiu pelo Gemini (${sp.claudeFalhou.slice(0, 90)})`]);
     if (sp.pushErro) itens.push(['warn', 'A notificação falhou no último envio — desligue e ligue o toggle abaixo e recole o Secret PUSH_SUBSCRIPTION']);
   }
   const seteD = D.addDays(hojeKey(), -7);
