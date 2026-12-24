@@ -11,7 +11,10 @@ export const kmDoNome = (nome) => { const m = String(nome).match(/(\d+(?:[.,]\d+
 // título curto: "LONGÃO 5,5 km fácil — FC até 152…" → "Longão 5,5 km"
 export function tituloCorrida(c) {
   const km = kmDoNome(c.nome);
-  return `${TIPO_NOME[c.tipo] || 'Corrida'}${km ? ` ${num(km)} km` : ''}`;
+  if (!c.nome || ['longo', 'leve', 'social'].includes(c.tipo)) return `${TIPO_NOME[c.tipo] || 'Corrida'}${km ? ` ${num(km)} km` : ''}`;
+  // qualidade, teste e prova: a primeira parte do nome do plano, em caixa normal ("Tiros 6 × 800 m no ritmo de 5 km")
+  const p = c.nome.split(' — ')[0].toLowerCase();
+  return p.charAt(0).toUpperCase() + p.slice(1);
 }
 const detalheNome = (nome) => { const i = nome.indexOf(' — '); return i > 0 ? nome.slice(i + 3) : ''; };
 
@@ -34,21 +37,74 @@ export function sheetCheckpoint(cp) {
     <p class="sub">${esc(cp.rodape || `A análise chega sozinha e ${cp.define} se recalibram a partir do resultado.`)}</p></div>`), { classe: 'alta' });
 }
 
+// "como fazer" de cada corrida: objetivo, passo a passo, alvos e dicas — montado do tipo + do nome
+// do plano (sem inventar número: ritmos vêm do CORRIDA_GUIA, que recalibra depois de cada teste)
+export function comoCorrer(c, date) {
+  const g = CORRIDA_GUIA[c.tipo] || {};
+  const n = c.nome || '';
+  const km = kmDoNome(n);
+  const cp = CHECKPOINTS.find((x) => x.date === date);
+  const deload = /DELOAD/i.test(n);
+  const educ = /educativ/i.test(n);
+  const blocos = n.split(' — ')[0];
+  const paceZ2 = dados.historico?.tendencias?.paceZ2Atual; // "7:05"
+  const seg = paceZ2 ? (([m, s]) => m * 60 + s)(paceZ2.split(':').map(Number)) : null;
+  const facil = ['longo', 'leve', 'social'].includes(c.tipo);
+  const duracao = facil && km && seg ? `~${Math.round((km * seg) / 60 / 5) * 5} min no seu ritmo de Z2 atual (${paceZ2}/km)` : null;
+  const OBJ = {
+    longo: 'Construir a base aeróbica: coração, mitocôndrias e tendões se adaptam ao volume. É o treino mais importante da semana — e o que mais lesiona se passar do ponto.',
+    leve: 'Somar volume fácil sem cansar: o corpo se adapta no descanso, e corrida leve é quase descanso ativo.',
+    social: 'Correr com o grupo sem virar prova. O ganho vem da constância; acelerar com o grupo transforma treino fácil em treino duro sem você ter planejado.',
+    tempo: 'Subir o limiar: o ritmo que você aguenta por muito tempo sem "estourar". É o treino que mais move o tempo dos 10 km.',
+    tiros: 'Velocidade e economia de corrida: ensinar o corpo a correr mais rápido com menos esforço. Pouco volume, qualidade alta.',
+    prova: 'O dia de mostrar o trabalho. Larga controlado; a prova se ganha na segunda metade.',
+  };
+  const passos = [];
+  if (facil) {
+    passos.push(['Aquecimento', '5 min andando rápido ou trotando bem devagar. Nos primeiros 10 min a FC sobe sozinha — deixa assentar.']);
+    passos.push(['Parte principal', `${km ? `${num(km)} km` : 'O treino'} com FC até 152 (Z2). Tem que dar para conversar em frases inteiras. Subiu a FC? Diminui o ritmo ou anda 1 min — é o certo, não é falha.`]);
+    if (educ) passos.push(['Educativos', '4 × 20 s acelerando solto até uns 90% (não é sprint), voltando andando 1 min entre eles. Ensinam a passada rápida sem cansar.']);
+    passos.push(['Final', '3–5 min andando. Alongue panturrilha e posterior de leve.']);
+  } else if (c.tipo === 'tempo' || c.tipo === 'tiros') {
+    passos.push(['Aquecimento', '15 min fácil + 4 acelerações de 20 s. Inegociável: treino de qualidade sem aquecer é o caminho mais curto para lesão.']);
+    passos.push(['Parte principal', `${blocos}. ${c.tipo === 'tiros' ? 'Mande pelo ritmo (o relógio mostra), não pela FC — ela atrasa nos tiros curtos.' : 'Ritmo de limiar: só dá para falar frases curtas.'} Recuperação sempre trotando, nunca parado.`]);
+    passos.push(['Desaquecimento', '10 min bem fácil. Ajuda a FC baixar e a recuperar para amanhã.']);
+  } else if (c.tipo === 'prova') {
+    passos.push(['Véspera', 'Jantar com carboidrato, dormir cedo, roupa e número separados.']);
+    passos.push(['Aquecimento', '10–15 min fácil + 4 acelerações, terminando uns 10 min antes da largada.']);
+    passos.push(['Prova', g.sensacao ? `${g.sensacao}. ${g.fc || ''}` : 'Controlado no início, aperta no fim.']);
+  }
+  const dicas = [];
+  if (facil) dicas.push('Cadência de 165–170 passos por minuto: passos curtos e rápidos tiram carga do joelho (Heiderscheit, 2011).');
+  if (c.tipo === 'longo') dicas.push('Regra dos 10%: nunca mais que 10% acima da maior corrida dos últimos 30 dias. Semana furou? A escada para, não se repõe.');
+  if (c.tipo === 'social') dicas.push('Se o grupo acelerar, deixa ir. Corrida social é para ser fácil de verdade.');
+  if (c.tipo === 'tiros') dicas.push('Primeiro tiro é o mais fácil de errar: comece no ritmo, não acima dele. O último tem que sair tão bom quanto o primeiro.');
+  if (c.tipo === 'tempo') dicas.push('Limiar parece fácil no começo e pesa no fim de cada bloco — é assim mesmo. Se no último bloco não segurar o ritmo, está rápido demais.');
+  if (deload) dicas.push('Semana de descarga: menos volume de propósito. É aqui que o corpo absorve as semanas anteriores.');
+  if (/TESTE/i.test(n)) dicas.push('Teste não é para morrer: é para medir. O resultado recalibra os ritmos dos próximos treinos.');
+  dicas.push('Joelho esquerdo é o porteiro: dor acima de 3/10 → para e anda. E a manhã seguinte não pode estar pior.');
+  dicas.push('Calor ou subida fazem a FC subir: o ritmo é consequência, a FC manda.');
+  return { objetivo: deload ? `${OBJ[c.tipo] || ''} Semana de descarga: mais leve de propósito.` : OBJ[c.tipo], passos, dicas, duracao, g, cp };
+}
+
 export function sheetCorridaDetalhe(date, c) {
   const st = S.getState();
-  const g = c ? CORRIDA_GUIA[c.tipo] || {} : {};
-  const cp = CHECKPOINTS.find((x) => x.date === date);
   const feito = !!D.workoutsDoDia(st.events, date).corrida;
-  const box = el(`<div><p class="k">${DIA_CURTO[D.parseKey(date).getDay()]} · ${fmtData(date)}</p>
+  const box = el(`<div class="corrida-det"><p class="k">${DIA_CURTO[D.parseKey(date).getDay()]} · ${fmtData(date)}${c ? ` · ${TIPO_NOME[c.tipo] || ''}` : ''}</p>
     <h3>${c ? esc(tituloCorrida(c)) : 'Corrida extra'}</h3>
-    ${c && detalheNome(c.nome) ? `<p class="sub">${esc(detalheNome(c.nome))}</p>` : ''}
-    ${c ? `<div class="guia">
-      <div><span>Ritmo</span><b>${esc(cp?.alvo || g.pace || '—')}</b></div>
-      <div><span>Frequência cardíaca</span><b>${esc(g.fc || '—')}</b></div>
-      <div><span>Sensação</span><b>${esc(g.sensacao || '—')}</b></div>
-    </div>${g.extra ? `<p class="nota">${esc(g.extra)}</p>` : ''}` : ''}
-    <div id="acoes"></div></div>`);
-  if (cp) { const b = el('<button class="btn sec largo">Como executar o teste</button>'); b.onclick = () => sheetCheckpoint(cp); box.querySelector('#acoes').append(b); }
+    ${c && detalheNome(c.nome) ? `<p class="sub">${esc(detalheNome(c.nome))}</p>` : ''}<div id="corpo"></div><div id="acoes"></div></div>`);
+  if (c) {
+    const m = comoCorrer(c, date);
+    box.querySelector('#corpo').append(el(`<div>
+      ${m.objetivo ? `<p class="nota"><b>Para que serve:</b> ${esc(m.objetivo)}</p>` : ''}
+      <div class="guia trio"><div><span>Ritmo</span><b>${esc(m.cp?.alvo || (/sem pace/.test(m.g.pace || '') ? 'pela FC' : m.g.pace) || '—')}</b></div>
+        <div><span>FC</span><b>${esc(m.g.fc || '—')}</b></div><div><span>Sensação</span><b>${esc(m.g.sensacao || '—')}</b></div></div>
+      ${m.duracao ? `<p class="sub">${IC.relogio} ${esc(m.duracao)}</p>` : ''}
+      ${m.passos.length ? `<p class="k">Como fazer</p><ol class="passos-cp">${m.passos.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>` : ''}
+      <p class="k">Dicas</p><ul class="erros">${m.dicas.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+    </div>`));
+    if (m.cp) { const b = el('<button class="btn sec largo">Plano completo do teste</button>'); b.onclick = () => sheetCheckpoint(m.cp); box.querySelector('#acoes').append(b); }
+  }
   if (date <= hojeKey() && c) {
     const b = el(`<button class="btn ${feito ? 'sec' : 'pri'} largo">${IC.check}${feito ? 'Feita — desmarcar' : 'Marcar como feita'}</button>`);
     b.onclick = () => { marcarCorrida(date, feito); fecharSheet(); };
@@ -111,25 +167,48 @@ function renderPlano(root) {
     </div>`));
   }
 
-  // a semana
-  const sem = D.semanaTreino(st.events, key, viagensCfg());
+  // a semana — com ‹ › para ver as anteriores (e as próximas, até o fim do semestre)
+  const semAtual = D.inicioSemana(key);
+  const semIni = ctx.semCorrida || semAtual;
+  const sem = D.semanaTreino(st.events, semIni, viagensCfg());
+  const fimSem = D.addDays(semIni, 6);
   const corridasSem = sem.dias.filter((d) => d.plano.corrida);
+  const doGarmin = (dados.historico?.corridas || []).filter((c) => c.date >= semIni && c.date <= fimSem);
   const kmPlan = corridasSem.reduce((t, d) => t + (kmDoNome(d.plano.corrida.nome) || 0), 0);
-  const kmFeito = (dados.historico?.corridas || []).filter((c) => c.date >= sem.ini && c.date <= D.addDays(sem.ini, 6)).reduce((t, c) => t + (c.distanciaKm || 0), 0);
-  const cardSem = el(`<div class="card"><div class="linha-k"><p class="k">Esta semana</p><span class="sub">${sem.corridaFeita} de ${sem.corridaPlan} · ${num(kmFeito)} de ${num(kmPlan)} km</span></div><div class="dias"></div></div>`);
-  if (!corridasSem.length) cardSem.querySelector('.dias').append(el('<p class="sub">Sem corrida no plano nesta semana.</p>'));
+  const kmFeito = doGarmin.reduce((t, c) => t + (c.distanciaKm || 0), 0);
+  const primeira = [st.settings.startKey, (dados.historico?.corridas || [])[0]?.date, CICLO.ini].filter(Boolean).reduce((x, y) => (x < y ? x : y));
+  const limite = D.inicioSemana(primeira), limiteFim = D.inicioSemana(CICLO.fim);
+  const rotulo = semIni === semAtual ? 'Esta semana' : semIni === D.addDays(semAtual, -7) ? 'Semana passada' : semIni === D.addDays(semAtual, 7) ? 'Próxima semana' : `Semana de ${fmtData(semIni)}`;
+  const cardSem = el(`<div class="card">
+    <div class="sem-nav dentro"><button class="icone-btn" id="ant" aria-label="Semana anterior" ${semIni <= limite ? 'disabled' : ''}>${IC.voltar}</button>
+      <div><b>${rotulo}</b><small>${fmtData(semIni)} – ${fmtData(fimSem)} · ${sem.corridaFeita} de ${sem.corridaPlan} · ${num(kmFeito)}${kmPlan ? ` de ${num(kmPlan)}` : ''} km</small></div>
+      <button class="icone-btn" id="prox" aria-label="Próxima semana" ${semIni >= limiteFim ? 'disabled' : ''}><span style="transform:rotate(180deg);display:inline-flex">${IC.voltar}</span></button></div>
+    ${semIni !== semAtual ? '<button class="chip voltar-sem" id="atual">Voltar para esta semana</button>' : ''}
+    <div class="dias"></div></div>`);
+  const irSemana = (d) => { const nn = D.addDays(semIni, 7 * d); ctx.semCorrida = nn === semAtual ? null : nn; ctx.render(); };
+  cardSem.querySelector('#ant').onclick = () => irSemana(-1);
+  cardSem.querySelector('#prox').onclick = () => irSemana(1);
+  cardSem.querySelector('#atual')?.addEventListener('click', () => { ctx.semCorrida = null; ctx.render(); });
+  if (!corridasSem.length && !doGarmin.length) cardSem.querySelector('.dias').append(el('<p class="sub">Sem corrida nesta semana.</p>'));
   for (const d of corridasSem) {
     const c = d.plano.corrida;
     const feito = !!d.feito.corrida;
     const pulado = !feito && D.foiPulado(st.events, d.date, 'corrida');
     const an = analisesDoDia(D.origemAtividade(st.events, d.date, 'corrida'))[0];
     const row = el(`<div class="dia-linha ${d.date === key ? 'hoje' : ''}">
-      <span class="dia-rot">${DIA_CURTO[D.parseKey(d.date).getDay()]}</span>
-      <button class="dia-info"><b>${esc(tituloCorrida(c))}</b><small>${an ? `feita · ${num(an.garmin.distanciaKm)} km · FC ${an.garmin.fcMedia ?? '–'}${an.garmin.zonasFc?.z2 ? ` · ${an.garmin.zonasFc.z2}% em Z2` : ''}` : pulado ? 'não vai fazer' : d.date === key ? 'hoje' : esc(detalheNome(c.nome)).slice(0, 48)}</small></button>
+      <span class="dia-rot">${DIA_CURTO[D.parseKey(d.date).getDay()]}<small>${fmtData(d.date)}</small></span>
+      <button class="dia-info"><b>${esc(tituloCorrida(c))}</b><small>${an ? `feita · ${num(an.garmin.distanciaKm)} km · ${an.garmin.paceMedio || '–'}/km · FC ${an.garmin.fcMedia ?? '–'}` : pulado ? 'não vai fazer' : d.date === key ? 'hoje · toque para ver como fazer' : 'toque para ver como fazer'}</small></button>
       ${d.date <= key ? `<button class="check ${feito ? 'on' : ''}" aria-pressed="${feito}" aria-label="Marcar ${esc(tituloCorrida(c))} como feita">${IC.check}</button>` : '<span class="check futuro" aria-hidden="true"></span>'}
     </div>`);
     row.querySelector('.dia-info').onclick = () => sheetCorridaDetalhe(d.date, c);
     row.querySelector('button.check')?.addEventListener('click', () => marcarCorrida(d.date, feito));
+    cardSem.querySelector('.dias').append(row);
+  }
+  // corridas do relógio em dia SEM corrida no plano (extra/remanejada) — para a semana passada fazer sentido
+  for (const r of doGarmin.filter((x) => !D.treinoDoDia(x.date).corrida)) {
+    const row = el(`<div class="dia-linha"><span class="dia-rot">${DIA_CURTO[D.parseKey(r.date).getDay()]}<small>${fmtData(r.date)}</small></span>
+      <button class="dia-info"><b>Corrida fora do plano</b><small>${num(r.distanciaKm, 1)} km · ${r.paceMedio || '–'}/km · FC ${r.fcMedia ?? '–'}</small></button><span class="check on" aria-hidden="true">${IC.check}</span></div>`);
+    row.querySelector('.dia-info').onclick = () => sheetCorridaDetalhe(r.date, null);
     cardSem.querySelector('.dias').append(row);
   }
   root.append(cardSem);
@@ -144,15 +223,17 @@ function renderPlano(root) {
   </div>`));
 
   // cronograma completo (fechado por padrão)
-  const det = el('<details class="card cronograma"><summary><span class="k">Cronograma até julho</span><span class="seta">›</span></summary><div class="cron"></div></details>');
+  const det = el('<details class="card cronograma"><summary><span><span class="k">Cronograma até julho</span><small class="sub">todas as corridas, com o como fazer de cada uma</small></span><span class="seta">›</span></summary><div class="cron"></div></details>');
   const cron = det.querySelector('.cron');
   let mes = '';
   for (const [data, tipo, nome] of CORRIDAS.filter(([d]) => d >= CICLO.ini)) {
     const m = MESES[D.parseKey(data).getMonth()];
     if (m !== mes) { mes = m; cron.append(el(`<p class="cron-mes">${m}</p>`)); }
     const feito = !!D.workoutsDoDia(st.events, data).corrida;
-    const b = el(`<button class="cron-item ${feito ? 'feito' : ''} ${data === key ? 'hoje' : ''} ${data < key && !feito ? 'passado' : ''}"><span>${fmtData(data)}</span><b>${esc(tituloCorrida({ tipo, nome }))}</b>${analisesDoDia(data).length ? '<i class="pt"></i>' : ''}</button>`);
-    b.onclick = () => sheetCorridaDetalhe(data, { tipo, nome });
+    const b = el(`<div class="cron-item ${feito ? 'feito' : ''} ${data === key ? 'hoje' : ''} ${data < key && !feito ? 'passado' : ''}">
+      <span>${DIA_CURTO[D.parseKey(data).getDay()]} ${fmtData(data)}</span><b>${esc(tituloCorrida({ tipo, nome }))}${analisesDoDia(data).length ? ' <i class="pt"></i>' : ''}</b>
+      <button class="btn sec peq cron-det" aria-label="Como fazer: ${esc(tituloCorrida({ tipo, nome }))} de ${fmtData(data)}">${IC.info}<span>Como fazer</span></button></div>`);
+    b.querySelector('.cron-det').onclick = () => sheetCorridaDetalhe(data, { tipo, nome });
     cron.append(b);
   }
   root.append(det);

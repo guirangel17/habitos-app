@@ -42,7 +42,8 @@ export const ctx = {
   aba: 'hoje',
   sub: { academia: 'treinos', corrida: 'plano', progresso: 'geral' },
   diaAcademia: null, // dia selecionado na Academia (null = treino de hoje ou o próximo)
-  semAcademia: null, // segunda da semana exibida na Academia (null = semana atual)
+  semAcademia: null,
+  semCorrida: null, // segunda da semana exibida na Corrida (null = semana atual) // segunda da semana exibida na Academia (null = semana atual)
   render: () => {},
 };
 export function irPara(aba, extra = {}) {

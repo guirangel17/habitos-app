@@ -188,6 +188,12 @@ svg { flex: none; }
 .sem-nav div { display: flex; flex-direction: column; align-items: center; }
 .sem-nav small { color: var(--texto-2); font-size: 12px; }
 .voltar-sem { align-self: center; }
+.sem-nav.dentro { margin-bottom: 4px; }
+.card .voltar-sem { display: flex; margin: 6px auto; }
+.dia-rot small { display: block; font: 400 11px Inter, sans-serif; color: var(--texto-2); }
+.cron-det { min-height: 36px; gap: 4px; font-size: 12px; padding: 0 10px; }
+.cronograma summary > span { display: flex; flex-direction: column; gap: 2px; }
+.corrida-det .sub svg { vertical-align: -3px; }
 .grade-treinos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .treino-card { display: flex; gap: 6px; align-items: flex-start; padding: 12px; }
 .treino-card.sel { border: 2px solid var(--acento); padding: 11px; }
@@ -268,7 +274,7 @@ svg { flex: none; }
 .cronograma[open] summary .seta { transform: rotate(90deg); }
 .cron { display: flex; flex-direction: column; margin-top: 8px; }
 .cron-mes { font: 600 12px Outfit, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-2); margin: 12px 0 4px; }
-.cron-item { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; align-items: center; padding: 8px 0; font-size: 14px; border-top: 1px solid var(--borda); }
+.cron-item { display: grid; grid-template-columns: 76px 1fr auto; gap: 8px; align-items: center; padding: 8px 0; font-size: 14px; border-top: 1px solid var(--borda); }
 .cron-item span { color: var(--texto-2); font-size: 12px; }
 .cron-item.feito b::after { content: ' ✓'; color: var(--acento); }
 .cron-item.hoje b { color: var(--acento); }

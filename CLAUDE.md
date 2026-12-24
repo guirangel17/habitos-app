@@ -92,6 +92,9 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
 - **Séries juntadas pelo relógio**: o Garmin às vezes funde dois exercícios de mesmo exerciseName (panturrilha
   em pé + calcanhar = 5 séries de STANDING_CALF_RAISE). `ultimaCarga` reparte pela contagem de séries do plano
   (`seriesAntes`/`nSeries`/`garminRepete`).
+- **"Como fazer" de cada corrida** (`comoCorrer` em ui/corrida.js): objetivo, passo a passo, alvos, duração
+  estimada pelo pace de Z2 atual e dicas — montado do TIPO + nome do plano; os ritmos vêm do `CORRIDA_GUIA`
+  (recalibra após cada teste). Abre pela semana e pelo botão "Como fazer" de cada linha do cronograma.
 - **Progressão dupla** (`sugestaoCarga`): topo da faixa em todas as séries → +1 degrau (halter <12 kg: +1;
   <45: +2,5; acima: +5); abaixo da faixa → mantém; no meio → mesma carga, +1 rep.
 - **Regra dos 10%** (`regra10` em ui/corrida.js): nenhuma corrida acima de 110% da maior dos últimos 30
@@ -389,7 +392,7 @@ python pipeline/test_analisar.py    # pipeline
 
 **Parâmetros de dev**: `?hoje=2027-01-13&agora=09:00` (TODA lógica de tempo passa por `agora()`/`hojeKey()`),
 `?seed=1` (dados demo em store vazio), `?aba=hoje|academia|corrida|progresso|ajustes`, `?dia=YYYY-MM-DD`
-(dia na Academia; a aba tem ‹ › por semana — `ctx.semAcademia`, o voltar do Android volta à semana atual), `?modo=treino`, `?ex=<id do catálogo>` (sheet Como fazer), `?figuras=1` (galeria),
+(dia na Academia; Academia e Corrida têm ‹ › por semana — `ctx.semAcademia`/`ctx.semCorrida`, o voltar do Android volta à semana atual), `?modo=treino`, `?ex=<id do catálogo>` (sheet Como fazer), `?figuras=1` (galeria),
 `?extra=1`, `?paleta=ciano|lima|laranja&tema=dark|light`, `?promessa=0`, **`?sw=0` (não registra o service
 worker — obrigatório nos screenshots headless: com SW o Chrome headless trava na troca de controller)**.
 
