@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-24T15:20:47-03:00",
+ "atualizadoEm": "2026-12-24T15:22:23-03:00",
  "analises": [
   {
    "date": "2026-12-24",
    "activityId": 25496274775,
-   "geradoEm": "2026-12-24T15:20:48-03:00",
+   "geradoEm": "2026-12-24T15:22:25-03:00",
    "sessao": {
     "minutos": 45,
     "series": 17,
@@ -31,9 +31,9 @@
         "s": 41
        }
       ],
-      "status": "ajuste",
-      "deltaCarga": -19.5,
-      "deltaReps": -5
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": null,
@@ -80,9 +80,9 @@
         "s": 75
        }
       ],
-      "status": "reps_up",
+      "status": "novo",
       "deltaCarga": null,
-      "deltaReps": 10
+      "deltaReps": null
      },
      {
       "nome": null,
@@ -94,9 +94,9 @@
         "s": 46
        }
       ],
-      "status": "carga_up",
-      "deltaCarga": 20.0,
-      "deltaReps": -2
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": null,
@@ -118,9 +118,9 @@
         "s": 55
        }
       ],
-      "status": "ajuste",
-      "deltaCarga": -33.0,
-      "deltaReps": 2
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": null,
@@ -137,28 +137,29 @@
         "s": 49
        }
       ],
-      "status": "ajuste",
-      "deltaCarga": -5.0,
-      "deltaReps": 1
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      }
     ]
    },
    "ia": {
-    "resumo": "Superior B de retorno, 35 dias depois da última sessão deste treino: 17 séries em 45 minutos, 2.646 kg de volume e cargas leves, como a fase pede. O supino com 12,5 kg saiu em 10/10/9, bem regular para uma reentrada.",
-    "comparacao_plano": "Foram 17 séries registradas das 23 planejadas (cerca de 74%), uma dose coerente com 'superiores leves'. O supino ficou praticamente dentro da faixa de 10-12, com só a última série em 9. As cargas menores que as da sessão anterior são reentrada planejada: depois de 35 dias, aquela sessão não serve de régua. O relógio deixou 8 séries sem exercício identificado, então não dá para confirmar quais itens do plano ficaram completos.",
+    "resumo": "Superior B feito em outra academia: 17 séries em 45 minutos, com supino, remada, elevação lateral e mais 8 séries que o relógio não identificou. As reps ficaram quase todas entre 8 e 13, com esforço controlado, o que combina com a fase de retorno e superiores leves.",
+    "comparacao_plano": "O plano previa 23 séries em 8 exercícios e o registro mostra 17, cerca de 74% do volume, coerente com uma semana de retorno. O supino (10, 10 e 9 reps) ficou praticamente todo na faixa de 10-12 e as 2 séries de remada saíram com 11 reps cada. Puxada, crucifixo, face pull, tríceps e rosca não aparecem com nome, mas podem estar entre as 8 séries não identificadas, então não dá para afirmar o que ficou de fora. Como os equipamentos eram outros, as cargas não servem de comparação com as sessões anteriores.",
     "pontos_fortes": [
-     "Supino com 12,5 kg em 10/10/9: queda de apenas 1 rep entre a primeira e a última série, sinal de carga bem escolhida para a volta.",
-     "Séries registradas como remada com 15 kg em 11/11, repetidas sem perda e no meio da faixa de 10-12.",
-     "Volume contido na volta: 17 séries dão estímulo para retomar a adaptação neural e o efeito de sessão repetida, com menos risco de dor muscular tardia chegando ao longão de segunda."
+     "Supino muito regular: 10, 10 e 9 reps, com 41 a 43 segundos por série. Essa constância indica cadência controlada e fadiga bem administrada.",
+     "Remada com 11 reps nas duas séries, no meio da faixa de 10-12, mesmo em um aparelho diferente do habitual.",
+     "Treino mantido fora da academia de sempre, com 17 séries em 45 minutos: um bom volume efetivo para a fase de retorno, sem exagero."
     ],
     "pontos_atencao": [
-     "As duas séries de elevação lateral com 2,5 kg pararam em 8 reps, e a faixa do plano é 12-15. Vale manter a carga e ganhar reps aos poucos antes de pensar em subir.",
-     "Oito séries ficaram como 'desconhecido', e há 1 série de 30 kg marcada como abdominal e 1 de 7 kg como elevação lateral que parecem ser de outros exercícios. Por isso, os status de subida ou ajuste de carga desses grupos dizem pouco hoje. Marcar as séries no Modo Treino do app ou corrigir os nomes no Garmin deixa a próxima comparação confiável."
+     "Na elevação lateral, duas séries ficaram em 8 reps e uma chegou a 13, com a faixa planejada em 12-15. Em equipamento desconhecido é normal gastar algumas séries até achar o ajuste, e as reps mais altas favorecem a tensão no deltoide lateral com menos compensação do trapézio.",
+     "O relógio deixou 8 das 17 séries sem identificação, e uma delas marca 10 reps em 5 segundos, provavelmente por registro feito depois da execução. Ajustar o nome do exercício no relógio ou marcar as séries no app deixa a próxima análise mais precisa."
     ],
-    "proxima_dica": "Supino inclinado: repita os 12,5 kg na próxima quinta e busque 3×10 completas, com 2-3 reps na reserva. A carga anterior tende a voltar em 2-3 sessões, porque o ganho inicial é principalmente neural.",
+    "proxima_dica": "No próximo Superior B, comece a elevação lateral com uma série de ajuste e faça as séries de trabalho dentro de 12-15 reps, guiando pelo esforço: termine cada uma com cerca de 3 reps na reserva.",
     "nota_execucao": 8,
     "modelo": "Claude Opus 5.5"
-   }
+   },
+   "outraAcademia": true
   },
   {
    "date": "2026-12-23",
