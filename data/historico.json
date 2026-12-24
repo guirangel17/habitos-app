@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-24T14:58:12-03:00",
+ "atualizadoEm": "2026-12-24T15:20:47-03:00",
  "fcMax": 190,
  "zonas": {
   "z1": [
@@ -1919,6 +1919,12 @@
    "activityId": 25487722178,
    "minutos": 35,
    "nome": "27 Inferior JOELHO (pos-infiltra"
+  },
+  {
+   "date": "2026-12-24",
+   "activityId": 25496274775,
+   "minutos": 45,
+   "nome": "Força"
   }
  ],
  "extras": [

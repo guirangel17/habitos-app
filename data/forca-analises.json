@@ -1,7 +1,165 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-24T10:47:38-03:00",
+ "atualizadoEm": "2026-12-24T15:20:47-03:00",
  "analises": [
+  {
+   "date": "2026-12-24",
+   "activityId": 25496274775,
+   "geradoEm": "2026-12-24T15:20:48-03:00",
+   "sessao": {
+    "minutos": 45,
+    "series": 17,
+    "volumeKg": 2646,
+    "exercicios": [
+     {
+      "nome": null,
+      "categoria": "BENCH_PRESS",
+      "series": [
+       {
+        "reps": 10,
+        "kg": 12.5,
+        "s": 43
+       },
+       {
+        "reps": 10,
+        "kg": 12.5,
+        "s": 41
+       },
+       {
+        "reps": 9,
+        "kg": 12.5,
+        "s": 41
+       }
+      ],
+      "status": "ajuste",
+      "deltaCarga": -19.5,
+      "deltaReps": -5
+     },
+     {
+      "nome": null,
+      "categoria": "UNKNOWN",
+      "series": [
+       {
+        "reps": 10,
+        "kg": 30.0,
+        "s": 5
+       },
+       {
+        "reps": 10,
+        "kg": 20.0,
+        "s": 39
+       },
+       {
+        "reps": 11,
+        "kg": 20.0,
+        "s": 39
+       },
+       {
+        "reps": 10,
+        "kg": 30.0,
+        "s": 43
+       },
+       {
+        "reps": 10,
+        "kg": 30.0,
+        "s": 35
+       },
+       {
+        "reps": 10,
+        "kg": 2.5,
+        "s": 40
+       },
+       {
+        "reps": 10,
+        "kg": 10.0,
+        "s": 30
+       },
+       {
+        "reps": 11,
+        "kg": 7.0,
+        "s": 75
+       }
+      ],
+      "status": "reps_up",
+      "deltaCarga": null,
+      "deltaReps": 10
+     },
+     {
+      "nome": null,
+      "categoria": "SIT_UP",
+      "series": [
+       {
+        "reps": 10,
+        "kg": 30.0,
+        "s": 46
+       }
+      ],
+      "status": "carga_up",
+      "deltaCarga": 20.0,
+      "deltaReps": -2
+     },
+     {
+      "nome": null,
+      "categoria": "LATERAL_RAISE",
+      "series": [
+       {
+        "reps": 8,
+        "kg": 2.5,
+        "s": 28
+       },
+       {
+        "reps": 8,
+        "kg": 2.5,
+        "s": 31
+       },
+       {
+        "reps": 13,
+        "kg": 7.0,
+        "s": 55
+       }
+      ],
+      "status": "ajuste",
+      "deltaCarga": -33.0,
+      "deltaReps": 2
+     },
+     {
+      "nome": null,
+      "categoria": "ROW",
+      "series": [
+       {
+        "reps": 11,
+        "kg": 15.0,
+        "s": 36
+       },
+       {
+        "reps": 11,
+        "kg": 15.0,
+        "s": 49
+       }
+      ],
+      "status": "ajuste",
+      "deltaCarga": -5.0,
+      "deltaReps": 1
+     }
+    ]
+   },
+   "ia": {
+    "resumo": "Superior B de retorno, 35 dias depois da última sessão deste treino: 17 séries em 45 minutos, 2.646 kg de volume e cargas leves, como a fase pede. O supino com 12,5 kg saiu em 10/10/9, bem regular para uma reentrada.",
+    "comparacao_plano": "Foram 17 séries registradas das 23 planejadas (cerca de 74%), uma dose coerente com 'superiores leves'. O supino ficou praticamente dentro da faixa de 10-12, com só a última série em 9. As cargas menores que as da sessão anterior são reentrada planejada: depois de 35 dias, aquela sessão não serve de régua. O relógio deixou 8 séries sem exercício identificado, então não dá para confirmar quais itens do plano ficaram completos.",
+    "pontos_fortes": [
+     "Supino com 12,5 kg em 10/10/9: queda de apenas 1 rep entre a primeira e a última série, sinal de carga bem escolhida para a volta.",
+     "Séries registradas como remada com 15 kg em 11/11, repetidas sem perda e no meio da faixa de 10-12.",
+     "Volume contido na volta: 17 séries dão estímulo para retomar a adaptação neural e o efeito de sessão repetida, com menos risco de dor muscular tardia chegando ao longão de segunda."
+    ],
+    "pontos_atencao": [
+     "As duas séries de elevação lateral com 2,5 kg pararam em 8 reps, e a faixa do plano é 12-15. Vale manter a carga e ganhar reps aos poucos antes de pensar em subir.",
+     "Oito séries ficaram como 'desconhecido', e há 1 série de 30 kg marcada como abdominal e 1 de 7 kg como elevação lateral que parecem ser de outros exercícios. Por isso, os status de subida ou ajuste de carga desses grupos dizem pouco hoje. Marcar as séries no Modo Treino do app ou corrigir os nomes no Garmin deixa a próxima comparação confiável."
+    ],
+    "proxima_dica": "Supino inclinado: repita os 12,5 kg na próxima quinta e busque 3×10 completas, com 2-3 reps na reserva. A carga anterior tende a voltar em 2-3 sessões, porque o ganho inicial é principalmente neural.",
+    "nota_execucao": 8,
+    "modelo": "Claude Opus 5.5"
+   }
+  },
   {
    "date": "2026-12-23",
    "activityId": 25487722178,
