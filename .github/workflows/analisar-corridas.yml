@@ -37,6 +37,7 @@ on:
         default: ''
   schedule:
     - cron: '15,45 10-12 * * *'   # 07:15–09:45 BRT — pós-treino da manhã
+    - cron: '15,45 21 * * *'      # 18:15–18:45 BRT — pós-academia das 17h30 (pedido dele, 24/12/2026)
     - cron: '15,45 22,23 * * *'   # 19:15–20:45 BRT — pós-treino da noite
     - cron: '15,45 0,1 * * *'     # 21:15–22:45 BRT — fim da janela noturna
     - cron: '0 17 * * *'          # 14:00 BRT — varredura diária (horários atípicos)

@@ -209,7 +209,7 @@ Terminou a corrida → GitHub Actions busca no Garmin, o Gemini analisa e o app 
 - **Arquivos**: `pipeline/analisar.py` (o pipeline; funções puras testadas em
   `pipeline/test_analisar.py` — `python3 pipeline/test_analisar.py`), `pipeline/dump-plano.mjs`
   (data.js → plano.json, fonte única do calendário), `.github/workflows/analisar-corridas.yml`
-  (dispatch + crons nas janelas de treino BRT). Saídas commitadas: `data/analises.json`,
+  (dispatch + crons nas janelas de treino BRT: 7h15–9h45, 14h, 18h15–22h45). Saídas commitadas: `data/analises.json`,
   `data/historico.json` (+ tendências), `data/pipeline-status.json` (Ajustes lê).
 - **Auth Garmin**: garth 0.8.0 (pinado; deprecado — Garmin mudou o auth em mar/2026 e o
   projeto parou, mas 0.8.0 segue sendo a última versão) via Secret `GARMIN_TOKEN` — o garth
