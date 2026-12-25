@@ -1,5 +1,5 @@
 {
- "atualizadoEm": "2026-12-24T18:45:38-03:00",
+ "atualizadoEm": "2026-12-24T22:20:17-03:00",
  "janelas": [
   {
    "quando": "2026-12-24T06:00",
@@ -11,19 +11,19 @@
    "quando": "2026-12-24T19:00",
    "temp": 31,
    "chuvaPct": 0,
-   "umidade": 40
+   "umidade": 30
   },
   {
    "quando": "2026-12-25T06:00",
    "temp": 23,
    "chuvaPct": 0,
-   "umidade": 59
+   "umidade": 61
   },
   {
    "quando": "2026-12-25T19:00",
    "temp": 30,
-   "chuvaPct": 2,
-   "umidade": 38
+   "chuvaPct": 0,
+   "umidade": 35
   }
  ]
 }
