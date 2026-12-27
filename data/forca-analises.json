@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-27T11:13:46-03:00",
+ "atualizadoEm": "2026-12-27T11:14:35-03:00",
  "analises": [
   {
    "date": "2026-12-26",
    "activityId": 25521403605,
-   "geradoEm": "2026-12-27T11:13:48-03:00",
+   "geradoEm": "2026-12-27T11:14:36-03:00",
    "sessao": {
     "minutos": 22,
     "series": 10,
@@ -62,8 +62,8 @@
        }
       ],
       "status": "carga_up",
-      "deltaCarga": 20.5,
-      "deltaReps": 1
+      "deltaCarga": 42.5,
+      "deltaReps": 3
      },
      {
       "nome": null,
@@ -75,28 +75,29 @@
         "s": 58
        }
       ],
-      "status": "novo",
-      "deltaCarga": null,
-      "deltaReps": null
+      "status": "ajuste",
+      "deltaCarga": -19.5,
+      "deltaReps": 0
      }
     ]
    },
    "ia": {
-    "resumo": "Sessão livre de musculação, curta e densa: 22 minutos, 10 séries e 4.888 kg de volume, num dia sem treino planejado. O relógio não reconheceu a maior parte dos exercícios (9 séries ficaram agrupadas como desconhecido), então a leitura vale pelo conjunto e não por movimento. As reps ficaram entre 11 e 15 em todas as séries, uma faixa típica de hipertrofia.",
-    "comparacao_plano": "Não havia musculação prevista para hoje, então a sessão entra como complemento da semana, na fase de retorno (superiores leves, perna só na versão do joelho). A sessão anterior usada na comparação é de 168 dias atrás e o grupo desconhecido parece misturar aparelhos diferentes (cargas de 12,5 a 52,5 kg), por isso o +20,5 kg calculado não deve ser lido como progressão real. Esta sessão serve melhor como novo ponto de partida.",
+    "resumo": "Inferior B de sexta (25/12) feito no sábado: 10 séries em 22 minutos, 4.888 kg de volume, quase tudo entre 11 e 15 reps. É a primeira sessão deste treino em 50 dias, então vale como re-entrada, e a régua do dia é voltar com controle, não a carga de novembro. O relógio não identificou os exercícios, por isso a leitura abaixo é do conjunto da sessão, não de cada movimento.",
+    "comparacao_plano": "O plano pós-infiltração previa 8 exercícios e 18 séries; o registro mostra 10 séries, em formato mais enxuto. As reps (11 a 15) combinam com as faixas de 10 a 15 da maior parte da lista. Nove séries com cargas de 12,5 a 52,5 kg caíram num único bloco sem nome, e a décima veio como barra fixa, que não está no plano do dia. Por isso, o \"+42,5 kg\" e o \"-19,5 kg\" provavelmente comparam exercícios diferentes e não indicam progressão nem redução real.",
     "pontos_fortes": [
-     "Consistência nas séries de 52,5 kg: cinco séries entre 11 e 13 reps, sem queda de reps da primeira para a última.",
-     "Boa densidade: 10 séries em 22 minutos, um formato que cabe em dia corrido e ainda entrega estímulo para manter massa muscular.",
-     "Reps de 11 a 15 em toda a sessão, com carga moderada, combinam com a fase de retorno: há tensão mecânica para o músculo sem exigir cargas máximas."
+     "Você trouxe para o sábado o treino que caiu no feriado e manteve o estímulo de perna na semana, ainda com um dia de intervalo antes de segunda.",
+     "As cinco séries com 52,5 kg ficaram entre 11 e 13 reps, sem queda ao longo da sessão: sinal de esforço bem dosado para uma volta depois de 50 dias.",
+     "Dez séries em 22 minutos formam uma dose compacta, coerente com a re-entrada: estímulo suficiente para readaptar, com menos chance de dor muscular tardia."
     ],
     "pontos_atencao": [
-     "Nove das 10 séries ficaram sem nome no relógio. Ajustar o exercício no Garmin ou marcar as séries no Modo Treino do app permite comparar carga e reps por movimento na próxima vez.",
-     "Se alguma dessas séries foi de perna, vale conferir se ela está na versão pós-infiltração do joelho, que segue até 03/01 sem leg press, búlgaro nem extensora."
+     "Sem os nomes, não dá para confirmar quais exercícios de proteção do joelho e do pé entraram (abdução, panturrilha, calcanhar com anilha, tibial e Copenhagen). Se algum ficou fora, abdução e calcanhar com anilha são boas prioridades para a próxima.",
+     "Vale conferir a que exercício correspondem os 52,5 kg: nesta fase a perna segue com carga leve, RIR 3-4 e sem leg press, búlgaro ou extensora, com a orientação da fisio em primeiro lugar."
     ],
-    "proxima_dica": "Na próxima sessão com estes exercícios, repita as mesmas cargas (52,5 kg e 45 kg nas séries principais) com 3 reps na reserva e registre o nome de cada um: com essa base identificada, a progressão dupla passa a indicar exatamente onde subir.",
-    "nota_execucao": null,
+    "proxima_dica": "No próximo Inferior B (sexta 01/01 ou sábado 02/01), registre cada série pelo Modo Treino do app, começando pela abdução 3 × 15, e mantenha as cargas de hoje com RIR 3-4: assim a progressão dupla ganha uma base confiável por exercício.",
+    "nota_execucao": 7,
     "modelo": "Claude Opus 5.5"
-   }
+   },
+   "planoDe": "2026-12-25"
   },
   {
    "date": "2026-12-24",
