@@ -1,7 +1,105 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-24T15:22:23-03:00",
+ "atualizadoEm": "2026-12-27T10:02:30-03:00",
  "analises": [
+  {
+   "date": "2026-12-26",
+   "activityId": 25521403605,
+   "geradoEm": "2026-12-27T10:02:32-03:00",
+   "sessao": {
+    "minutos": 22,
+    "series": 10,
+    "volumeKg": 4888,
+    "exercicios": [
+     {
+      "nome": null,
+      "categoria": "UNKNOWN",
+      "series": [
+       {
+        "reps": 11,
+        "kg": 52.5,
+        "s": 81
+       },
+       {
+        "reps": 13,
+        "kg": 52.5,
+        "s": 36
+       },
+       {
+        "reps": 11,
+        "kg": 52.5,
+        "s": 47
+       },
+       {
+        "reps": 11,
+        "kg": 12.5,
+        "s": 37
+       },
+       {
+        "reps": 11,
+        "kg": 52.5,
+        "s": 35
+       },
+       {
+        "reps": 11,
+        "kg": 52.5,
+        "s": 42
+       },
+       {
+        "reps": 15,
+        "kg": 39.0,
+        "s": 32
+       },
+       {
+        "reps": 12,
+        "kg": 45.0,
+        "s": 25
+       },
+       {
+        "reps": 11,
+        "kg": 45.0,
+        "s": 25
+       }
+      ],
+      "status": "carga_up",
+      "deltaCarga": 42.5,
+      "deltaReps": 3
+     },
+     {
+      "nome": null,
+      "categoria": "PULL_UP",
+      "series": [
+       {
+        "reps": 11,
+        "kg": 12.5,
+        "s": 58
+       }
+      ],
+      "status": "ajuste",
+      "deltaCarga": -19.5,
+      "deltaReps": 0
+     }
+    ]
+   },
+   "ia": {
+    "resumo": "Versão curta do Inferior B, planejada para sexta (25/12) e feita no sábado: 22 minutos, 10 séries e 4.888 kg de volume. Depois de 50 dias sem esse treino e em plena fase pós-infiltração, manter a sessão em formato reduzido foi uma boa decisão de gestão de carga. O relógio não identificou os exercícios, então a leitura vale para a sessão como um todo, não para cada movimento.",
+    "comparacao_plano": "A versão curta pede só os exercícios principais e de proteção, com 2 séries cada, e as 10 séries registradas são compatíveis com esse formato. As reps ficaram entre 11 e 15, próximas das faixas de 10 a 15 da maior parte do plano. Os status de carga (+42,5 kg e -19,5 kg) não representam progressão nem queda: 9 séries caíram num único bloco sem nome e 1 foi registrada como barra fixa, provavelmente por detecção automática do relógio. Com 50 dias de intervalo, a sessão anterior também não serve de régua: esta é a nova referência.",
+    "pontos_fortes": [
+     "Você levou o treino do feriado para o sábado e manteve o estímulo de perna da semana em apenas 22 minutos.",
+     "As cinco séries com 52,5 kg ficaram entre 11 e 13 reps, sem queda ao longo da sessão: sinal de carga bem dosada para uma re-entrada.",
+     "As 10 séries ficaram entre 11 e 15 reps, faixa que gera volume efetivo para hipertrofia sem exigir cargas máximas nesta fase do joelho."
+    ],
+    "pontos_atencao": [
+     "Sem os nomes dos exercícios, não dá para confirmar quais itens de proteção (abdução, panturrilha, calcanhar) entraram na sessão. Marcar as séries no Modo Treino ou corrigir os nomes no Garmin resolve isso.",
+     "Depois de 50 dias, a musculatura readapta mais rápido que os tendões. Repetir as cargas nas próximas 2 ou 3 sessões aproveita o efeito de sessão repetida e reduz a dor muscular antes da corrida de segunda."
+    ],
+    "proxima_dica": "No próximo Inferior B (sexta 01/01 ou sábado 02/01), comece pela abdução de quadril em 3×15, repita as cargas de hoje com RIR 3-4 e confirme o nome de cada exercício no relógio ou no Modo Treino, para a progressão dupla voltar a ter uma base comparável.",
+    "nota_execucao": 8,
+    "modelo": "Claude Opus 5.5"
+   },
+   "versaoCurta": true,
+   "planoDe": "2026-12-25"
+  },
   {
    "date": "2026-12-24",
    "activityId": 25496274775,
