@@ -125,27 +125,40 @@ export function autoDisparar() {
 // ---------- marcações do app que o parecer da IA precisa saber (v9.9) ----------
 // "versão curta" e "outra academia" costumam ser marcadas ANTES do treino, quando o relógio ainda não
 // gravou nada. Depois que a sessão chega analisada sem a marcação, o app pede a reanálise UMA vez.
-function sincronizarMarcacoes() {
+export function sincronizarMarcacoes() {
   if (!patGarmin()) return;
   const st = S.getState();
   const ult = (tipo) => { const m = new Map(); for (const e of st.events) if (e.type === tipo) m.set(e.date, e); return m; };
   const curtos = ult('gym_curto'), locais = ult('gym_local');
   const limite = D.addDays(hojeKey(), -6);
-  const curto = [], fora = [];
+  const curto = [], fora = [], remanejado = [];
   for (const a of sessoesForca()) {
     if (!a.ia || a.date < limite) continue;
     const pedido = st.settings.marcacoesPedidas || {};
     if (curtos.get(a.date)?.curto && !a.versaoCurta && !pedido[`c${a.activityId}`]) curto.push(a.activityId);
     if (locais.get(a.date)?.outra && !a.outraAcademia && !pedido[`o${a.activityId}`]) fora.push(a.activityId);
+    // v9.10: treino de outro dia do plano (trazido ou vinculado) — a IA avalia contra o plano daquele dia
+    const pl = D.planoGym(st.events, a.date);
+    const quer = pl !== a.date ? pl : null;
+    if ((a.planoDe || null) !== quer && !pedido[`r${a.activityId}:${quer || ''}`]) remanejado.push(`${a.activityId}:${quer || ''}`);
   }
-  if (!curto.length && !fora.length) return;
+  // sessão do relógio ainda SEM parecer: já manda o dia do plano, para o 1º parecer sair certo
+  const analisadas = new Set(sessoesForca().map((a) => a.activityId));
+  for (const f of dados.historico?.forcas || []) {
+    if (f.date < limite || analisadas.has(f.activityId)) continue;
+    const pl = D.planoGym(st.events, f.date);
+    if (pl !== f.date && !(st.settings.marcacoesPedidas || {})[`r${f.activityId}:${pl}`]) remanejado.push(`${f.activityId}:${pl}`);
+  }
+  if (!curto.length && !fora.length && !remanejado.length) return;
   const marca = { ...(st.settings.marcacoesPedidas || {}) };
   curto.forEach((i) => { marca[`c${i}`] = Date.now(); });
   fora.forEach((i) => { marca[`o${i}`] = Date.now(); });
+  remanejado.forEach((r) => { marca[`r${r}`] = Date.now(); });
   S.setSetting('marcacoesPedidas', marca);
   const inputs = {};
   if (curto.length) inputs.versao_curta = curto.join(',');
   if (fora.length) inputs.outra_academia = fora.join(',');
+  if (remanejado.length) inputs.remanejado = remanejado.join(',');
   dispararAnalise('auto', inputs);
 }
 
@@ -177,9 +190,15 @@ export function corridaPendente(st, key) {
   return null;
 }
 export function forcaPendente(st, key) {
+  const us = usadas(st, 'gym');
   for (const f of [...(dados.historico?.forcas || [])].reverse()) {
     if (f.date > key || f.date < D.addDays(key, -3)) continue;
     if (st.settings[`garminDispensadoGym_${f.date}`]) continue;
+    // já é o treino de outro dia (vinculado ou concluído no app) — antes a mesma sessão era oferecida de novo
+    if (us.has(f.date)) continue;
+    // trazido antes de treinar (v9.10): a sessão é desse dia do plano, sem pergunta
+    const rem = D.gymRemarcado(st.events, f.date);
+    if (rem) { if (!D.workoutsDoDia(st.events, rem).gym && !D.foiPulado(st.events, rem, 'gym')) return { ...f, remarcadoDe: rem }; continue; }
     if (D.workoutsDoDia(st.events, f.date).gym || D.foiPulado(st.events, f.date, 'gym')) continue;
     if (D.treinoDoDia(f.date).gym) return f;
     const sugestaoData = D.sugestaoRemanejamento(st.events, f.date, 'gym');
@@ -188,14 +207,21 @@ export function forcaPendente(st, key) {
   return null;
 }
 
-export function cardConfirmacao({ kind, dataReal, sugestaoData, resumo, dispensarChave }) {
+export function cardConfirmacao({ kind, dataReal, sugestaoData, remarcadoDe, resumo, dispensarChave }) {
   const nomeDia = (d) => `${DIA_NOME[D.parseKey(d).getDay()]} (${fmtData(d)})`;
   const oque = kind === 'corrida' ? 'uma corrida' : 'um treino de força';
+  if (remarcadoDe) {
+    const c = el(`<div class="card slot"><p class="slot-txt">O Garmin registrou o treino de ${nomeDia(remarcadoDe)}, feito na ${nomeDia(dataReal)}. ${esc(resumo)} Marcar como feito?</p>
+      <div class="botoes"><button class="btn sec" id="nao">Agora não</button><button class="btn pri" id="sim">Marcar feito</button></div></div>`);
+    c.querySelector('#sim').onclick = () => { S.addEvent({ type: 'workout', date: remarcadoDe, kind, done: true, origemData: dataReal }); snackbar('Treino marcado.'); sincronizarMarcacoes(); };
+    c.querySelector('#nao').onclick = () => S.setSetting(dispensarChave, true);
+    return c;
+  }
   if (sugestaoData) {
     const alvo = kind === 'corrida' ? D.treinoDoDia(sugestaoData).corrida?.nome : D.treinoDoDia(sugestaoData).gym;
     const c = el(`<div class="card slot"><p class="slot-txt">O Garmin registrou ${oque} na ${nomeDia(dataReal)}, fora do plano. ${esc(resumo)} Foi o treino de ${nomeDia(sugestaoData)}${alvo ? ` (${esc(alvo)})` : ''}?</p>
       <div class="botoes"><button class="btn sec" id="nao">Agora não</button><button class="btn sec" id="extra">Foi extra</button><button class="btn pri" id="sim">Foi esse</button></div></div>`);
-    c.querySelector('#sim').onclick = () => { S.addEvent({ type: 'workout', date: sugestaoData, kind, done: true, origemData: dataReal }); snackbar('Treino marcado.'); };
+    c.querySelector('#sim').onclick = () => { S.addEvent({ type: 'workout', date: sugestaoData, kind, done: true, origemData: dataReal }); snackbar('Treino marcado.'); if (kind === 'gym') sincronizarMarcacoes(); };
     c.querySelector('#extra').onclick = () => { S.addEvent({ type: 'workout', date: dataReal, kind, done: true }); snackbar('Marcado como treino extra.'); };
     c.querySelector('#nao').onclick = () => S.setSetting(dispensarChave, true);
     return c;
@@ -240,7 +266,7 @@ function sheetVincular(kind, alvo, candidatos) {
   for (const c of candidatos) {
     const resumo = kind === 'corrida' ? `${num(c.distanciaKm, 2)} km${c.paceMedio ? ` · ${c.paceMedio}/km` : ''}` : `${c.minutos ? `${c.minutos} min` : 'sessão'}${c.nome ? ` · ${esc(c.nome)}` : ''}`;
     const b = el(`<button class="item-lista"><span><b>${DIA_NOME[D.parseKey(c.date).getDay()]} ${fmtData(c.date)}</b><small>${resumo}</small></span><span class="seta">›</span></button>`);
-    b.onclick = () => { S.addEvent({ type: 'workout', date: alvo, kind, done: true, origemData: c.date }); fecharSheet(); snackbar('Treino marcado.'); };
+    b.onclick = () => { S.addEvent({ type: 'workout', date: alvo, kind, done: true, origemData: c.date }); fecharSheet(); snackbar('Treino marcado.'); if (kind === 'gym') sincronizarMarcacoes(); };
     box.querySelector('#l').append(b);
   }
   abrirSheet(box);

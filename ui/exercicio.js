@@ -3,8 +3,8 @@ import * as D from '../derive.js';
 import * as S from '../store.js';
 import { exercicioDoPlano, substitutos, NOME_MUSCULO, EXERCICIOS } from '../exercicios.js';
 import { figura, mapa } from '../figuras.js';
-import { el, esc, abrirSheet, fecharSheet, fmtData, num, IC } from './base.js';
-import { sessoesForca, forcasPorData, marcarOutraAcademia } from './garmin.js';
+import { el, esc, abrirSheet, fecharSheet, fmtData, num, IC, hojeKey } from './base.js';
+import { sessoesForca, forcasPorData, marcarOutraAcademia, sincronizarMarcacoes } from './garmin.js';
 import { sheetAvaliarVideo, listaAvaliacoes } from './video.js';
 
 // nomes pelos quais o exercício aparece nas sessões: os do Garmin + o do app (sem relógio)
@@ -14,15 +14,21 @@ export const nomeGravado = (ex) => ex?.garmin?.[0] || `APP_${ex?.id}`;
 export function todasSessoes(events = S.getState().events) {
   const garmin = sessoesForca();
   const datas = new Set([...garmin.map((a) => a.date), ...forcasPorData()]);
-  return [...garmin, ...D.sessoesDoApp(events, datas)];
+  // planoDe: sessão que foi o treino de outro dia (v9.10) — o app sabe antes do pipeline reanalisar
+  return [...garmin, ...D.sessoesDoApp(events, datas)].map((a) => {
+    const p = D.planoGym(events, a.date);
+    return p !== a.date ? { ...a, planoDe: p } : a;
+  });
 }
 
 // descanso sugerido pela faixa de reps (força pede mais pausa que hipertrofia)
 export const descansoS = (faixa) => (faixa.porTempo ? 45 : faixa.max <= 8 ? 120 : faixa.max <= 12 ? 90 : 60);
 
 // treino de academia de uma data → itens com catálogo, faixa, troca aplicada e carga da última vez
+// `key` = dia REAL do treino; a lista vem do dia do PLANO (o mesmo, ou outro dia trazido — v9.10)
 export function itensDoDia(key, events = S.getState().events) {
-  const doDia = D.gymDoDia(key);
+  const plano = D.planoGym(events, key);
+  const doDia = D.gymDoDia(plano);
   const sa = D.sessaoApp(events, key);
   const contagem = {};
   const seriesAcum = {};
@@ -51,7 +57,7 @@ export function itensDoDia(key, events = S.getState().events) {
     const seriesAntes = g ? (seriesAcum[g] || 0) : 0;
     if (g) seriesAcum[g] = seriesAntes + faixaPlano.series;
     if (manter && !manter.has(idx)) return null;
-    const opts = { ocorrencia, porTempo: ex?.porTempo || faixa.porTempo, preferirDow: D.parseKey(key).getDay(), seriesAntes, nSeries: faixaPlano.series, garminRepete: (repete[g] || 0) > 1 };
+    const opts = { ocorrencia, porTempo: ex?.porTempo || faixa.porTempo, preferirDow: D.parseKey(plano).getDay(), seriesAntes, nSeries: faixaPlano.series, garminRepete: (repete[g] || 0) > 1 };
     const ultima = ex ? D.ultimaCarga(sessoes, nomesDe(ex), key, opts) : null;
     // o que foi feito NO PRÓPRIO dia exibido (relógio ou app) — é isso que o card mostra depois do treino
     const noDia = ex ? D.ultimaCarga(todas.filter((a) => a.date === key), nomesDe(ex), D.addDays(key, 1), opts) : null;
@@ -94,6 +100,7 @@ export function ehCurto(date, events = S.getState().events) {
 export function alternarCurto(date) {
   const novo = !ehCurto(date);
   S.addEvent({ type: 'gym_curto', date, curto: novo });
+  if (novo && date < hojeKey()) sincronizarMarcacoes(); // marcado depois do treino: a IA refaz o parecer
 }
 
 // treino em outra academia (v9.4): marcar/desmarcar o dia

@@ -395,6 +395,48 @@ export function sugestaoRemanejamento(events, dataAtividade, kind, janelaDias = 
   return null;
 }
 
+// ---- v9.10: fazer o treino de OUTRO dia (sexta feriado → sábado) ----
+// Evento {type:'gym_remarcado', date: dia REAL, de: dia do PLANO | null (desfaz)} — último vence.
+// As séries, a versão curta e a sessão do relógio ficam na data REAL; o "feito" vai para o dia do
+// plano com origemData = data real (o mesmo formato do remanejamento da v7.10).
+export function gymRemarcado(events, date) {
+  let de = null;
+  for (const e of events) if (e.type === 'gym_remarcado' && e.date === date) de = e.de || null;
+  return de;
+}
+// dia do PLANO por trás da academia feita em `date`: remarcado antes, vinculado depois, ou o próprio dia
+export function planoGym(events, date) {
+  const rem = gymRemarcado(events, date);
+  if (rem) return rem;
+  const ult = new Map();
+  for (const e of events) if (e.type === 'workout' && e.kind === 'gym') ult.set(e.date, e);
+  for (const e of ult.values()) if (e.done && e.origemData === date && e.date !== date) return e.date;
+  return date;
+}
+// dia REAL em que o treino do plano `date` foi (ou vai ser) feito
+export function dataRealGym(events, date) {
+  const orig = origemAtividade(events, date, 'gym');
+  if (orig !== date) return orig;
+  const ult = new Map();
+  for (const e of events) if (e.type === 'gym_remarcado') ult.set(e.date, e.de || null);
+  for (const [real, de] of ult) if (de === date) return real;
+  return date;
+}
+// treino de academia dos últimos dias que dá para trazer para `key` (dia sem academia no plano).
+// Só da MESMA semana (a seguinte tem os seus) e nunca um dia com sessão no relógio — esse é para confirmar.
+export function gymParaTrazer(events, key, datasGarmin = new Set(), janelaDias = 4) {
+  if (gymRemarcado(events, key)) return null;
+  const ult = new Map();
+  for (const e of events) if (e.type === 'gym_remarcado') ult.set(e.date, e.de || null);
+  const jaRemarcados = new Set([...ult.values()].filter(Boolean));
+  for (let i = 1; i <= janelaDias; i++) {
+    const d = addDays(key, -i);
+    if (d < inicioSemana(key)) break;
+    if (treinoDoDia(d).gym && !workoutsDoDia(events, d).gym && !foiPulado(events, d, 'gym') && !jaRemarcados.has(d) && !datasGarmin.has(d)) return d;
+  }
+  return null;
+}
+
 export function semanaTreino(events, key, viagens = []) {
   const ini = inicioSemana(key);
   let gymPlan = 0, gymFeito = 0, corridaPlan = 0, corridaFeita = 0;
@@ -980,6 +1022,8 @@ export function ehPulado(series, porTempo = false) {
 // (o plano pode repetir o mesmo nome do Garmin — ex.: STANDING_CALF_RAISE duas vezes no Inferior B).
 // Retorna a sessão mais recente ANTES de `antes` em que o exercício foi FEITO; se a mais recente
 // tem ele pulado, avisa (puladoNaUltima) mas busca a carga numa anterior.
+// dia da semana do PLANO da sessão (v9.10: sessão feita em outro dia carrega planoDe)
+const dowPlano = (s) => parseKey(s.planoDe || s.date).getDay();
 export function ultimaCarga(analises, garminNomes, antes, { ocorrencia = 0, porTempo = false, preferirDow = null, seriesAntes = 0, nSeries = null, garminRepete = false } = {}) {
   const nomes = new Set(garminNomes || []);
   if (!nomes.size) return null;
@@ -987,7 +1031,7 @@ export function ultimaCarga(analises, garminNomes, antes, { ocorrencia = 0, porT
     .sort((a, b) => (a.date < b.date ? 1 : -1));
   // mesmo dia da semana primeiro (mesmo treino), depois qualquer um
   const ordem = preferirDow === null ? sessoes
-    : [...sessoes.filter((s) => parseKey(s.date).getDay() === preferirDow), ...sessoes.filter((s) => parseKey(s.date).getDay() !== preferirDow)];
+    : [...sessoes.filter((s) => dowPlano(s) === preferirDow), ...sessoes.filter((s) => dowPlano(s) !== preferirDow)];
   let puladoNaUltima = null;
   for (const s of ordem) {
     const achados = s.sessao.exercicios.filter((e) => nomes.has(e.nome));

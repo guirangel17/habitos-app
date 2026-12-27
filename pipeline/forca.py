@@ -11,6 +11,7 @@ Convenções do atleta (importantes):
 - Progressão Dupla: sobe reps dentro da faixa; no topo, sobe carga e as reps
   voltam ao piso — reps caindo após subir carga é o método funcionando.
 """
+import re
 from datetime import datetime
 
 # ---------------- normalização dos sets ----------------
@@ -206,14 +207,60 @@ def aplicar_marcacoes(analises, ids_fora, ids_normal, desde=""):
     return [x for x in analises or [] if not mudou(x)]
 
 
-def baseline_mesmo_dia(date_str, activity_id, analises):
-    """Sessão mais RECENTE do mesmo dia da semana em forca-analises.json.
+def dia_do_plano(analise):
+    """v9.10: dia da semana do TREINO DO PLANO por trás da sessão — uma sessão feita em outro dia
+    (sexta feriado → sábado) carrega `planoDe` e conta como sessão do dia do plano."""
+    return dia_semana_js(analise.get("planoDe") or analise["date"])
+
+
+def ler_remanejados(texto):
+    """'123:2026-12-25,456:2026-12-30' → {123: '2026-12-25', ...}: sessões que foram o treino de outro dia.
+    `123:` (data vazia) = desfazer, volta a valer a própria data (mapeia para None)."""
+    out = {}
+    for p in (texto or "").replace(" ", "").split(","):
+        aid, _, data = p.partition(":")
+        try:
+            aid = int(aid)
+        except ValueError:
+            continue
+        if not data:
+            out[aid] = None
+        elif re.fullmatch(r"\d{4}-\d{2}-\d{2}", data):
+            out[aid] = data
+    return out
+
+
+def aplicar_remanejados(analises, remanejados, desde=""):
+    """Tira do JSON as sessões cujo dia do plano mudou, para o run reanalisá-las (só dentro da janela)."""
+    return [x for x in analises or [] if not (x.get("activityId") in remanejados
+                                               and x.get("planoDe") != remanejados[x.get("activityId")]
+                                               and (x.get("date") or "") >= desde)]
+
+
+def treino_planejado(plano_date, gym_treinos, gym_nomes, gym_fases):
+    """Espelha gymDoDia (derive.js): a lista do dia da semana, trocada pela da FASE (GYM_FASES:
+    [ini, fim, dias, nome, nota, exercicios|None]) quando a data cai numa. None = sem academia."""
+    dia = dia_semana_js(plano_date)
+    base = gym_treinos.get(str(dia))
+    nome = gym_nomes[dia] if dia < len(gym_nomes) else None
+    if not base and not nome:
+        return None
+    for f in gym_fases or []:
+        ini, fim, dias, fase_nome, nota, exs = (list(f) + [None] * 6)[:6]
+        if ini <= plano_date <= fim and dia in (dias or []):
+            lista = exs or [[x[0], re.sub(r"^\d+(-\d+)? ×", "2 ×", x[1]), *x[2:]] for x in (base or [])]
+            return {"nome": nome, "fase": fase_nome, "nota_da_fase": nota, "exercicios": lista}
+    return {"nome": nome, "exercicios": base} if base else None
+
+
+def baseline_mesmo_dia(date_str, activity_id, analises, dia=None):
+    """Sessão mais RECENTE do mesmo dia da semana (do PLANO) em forca-analises.json.
     Duas sessões no mesmo dia: a primeira vira baseline da segunda."""
-    alvo = dia_semana_js(date_str)
+    alvo = dia_semana_js(date_str) if dia is None else dia
     cands = [a for a in analises or []
              if a.get("activityId") != activity_id and a.get("date") and a["date"] <= date_str
              and not a.get("outraAcademia")
-             and dia_semana_js(a["date"]) == alvo and (a.get("sessao") or {}).get("exercicios")]
+             and dia_do_plano(a) == alvo and (a.get("sessao") or {}).get("exercicios")]
     return max(cands, key=lambda a: (a["date"], a.get("geradoEm") or ""), default=None)
 
 
@@ -249,7 +296,7 @@ def dias_desde_baseline(date_str, baseline_date):
     return (datetime.strptime(date_str, "%Y-%m-%d") - datetime.strptime(baseline_date, "%Y-%m-%d")).days
 
 
-def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes, dias_baseline=None, outra_academia=False, versao_curta=False):
+def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes, dias_baseline=None, outra_academia=False, versao_curta=False, outro_dia=None):
     """Contexto enxuto para o Gemini — os fatos já vêm calculados."""
     curto = {"versao_curta": "SIM — o atleta escolheu de propósito a versão de ~25 min (só os exercícios principais e de "
              "proteção, 2 séries cada) porque não dava o treino inteiro. Exercícios faltando NÃO são falha: avalie o que foi "
@@ -257,7 +304,9 @@ def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes,
     fora = {"sessao_em_outra_academia": "SIM — equipamentos diferentes dos de sempre: as cargas NÃO são comparáveis "
             "com as sessões anteriores. Não fale em subir/cair carga nem sugira carga para a próxima sessão; "
             "avalie execução, volume e se o treino planejado foi cumprido."} if outra_academia else {}
-    extra = {**curto, **fora}
+    remarcado = {"feito_em_outro_dia": f"SIM — é o treino planejado para {outro_dia[0]}, feito em {outro_dia[1]} (ex.: o dia do "
+                 "plano era feriado). Avalie contra o treino daquele dia; a data diferente é decisão dele, não atraso."} if outro_dia else {}
+    extra = {**curto, **fora, **remarcado}
     return {**extra,
         "sessao_executada": sessao,
         "dias_desde_a_sessao_anterior_deste_treino": dias_baseline,

@@ -149,6 +149,26 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
   com os números que só o app sabe). Só dados de TREINO — o repo é público, peso/cintura nunca entram.
   No app: card no slot da Hoje (domingo ≥18h e segunda, prioridade mais baixa) e lista em Progresso.
 
+## Treino de outro dia (v9.10) — "sexta foi feriado, fiz no sábado"
+
+- Pedido dele em 27/12/2026: no sábado não havia treino no plano, então não dava para abrir a versão curta nem o
+  Modo Treino. Antes só existia o remanejamento DEPOIS do Garmin (card "Foi o treino de sexta?", v7.10).
+- Evento `gym_remarcado {date: dia REAL, de: dia do PLANO | null}` (último vence). `D.planoGym(events, real)` = dia do
+  plano por trás da academia daquele dia (trazido antes OU vinculado depois via `workout.origemData`);
+  `D.dataRealGym(events, plano)` = o inverso. `itensDoDia(real)` usa a lista do dia do plano.
+- **Séries, versão curta, outra academia e a sessão do relógio ficam na data REAL**; o `workout` feito vai para o dia do
+  plano com `origemData` = data real (o mesmo formato da v7.10 — semana, grade e cronograma não mudaram).
+- Oferta: a Hoje, num dia SEM academia no plano, mostra "O treino de sexta ficou para trás — Fazer hoje"
+  (`D.gymParaTrazer`: até 4 dias, mesma semana, sem decisão, sem sessão no relógio). A Academia tem "Fazer hoje" no dia
+  passado da semana. Trazer para um dia que já tinha o seu = trocar (a Hoje mostra só o trazido).
+- Pipeline: o app manda `remanejado` = `activityId:AAAA-MM-DD` (`id:` vazio = desfazer) por `sincronizarMarcacoes`, inclusive
+  para sessão ainda sem parecer. `forca.py` grava `planoDe`, usa o plano/fase e a baseline do dia do plano
+  (`dia_do_plano`), e avisa a IA (`feito_em_outro_dia`). A "última vez" no app também lê `planoDe`.
+- Junto: o pipeline passou a mandar à IA a lista da FASE (`treino_planejado`, espelho de `gymDoDia`, via `GYM_FASES` no
+  plano.json). Até a v9.9 ia a lista base mesmo na fase pós-infiltração.
+- `forcaPendente` deixou de oferecer de novo uma sessão já vinculada a outro dia (antes, depois do "Foi esse", a mesma
+  sessão podia ser sugerida para um dia ainda mais antigo).
+
 ## Avaliação da execução por vídeo (v9.8, `ui/video.js`)
 
 - **O vídeo nunca sai do celular.** O app tira 10 fotos do trecho escolhido (canvas, lado maior 720 px, JPEG 0,8)

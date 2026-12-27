@@ -736,5 +736,50 @@ class TestDiasDesdeBaseline(unittest.TestCase):
         self.assertIsNone(forca.digest_forca({}, None, None, False, [], [])["dias_desde_a_sessao_anterior_deste_treino"])
 
 
+class TestRemanejado(unittest.TestCase):
+    """v9.10: treino de sexta (feriado) feito no sábado — a sessão conta como sexta."""
+
+    def test_ler(self):
+        self.assertEqual(forca.ler_remanejados("11:2026-12-25, 22:2026-12-30,33:,x:1,44:lixo"),
+                         {11: "2026-12-25", 22: "2026-12-30", 33: None})
+        self.assertEqual(forca.ler_remanejados(""), {})
+
+    def test_aplicar_tira_so_o_que_mudou(self):
+        an = [{"activityId": 1, "date": "2026-12-26"},
+              {"activityId": 2, "date": "2026-12-26", "planoDe": "2026-12-25"},
+              {"activityId": 3, "date": "2026-11-01"}]
+        r = forca.aplicar_remanejados(an, {1: "2026-12-25", 2: "2026-12-25", 3: "2026-10-31"}, "2026-12-20")
+        self.assertEqual([x["activityId"] for x in r], [2, 3])
+        r = forca.aplicar_remanejados(an, {2: None}, "2026-12-20")  # desfazer
+        self.assertEqual([x["activityId"] for x in r], [1, 3])
+
+    def test_baseline_pelo_dia_do_plano(self):
+        sess = {"exercicios": [{"nome": "LEG_CURL"}]}
+        an = [{"activityId": 1, "date": "2026-12-18", "sessao": sess},  # sexta
+              {"activityId": 2, "date": "2026-12-26", "planoDe": "2026-12-25", "sessao": sess}]  # sábado = sexta
+        # sessão de sábado remanejada para sexta compara com a sexta anterior
+        self.assertEqual(forca.baseline_mesmo_dia("2026-12-26", 9, an[:1], 5)["date"], "2026-12-18")
+        # a sexta seguinte compara com o sábado que valeu como sexta
+        self.assertEqual(forca.baseline_mesmo_dia("2027-01-01", 9, an)["activityId"], 2)
+
+    def test_treino_planejado_usa_a_fase(self):
+        treinos = {"5": [["Leg press", "3 × 10"], ["Cadeira flexora", "3 × 12", "nota"]]}
+        nomes = [None, None, None, None, None, "Inferior B", None]
+        fases = [["2026-12-23", "2027-01-03", [3, 5], "Joelho", "nota", [["Elevação pélvica", "2 × 12"]]],
+                 ["2027-02-08", "2027-02-14", [5], "descarga", "n", None]]
+        p = forca.treino_planejado("2026-12-25", treinos, nomes, fases)
+        self.assertEqual(p["fase"], "Joelho")
+        self.assertEqual(p["exercicios"], [["Elevação pélvica", "2 × 12"]])
+        p = forca.treino_planejado("2027-02-12", treinos, nomes, fases)
+        self.assertEqual(p["exercicios"], [["Leg press", "2 × 10"], ["Cadeira flexora", "2 × 12", "nota"]])
+        self.assertEqual(forca.treino_planejado("2027-01-15", treinos, nomes, fases)["exercicios"], treinos["5"])
+        self.assertIsNone(forca.treino_planejado("2026-12-26", treinos, nomes, fases))  # sábado
+
+    def test_digest_avisa_outro_dia(self):
+        d = forca.digest_forca({}, None, None, False, [], [], outro_dia=("2026-12-25", "2026-12-26"))
+        self.assertIn("2026-12-25", d["feito_em_outro_dia"])
+        self.assertNotIn("feito_em_outro_dia", forca.digest_forca({}, None, None, False, [], []))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

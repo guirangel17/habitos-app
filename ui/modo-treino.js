@@ -55,7 +55,7 @@ export function sessaoParaRetomar() {
   const st = S.getState();
   const key = hojeKey();
   const m = st.settings.modoTreino;
-  if (!m || m.date !== key || D.workoutsDoDia(st.events, key).gym) return null;
+  if (!m || m.date !== key || D.workoutsDoDia(st.events, D.planoGym(st.events, key)).gym) return null;
   const ultimo = [...st.events].reverse().find((e) => e.type === 'gym_set' && e.date === key);
   return ultimo && Date.now() - ultimo.ts < 2 * 3600e3 ? m : null;
 }
@@ -96,7 +96,7 @@ function desenhar() {
   const ultimo = sess.i === itens.length - 1;
   const totalSeries = itens.reduce((t, x) => t + x.faixa.series, 0);
   const feitasTot = itens.reduce((t, x) => t + Math.min(x.feitas, x.faixa.series), 0);
-  const plano = D.treinoDoDia(sess.date).gym || 'Treino';
+  const plano = D.treinoDoDia(D.planoGym(S.getState().events, sess.date)).gym || 'Treino';
   const nomeFig = ex ? figura(ex.pose, { prim: ex.prim, sec: ex.sec, rotulo: ex.nome, animar: !reduzMovimento() }) : '';
 
   tela.innerHTML = '';
@@ -157,7 +157,9 @@ function desenhar() {
   tela.querySelector('#mt-prox').onclick = () => {
     if (!ultimo) return ir(1);
     const st = S.getState();
-    if (!D.workoutsDoDia(st.events, sess.date).gym) S.addEvent({ type: 'workout', date: sess.date, kind: 'gym', done: true, fonte: 'app' });
+    // treino de outro dia (v9.10): o feito vai para o dia do plano, com a data real como origem
+    const pl = D.planoGym(st.events, sess.date);
+    if (!D.workoutsDoDia(st.events, pl).gym) S.addEvent({ type: 'workout', date: pl, kind: 'gym', done: true, fonte: 'app', ...(pl !== sess.date ? { origemData: sess.date } : {}) });
     const n = D.sessaoApp(S.getState().events, sess.date).total;
     S.setSetting('modoTreino', null);
     fecharModoTreino();

@@ -623,5 +623,30 @@ ok(D.fase('2026-12-23') === 'manutencao', 'dieta: depois da prova de 2026 volta 
   ok(u.kg === 100 && u.reps.join() === '8,7', 'ultimaCarga lê a sessão registrada no app');
 }
 
+// ---- v9.10: treino de outro dia (sexta 25/12 feriado → sábado 26/12) ----
+{
+  const SEX = '2026-12-25', SAB = '2026-12-26';
+  ok(D.treinoDoDia(SEX).gym && !D.treinoDoDia(SAB).gym, 'premissa: sexta tem academia, sábado não');
+  ok(D.gymParaTrazer([], SAB) === SEX, 'sábado oferece trazer o treino de sexta');
+  const rem = [{ type: 'gym_remarcado', date: SAB, de: SEX, ts: 1 }];
+  ok(D.gymRemarcado(rem, SAB) === SEX && D.planoGym(rem, SAB) === SEX, 'trazido: sábado usa o plano de sexta');
+  ok(D.dataRealGym(rem, SEX) === SAB, 'sexta sabe que vai ser feita no sábado');
+  ok(D.gymParaTrazer(rem, SAB) === null, 'com treino trazido, não oferece outro');
+  ok(D.gymParaTrazer(rem, '2026-12-27') !== SEX, 'domingo não oferece de novo a sexta já trazida');
+  ok(D.gymParaTrazer([], SAB, new Set([SEX])) !== SEX, 'sexta com sessão no relógio não é oferecida (é para confirmar)');
+  ok(D.gymParaTrazer([], '2026-12-28') === null, 'segunda não oferece treino da semana anterior');
+  const desfeito = [...rem, { type: 'gym_remarcado', date: SAB, de: null, ts: 2 }];
+  ok(D.gymRemarcado(desfeito, SAB) === null && D.planoGym(desfeito, SAB) === SAB && D.dataRealGym(desfeito, SEX) === SEX, 'desfazer volta ao normal');
+  const vinc = [{ type: 'workout', date: SEX, kind: 'gym', done: true, origemData: SAB }];
+  ok(D.planoGym(vinc, SAB) === SEX && D.dataRealGym(vinc, SEX) === SAB, 'vinculado depois pelo Garmin também vale');
+  ok(D.gymParaTrazer(vinc, SAB) === null || D.gymParaTrazer(vinc, SAB) !== SEX, 'sexta feita não é oferecida');
+  ok(D.gymParaTrazer([{ type: 'workout', date: SEX, kind: 'gym', done: false, pulado: true }], SAB) !== SEX, 'sexta pulada não é oferecida');
+  ok(D.gymDoDia(D.planoGym(rem, SAB)).exercicios.length > 0, 'lista do dia trazido não é vazia');
+  // "última vez": sessão de sábado que valeu como sexta conta como sexta
+  const sess = (date, kg, planoDe) => ({ date, ...(planoDe ? { planoDe } : {}), sessao: { exercicios: [{ nome: 'LEG_CURL', series: [{ reps: 10, kg }] }] } });
+  const u = D.ultimaCarga([sess('2026-12-31', 20), sess(SAB, 35, SEX)], ['LEG_CURL'], '2027-01-01', { preferirDow: 5 });
+  ok(u.kg === 35, 'ultimaCarga prefere a sessão que valeu como sexta');
+}
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTODOS OS TESTES PASSARAM');
 process.exit(falhas ? 1 : 0);

@@ -3,7 +3,7 @@ import * as D from '../derive.js';
 import * as S from '../store.js';
 import { EXERCICIOS, GRUPOS, NOME_MUSCULO, exercicioDoPlano } from '../exercicios.js';
 import { el, esc, fmtData, hojeKey, snackbar, IC, DIA_CURTO, num, ctx, viagensCfg } from './base.js';
-import { forcaDoDia, sessoesForca, forcasPorData, blocoAnaliseForca, acoesDiaSemCheck, carregarAnalises } from './garmin.js';
+import { forcaDoDia, sessoesForca, forcasPorData, blocoAnaliseForca, acoesDiaSemCheck, carregarAnalises, sincronizarMarcacoes } from './garmin.js';
 import { itensDoDia, textoUltima, miniatura, sheetExercicio, todasSessoes, nomesDe, ehOutraAcademia, alternarOutraAcademia, ehCurto, alternarCurto } from './exercicio.js';
 import { abrirModoTreino } from './modo-treino.js';
 import { sparkline } from './graficos.js';
@@ -19,10 +19,18 @@ export function minutosEstimados(itens) {
 // nome do catálogo a partir do exerciseName do Garmin (para o parecer da sessão)
 export const nomePorGarmin = (ex) => EXERCICIOS.find((e) => e.garmin?.includes(ex.nome))?.nome || null;
 
-export function marcarGym(date, feito) {
-  const e = S.addEvent({ type: 'workout', date, kind: 'gym', done: !feito, fonte: 'app' });
+// `origemData`: dia real em que o treino do plano `date` foi feito (v9.10, treino de outro dia)
+export function marcarGym(date, feito, origemData = null) {
+  const e = S.addEvent({ type: 'workout', date, kind: 'gym', done: !feito, fonte: 'app', ...(origemData && origemData !== date && !feito ? { origemData } : {}) });
   if (!feito) snackbar('Treino marcado.', () => S.removeEvent(e.id));
+  if (!feito && origemData && origemData !== date) sincronizarMarcacoes();
 }
+// trazer o treino do plano `de` para `real` (v9.10); de = null desfaz
+export function trazerTreino(real, de) {
+  const e = S.addEvent({ type: 'gym_remarcado', date: real, de });
+  snackbar(de ? `Treino de ${DIA_NOME_LONGO[D.parseKey(de).getDay()]} trazido para ${real === hojeKey() ? 'hoje' : fmtData(real)}.` : 'Desfeito.', () => S.removeEvent(e.id));
+}
+export const DIA_NOME_LONGO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 export function renderAcademia(root) {
   carregarAnalises();
@@ -35,7 +43,8 @@ export function renderAcademia(root) {
 
 function diaPadrao(sem, key) {
   const gyms = sem.dias.filter((d) => d.plano.gym);
-  return (gyms.find((d) => d.date === key) || gyms.find((d) => d.date > key) || gyms[gyms.length - 1])?.date || null;
+  const rem = D.gymRemarcado(S.getState().events, key); // treino trazido para hoje (v9.10)
+  return (gyms.find((d) => d.date === rem) || gyms.find((d) => d.date === key) || gyms.find((d) => d.date > key) || gyms[gyms.length - 1])?.date || null;
 }
 
 function renderTreinos(root) {
@@ -72,28 +81,32 @@ function renderTreinos(root) {
   for (const d of sem.dias.filter((x) => x.plano.gym)) {
     const feito = !!d.feito.gym;
     const pulado = !feito && D.foiPulado(st.events, d.date, 'gym');
-    const sub = feito ? `feito${forcaDoDia(d.date)[0]?.sessao?.minutos ? ` · ${forcaDoDia(d.date)[0].sessao.minutos} min` : ''}`
-      : pulado ? 'não vai fazer' : forcas.has(d.date) ? 'no relógio — confirmar' : d.viagem ? 'viagem' : d.date === key ? 'hoje' : faseTreino(d.date) || '';
+    const real = D.dataRealGym(st.events, d.date);
+    const emOutro = real !== d.date ? ` no ${DIA_CURTO[D.parseKey(real).getDay()].toLowerCase()}` : '';
+    const sub = feito ? `feito${emOutro}${forcaDoDia(real)[0]?.sessao?.minutos ? ` · ${forcaDoDia(real)[0].sessao.minutos} min` : ''}`
+      : pulado ? 'não vai fazer' : emOutro ? `vai fazer${emOutro}` : forcas.has(d.date) ? 'no relógio — confirmar' : d.viagem ? 'viagem' : d.date === key ? 'hoje' : faseTreino(d.date) || '';
     const c = el(`<div class="card treino-card ${d.date === alvo ? 'sel' : ''} ${feito ? 'feito' : ''}">
       <button class="tc-info" aria-pressed="${d.date === alvo}"><span class="k">${DIA_CURTO[D.parseKey(d.date).getDay()]}${d.date === key ? ' · hoje' : ''}</span><b>${esc(nomeTreino(d.date))}</b><small>${esc(sub)}</small></button>
       ${d.date <= key ? `<button class="check ${feito ? 'on' : ''}" aria-pressed="${feito}" aria-label="Marcar ${esc(nomeTreino(d.date))} como feito">${IC.check}</button>` : ''}
     </div>`);
     c.querySelector('.tc-info').onclick = () => { ctx.diaAcademia = d.date === diaPadrao(sem, key) ? null : d.date; if (!ctx.diaAcademia) ctx.semAcademia = semIni === semAtual ? null : semIni; ctx.render(); };
-    c.querySelector('.check')?.addEventListener('click', () => marcarGym(d.date, feito));
+    c.querySelector('.check')?.addEventListener('click', () => marcarGym(d.date, feito, real));
     grade.append(c);
   }
   const placar = el(`<p class="placar">${sem.gymFeito} de ${sem.gymPlan} ${semIni === semAtual ? 'nesta semana' : 'na semana'}${sem.gymFeito >= sem.gymPlan && sem.gymPlan ? ' · semana completa' : sem.gymFeito >= Math.min(3, sem.gymPlan) && sem.gymPlan ? ' · piso batido' : ` · piso ${Math.min(3, sem.gymPlan)}`}</p>`);
   root.append(grade, placar);
   if (!alvo) { root.append(el('<div class="card vazio"><p>Sem academia no plano nesta semana.</p></div>')); return; }
 
-  // o treino do dia selecionado
-  const itens = itensDoDia(alvo);
+  // o treino do dia selecionado — `real` = dia em que foi (ou vai ser) feito, se trazido para outro dia (v9.10)
+  const real = D.dataRealGym(st.events, alvo);
+  const itens = itensDoDia(real);
   const feito = !!D.workoutsDoDia(st.events, alvo).gym;
-  const sa = D.sessaoApp(st.events, alvo);
+  const sa = D.sessaoApp(st.events, real);
   const card = el(`<div class="card treino-dia">
     <div class="linha-k"><h2>${esc(nomeTreino(alvo))}</h2><span class="sub">${itens.length} exercícios · ~${minutosEstimados(itens)} min</span></div>
-    ${ehOutraAcademia(alvo) ? '<p class="nota">Treino em <b>outra academia</b>: fica fora da comparação de cargas.</p>' : ''}
-    ${ehCurto(alvo) ? '<p class="nota"><b>Versão curta</b>: só o essencial, 2 séries cada. Conta para o mínimo de 3 na semana.</p>' : ''}
+    ${real !== alvo ? `<p class="nota">${feito ? 'Feito' : 'Vai ser feito'} ${real === key ? '<b>hoje</b>' : `no <b>${DIA_NOME_LONGO[D.parseKey(real).getDay()]} (${fmtData(real)})</b>`}, no lugar do dia do plano.</p>` : ''}
+    ${ehOutraAcademia(real) ? '<p class="nota">Treino em <b>outra academia</b>: fica fora da comparação de cargas.</p>' : ''}
+    ${ehCurto(real) ? '<p class="nota"><b>Versão curta</b>: só o essencial, 2 séries cada. Conta para o mínimo de 3 na semana.</p>' : ''}
     <div class="lista-ex"></div><div class="botoes"></div></div>`);
   for (const it of itens) {
     // direita do card: o que foi feito NESSE dia (se já treinou); senão, a última vez antes dele
@@ -113,29 +126,43 @@ function renderTreinos(root) {
     card.querySelector('.lista-ex').append(row);
   }
   const bt = card.querySelector('.botoes');
-  if (alvo === key && !feito) {
+  if (real === key && !feito) {
     const b = el(`<button class="btn pri">${IC.play}${sa.iniciada ? `Continuar (${sa.total} séries)` : `Começar ${esc(nomeTreino(alvo))}`}</button>`);
-    b.onclick = () => abrirModoTreino(alvo);
+    b.onclick = () => abrirModoTreino(real);
     bt.append(b);
   }
-  if (alvo <= key) {
-    const b = el(`<button class="btn ${feito ? 'sec' : alvo === key ? 'sec' : 'pri'}">${IC.check}${feito ? 'Feito — desmarcar' : 'Já fiz'}</button>`);
-    b.onclick = () => marcarGym(alvo, feito);
+  // treino que ficou para trás (feriado): trazer para hoje — vira o treino de hoje, com Modo Treino (v9.10)
+  const podeTrazer = alvo < key && alvo >= D.addDays(key, -6) && real === alvo && !feito && !D.foiPulado(st.events, alvo, 'gym') && !D.gymRemarcado(st.events, key);
+  if (podeTrazer) {
+    const b = el(`<button class="btn pri">${IC.play}Fazer hoje</button>`);
+    b.onclick = () => { trazerTreino(key, alvo); };
     bt.append(b);
   }
-  if (alvo >= key && !feito) {
-    const lc = el(`<button class="link esq">${ehCurto(alvo) ? 'Voltar para o treino completo' : 'Não dá o treino inteiro? Versão de 25 min'}</button>`);
-    lc.onclick = () => alternarCurto(alvo);
+  if (real <= key) {
+    const b = el(`<button class="btn ${feito || real === key || podeTrazer ? 'sec' : 'pri'}">${IC.check}${feito ? 'Feito — desmarcar' : 'Já fiz'}</button>`);
+    b.onclick = () => marcarGym(alvo, feito, real);
+    bt.append(b);
+  }
+  if (real !== alvo && !feito && !sa.iniciada) {
+    const l = el(`<button class="link esq">Desfazer: não vou fazer no ${DIA_NOME_LONGO[D.parseKey(real).getDay()]}</button>`);
+    l.onclick = () => trazerTreino(real, null);
+    bt.after(l);
+  }
+  // versão curta: antes do treino, ou depois (até 6 dias) para a IA saber — ela reanalisa a sessão
+  if (real >= D.addDays(key, -6) && (real < key || !feito)) {
+    const passado = real < key || feito;
+    const lc = el(`<button class="link esq">${ehCurto(real) ? (passado ? 'Desfazer "versão curta"' : 'Voltar para o treino completo') : (passado ? 'Foi a versão de 25 min? Marcar' : 'Não dá o treino inteiro? Versão de 25 min')}</button>`);
+    lc.onclick = () => alternarCurto(real);
     bt.after(lc);
   }
-  if (alvo <= D.addDays(key, 1)) {
-    const l = el(`<button class="link esq">${ehOutraAcademia(alvo) ? 'Desfazer "outra academia"' : 'Foi em outra academia (equipamento diferente)'}</button>`);
-    l.onclick = () => alternarOutraAcademia(alvo);
+  if (real <= D.addDays(key, 1)) {
+    const l = el(`<button class="link esq">${ehOutraAcademia(real) ? 'Desfazer "outra academia"' : 'Foi em outra academia (equipamento diferente)'}</button>`);
+    l.onclick = () => alternarOutraAcademia(real);
     bt.after(l);
   }
   root.append(card);
-  root.append(acoesDiaSemCheck(st, 'gym', alvo));
-  const pareceres = forcaDoDia(D.origemAtividade(st.events, alvo, 'gym'));
+  if (real === alvo) root.append(acoesDiaSemCheck(st, 'gym', alvo));
+  const pareceres = forcaDoDia(real);
   if (pareceres.some((p) => p.ia)) {
     // atalho no topo do card: o parecer fica embaixo da lista, longe de quem abre o treino
     const ir = el(`<button class="linha-acao destaque" id="ver-parecer"><span>Ver o parecer da IA sobre este treino</span><span class="seta">${IC.seta}</span></button>`);

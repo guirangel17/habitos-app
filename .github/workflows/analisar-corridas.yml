@@ -35,6 +35,10 @@ on:
         description: 'activityIds para refazer o parecer (corrida ou força), separados por vírgula'
         type: string
         default: ''
+      remanejado:
+        description: 'Sessões de força que foram o treino de OUTRO dia do plano: activityId:AAAA-MM-DD, separados por vírgula (o app manda sozinho)'
+        type: string
+        default: ''
       outra_academia:
         description: 'activityIds de força em OUTRA academia, separados por vírgula (prefixo ! = voltar ao normal). O app manda sozinho.'
         type: string
@@ -84,6 +88,7 @@ jobs:
           OUTRA_ACADEMIA: ${{ inputs.outra_academia }}
           REANALISAR: ${{ inputs.reanalisar }}
           VERSAO_CURTA: ${{ inputs.versao_curta }}
+          REMANEJADO: ${{ inputs.remanejado }}
       - name: Resumo da semana (domingo à noite / segunda de manhã, ou quando o app pede)
         if: always()
         run: python pipeline/semana.py || echo "resumo da semana indisponível — segue sem"
