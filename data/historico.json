@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-28T03:41:14-03:00",
+ "atualizadoEm": "2026-12-28T17:47:23-03:00",
  "fcMax": 190,
  "zonas": {
   "z1": [
@@ -1995,6 +1995,15 @@
    "minutos": 39,
    "fcMedia": 121,
    "distanciaKm": 0.93,
+   "nome": "Pool Swim"
+  },
+  {
+   "date": "2026-12-28",
+   "activityId": 25536907263,
+   "tipo": "natacao",
+   "minutos": 31,
+   "fcMedia": 122,
+   "distanciaKm": 0.85,
    "nome": "Pool Swim"
   }
  ],
