@@ -4,7 +4,7 @@
 // marcadas aqui viram o registro do dia ("Concluir treino" marca o treino como feito).
 import * as D from '../derive.js';
 import * as S from '../store.js';
-import { figura } from '../figuras.js';
+import { figuraCompleta } from '../figuras.js';
 import { el, esc, num, hojeKey, snackbar, protegerVoltar, IC, $, fmtData } from './base.js';
 import { itensDoDia, textoUltima, descansoS, sheetExercicio, nomeGravado, alternarOutraAcademia } from './exercicio.js';
 
@@ -97,7 +97,7 @@ function desenhar() {
   const totalSeries = itens.reduce((t, x) => t + x.faixa.series, 0);
   const feitasTot = itens.reduce((t, x) => t + Math.min(x.feitas, x.faixa.series), 0);
   const plano = D.treinoDoDia(D.planoGym(S.getState().events, sess.date)).gym || 'Treino';
-  const nomeFig = ex ? figura(ex.pose, { prim: ex.prim, sec: ex.sec, rotulo: ex.nome, animar: !reduzMovimento() }) : '';
+  const nomeFig = ex ? figuraCompleta(ex.pose, { prim: ex.prim, sec: ex.sec, rotulo: ex.nome, animar: !reduzMovimento(), comErro: false }) : '';
 
   tela.innerHTML = '';
   tela.append(el(`<div class="mt">

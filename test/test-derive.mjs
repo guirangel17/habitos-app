@@ -1,7 +1,7 @@
 import * as D from '../derive.js';
 import { CORRIDAS, GYM_TREINOS, GYM_FASES } from '../data.js';
 import { EXERCICIOS, POR_ID, exercicioDoPlano } from '../exercicios.js';
-import { POSES } from '../figuras.js';
+import { POSES, juntas, estado, duracao, posesDe, flexaoOk, L as OSSO } from '../figuras.js';
 
 let falhas = 0;
 const ok = (cond, msg) => { if (!cond) { falhas++; console.error('FALHA:', msg); } else console.log('ok:', msg); };
@@ -589,6 +589,31 @@ ok(D.fase('2026-12-23') === 'manutencao', 'dieta: depois da prova de 2026 volta 
   const subsQuebrados = EXERCICIOS.flatMap((e) => (e.subs || []).filter(([id]) => !POR_ID[id]).map(([id]) => `${e.id}→${id}`));
   ok(subsQuebrados.length === 0, `substitutos existem (${subsQuebrados.join(', ') || 'ok'})`);
   ok(EXERCICIOS.every((e) => e.passos?.length >= 2 && e.prim?.length), 'todo exercício tem passo a passo e músculo principal');
+}
+
+// ---- v10: figuras animadas — nada de articulação dobrando ao contrário (ele pegou um cotovelo "quebrado") ----
+{
+  const ruins = [], esticados = [], semCiclo = [];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  for (const [id, P] of Object.entries(POSES)) {
+    if (!(P.poses?.length >= 2) || !P.ciclo?.length || !P.ciclo.every((c) => P.poses[c.para] && c.s > 0)) { semCiclo.push(id); continue; }
+    for (const erro of [false, true]) {
+      const poses = posesDe(P, erro), T = duracao(P);
+      for (let i = 0; i <= 120; i++) {
+        const { pose } = estado(P, poses, (i / 120) * T);
+        if (pose.ombroE) continue; // vista de frente: articulações desenhadas à mão
+        const { J, K } = juntas(P, pose);
+        for (const [nome, X] of [['perto', J], ['longe', K]]) {
+          if (!flexaoOk(X.quadril, X.joelho, X.tornozelo, 1)) ruins.push(`${id}${erro ? '(erro)' : ''} joelho ${nome} t=${i}`);
+          if (!flexaoOk(X.ombro, X.cotovelo, X.punho, -1)) ruins.push(`${id}${erro ? '(erro)' : ''} cotovelo ${nome} t=${i}`);
+          if (Math.abs(dist(X.quadril, X.joelho) - OSSO.coxa) > 0.5 || Math.abs(dist(X.joelho, X.tornozelo) - OSSO.canela) > 0.5) esticados.push(`${id} perna ${nome}`);
+        }
+      }
+    }
+  }
+  ok(semCiclo.length === 0, `toda figura tem ≥2 poses e ciclo válido (${semCiclo.join(', ') || 'ok'})`);
+  ok(ruins.length === 0, `nenhum joelho/cotovelo dobra para o lado errado (${[...new Set(ruins.map((r) => r.replace(/ t=\d+/, '')))].join(', ') || 'ok'})`);
+  ok(esticados.length === 0, `ossos da perna não esticam (${[...new Set(esticados)].join(', ') || 'ok'})`);
 }
 
 // ---- v9.2: relógio juntou dois exercícios de mesmo nome ----

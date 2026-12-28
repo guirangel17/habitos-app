@@ -1,8 +1,9 @@
 // Rotina v9 — o exercício: lista do dia (com trocas), "como fazer" e carga da última vez.
 import * as D from '../derive.js';
 import * as S from '../store.js';
-import { exercicioDoPlano, substitutos, NOME_MUSCULO, EXERCICIOS } from '../exercicios.js';
-import { figura, mapa } from '../figuras.js';
+import { exercicioDoPlano, substitutos, NOME_MUSCULO, EXERCICIOS, SERVE, fraseMusculos } from '../exercicios.js';
+import { figuraCompleta, mapa } from '../figuras.js';
+import { GYM_TREINOS, GYM_POR_DIA } from '../data.js';
 import { el, esc, abrirSheet, fecharSheet, fmtData, num, IC, hojeKey } from './base.js';
 import { sessoesForca, forcasPorData, marcarOutraAcademia, sincronizarMarcacoes } from './garmin.js';
 import { sheetAvaliarVideo, listaAvaliacoes } from './video.js';
@@ -112,16 +113,25 @@ export function alternarOutraAcademia(date) {
 // miniatura: o mapa na vista que mostra o músculo principal
 export const miniatura = (ex) => (ex ? mapa({ prim: ex.prim, sec: ex.sec, so: 'auto', rotulo: `Músculos: ${ex.prim.map((m) => NOME_MUSCULO[m]).join(', ')}` }) : '');
 
+// onde o exercício está no plano (v10): "terça · Superior A — força · 4 × 6-8"
+const DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+export function noPlano(ex) {
+  const r = [];
+  for (const [d, lista] of Object.entries(GYM_TREINOS)) for (const [nome, sr] of lista) if (exercicioDoPlano(nome)?.id === ex.id) r.push(`${DIA[d]} · ${GYM_POR_DIA[d]} · ${sr}`);
+  if (r.length) return r;
+  const de = EXERCICIOS.filter((e) => e.subs?.some(([id]) => id === ex.id) && Object.values(GYM_TREINOS).flat().some(([n]) => exercicioDoPlano(n)?.id === e.id));
+  return de.length ? [`fora do plano: substituto de ${de.map((e) => e.nome).join(', ')}`] : [];
+}
+
 // sheet "Como fazer" (+ trocar, quando chamado do Modo Treino)
 export function sheetExercicio(ex, { onTrocar = null, item = null } = {}) {
   if (!ex) return;
   const box = el(`<div class="exercicio-det">
     <h3>${esc(ex.nome)}</h3>
     <p class="sub">${esc(ex.equip || '')}</p>
-    <div class="fig-dupla">
-      <figure>${figura(ex.pose, { prim: ex.prim, sec: ex.sec, quadro: 0, rotulo: `${ex.nome}: início` })}<figcaption>início</figcaption></figure>
-      <figure>${figura(ex.pose, { prim: ex.prim, sec: ex.sec, quadro: 1, rotulo: `${ex.nome}: fim` })}<figcaption>fim</figcaption></figure>
-    </div>
+    ${figuraCompleta(ex.pose, { prim: ex.prim, sec: ex.sec, rotulo: `${ex.nome}: o movimento` })}
+    <div class="serve"><p class="k">Para que serve</p><p>${esc(fraseMusculos(ex))} ${esc(SERVE[ex.id] || '')}</p>
+      ${noPlano(ex).map((t) => `<p class="no-plano">${esc(t)}</p>`).join('')}</div>
     <div class="musculos">
       <div class="mapa-grande">${mapa({ prim: ex.prim, sec: ex.sec })}</div>
       <div class="leg">

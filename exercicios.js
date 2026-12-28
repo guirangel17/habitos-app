@@ -247,6 +247,76 @@ export function exercicioDoPlano(nomePlano) {
 }
 export const substitutos = (ex) => (ex?.subs || []).map(([id, motivo]) => ({ ex: POR_ID[id], motivo })).filter((s) => s.ex);
 
+// "Para que serve" (v10, pedido dele em 28/12/2026): o PAPEL de cada exercício no treino, para ele entender a divisão
+// e poder pedir mudança de foco ("quero mais ombro"). A frase "trabalha principalmente X, com ajuda de Y" sai de
+// prim/sec (fraseMusculos); aqui vai só o porquê. Linguagem honesta: o que o exercício faz, sem promessa.
+export const SERVE = {
+  supino_reto: 'É o básico pesado de peito: carga alta e poucas repetições (6-8), o estímulo principal de força e volume do peito na semana.',
+  supino_halteres: 'Mesmo papel do supino com barra; cada braço trabalha sozinho, o que corrige diferença entre os lados e deixa descer um pouco mais.',
+  supino_maquina: 'Empurrar com o caminho guiado: dá para ir perto da falha com segurança, sem precisar de alguém do lado.',
+  flexao: 'Empurrar com o peso do corpo. Também treina o abdômen, que segura o corpo reto. Bom substituto quando não há banco livre.',
+  supino_inclinado_halteres: 'Complementa o supino reto pela parte de cima do peito (a "clavicular"). Entra no dia de hipertrofia, com mais repetições (10-12).',
+  crossover: 'Isolamento de peito: o braço fecha sem o tríceps ajudar, e a polia mantém tensão até o fim. Fecha o volume de peito da quinta.',
+  crucifixo_halteres: 'Isola o peito com o músculo bem alongado embaixo, que é um estímulo diferente do supino. Carga moderada, foco no alongamento.',
+  peck_deck: 'Isolamento de peito na máquina: caminho guiado, fácil de levar perto da falha.',
+  remada_curvada: 'O "supino das costas": puxada pesada que dá espessura às costas (dorsal, romboides, trapézio médio) e equilibra o tanto que você empurra.',
+  remada_cavalinho: 'Mesmo papel da remada curvada, com o peito mais apoiado e menos esforço da lombar.',
+  remada_serrote: 'Remada de um braço só: grande amplitude para o dorsal e cada lado trabalha sozinho.',
+  remada_maquina: 'Remada com o peito apoiado: a lombar descansa e dá para focar só em puxar.',
+  puxada_pesada: 'Puxada vertical pesada: o principal exercício para a largura das costas (dorsal) no dia de força.',
+  puxada_neutra: 'Puxada vertical no dia de hipertrofia, com mais repetições. A pegada neutra é mais confortável para o ombro.',
+  remada_baixa: 'Remada horizontal na polia: trabalha o meio das costas com tensão constante. Fecha o volume de costas da quinta.',
+  face_pull: 'Trabalha a parte de trás do ombro e os rotadores externos, que costumam ficar fracos em quem faz muito supino. É "saúde de ombro".',
+  crucifixo_inverso: 'Isola a parte de trás do ombro (deltoide posterior), o lado que o supino e o desenvolvimento não pegam.',
+  desenvolvimento_halteres: 'Empurrar para cima: o exercício principal de ombro (deltoide anterior e médio) no dia de força.',
+  desenvolvimento_maquina: 'Mesmo papel do desenvolvimento, com o caminho guiado.',
+  elevacao_lateral_polia: 'Isola a lateral do ombro (deltoide médio), que dá a largura dos ombros. Está com 4 séries porque o ombro lateral responde bem a volume.',
+  elevacao_lateral_halteres: 'Mesmo papel da versão na polia, com o halter (a tensão é maior no alto e menor embaixo).',
+  rosca_direta: 'Isolamento de bíceps com carga. O bíceps já trabalha nas puxadas; a rosca completa o volume dele.',
+  rosca_martelo: 'Rosca com pegada neutra: pega também o braquial e o antebraço, que dão espessura ao braço.',
+  rosca_polia: 'Rosca com tensão constante da polia, inclusive embaixo, onde o halter "solta".',
+  triceps_testa: 'Isola o tríceps com o braço acima da cabeça, o que alonga a cabeça longa, a maior parte do músculo.',
+  triceps_corda: 'Isolamento de tríceps na polia, com mais repetições. Completa o tríceps que já trabalhou nos supinos.',
+  triceps_banco: 'Tríceps com o peso do corpo, sem precisar de aparelho.',
+  pallof: 'Treina o abdômen a NÃO deixar o tronco girar (antirrotação), que é como ele trabalha na corrida. Sai do plano quando o pilates entrar.',
+  prancha: 'Abdômen em isometria: segurar o tronco reto sem a lombar afundar.',
+  prancha_lateral: 'Oblíquos e glúteo médio em isometria: estabilizam a pelve de lado, importante na passada da corrida.',
+  prancha_lateral_abducao: 'Prancha lateral + abrir a perna: soma o glúteo médio, que segura o joelho alinhado quando você corre.',
+  copenhagen: 'Fortalece os adutores (parte de dentro da coxa). Reduz o risco de lesão na virilha e ajuda a estabilizar o joelho.',
+  adutora_maquina: 'Isola os adutores na máquina; substitui o Copenhagen quando ele não dá.',
+  leg_press: 'O exercício pesado de coxa: quadríceps e glúteo com carga alta, sem carregar a coluna. Joelho até ~90° por causa da patela.',
+  v_squat: 'Mesmo papel do leg press, num agachamento guiado com as costas apoiadas.',
+  agachamento_goblet: 'Agachamento com o halter no peito: o peso na frente ajuda a manter o tronco em pé. Coxa, glúteo e abdômen juntos.',
+  bulgaro: 'Força numa perna só: quadríceps e glúteo, mais equilíbrio. É o exercício de perna que mais se parece com a corrida.',
+  step_up: 'Subir no caixote: o mesmo papel do búlgaro, com menos carga no joelho.',
+  cadeira_extensora: 'Isola o quadríceps. No seu plano, só de 90° a 45°, a faixa que menos carrega a patela.',
+  elevacao_pelvica: 'O melhor exercício para o glúteo máximo: carga alta com o glúteo bem contraído no alto. Glúteo forte protege o joelho na corrida.',
+  elevacao_pelvica_maquina: 'Mesmo papel da elevação pélvica, na máquina.',
+  ponte_gluteo: 'Versão no chão da elevação pélvica, mais leve. Boa para aquecer o glúteo ou para dias de joelho sensível.',
+  pull_through: 'Ensina e fortalece a dobradiça de quadril (glúteo e posterior) com pouca carga na lombar.',
+  stiff: 'O principal para o posterior da coxa e o glúteo, com o músculo alongado. Posterior forte ajuda a prevenir distensão na corrida.',
+  cadeira_flexora: 'Isola o posterior da coxa dobrando o joelho, função que o stiff não pega. Os dois juntos cobrem o posterior inteiro.',
+  mesa_flexora: 'Mesmo papel da cadeira flexora, deitado.',
+  abducao_maquina: 'Fortalece o glúteo médio, que impede o joelho de cair para dentro na passada. Está no plano para proteger o joelho.',
+  abducao_elastico: 'Mesmo papel da abdução na máquina, com elástico, em pé.',
+  panturrilha_pe: 'Panturrilha com o joelho esticado (gastrocnêmio). Carga alta e descida lenta de 3 s: a panturrilha é o motor da passada.',
+  panturrilha_unilateral: 'Panturrilha de uma perna só, no degrau: amplitude total e cada lado trabalha sozinho.',
+  panturrilha_leg_press: 'Panturrilha no leg press, quando o aparelho de panturrilha está ocupado.',
+  panturrilha_sentado: 'Panturrilha com o joelho dobrado, o que isola o sóleo, o músculo mais exigido na corrida.',
+  calcanhar_anilha: 'Panturrilha com os dedos esticados sobre a anilha: além de fortalecer, alonga a fáscia plantar. É o exercício pensado para a fascite.',
+  tibial: 'Fortalece a frente da canela (tibial anterior), que freia o pé a cada passada. Ajuda contra canelite.',
+  tibial_parede: 'Mesmo papel do tibial, encostado na parede, sem aparelho.',
+};
+const COM_ARTIGO = { peitoral: 'o peito', deltoide: 'o ombro', triceps: 'o tríceps', biceps: 'o bíceps', antebraco: 'o antebraço', dorsal: 'as costas (dorsal)',
+  trapezio: 'o trapézio', lombar: 'a lombar', abdomen: 'o abdômen', obliquo: 'os oblíquos', gluteo: 'o glúteo', gluteo_medio: 'o glúteo médio', quadriceps: 'o quadríceps',
+  posterior: 'o posterior da coxa', adutor: 'os adutores', panturrilha: 'a panturrilha', tibial: 'o tibial (frente da canela)' };
+export function fraseMusculos(ex) {
+  const nome = (m) => COM_ARTIGO[m] || NOME_MUSCULO[m];
+  const de = (t) => t.replace(/^(o|a|os|as) /, (_, art) => `d${art} `); // "com ajuda do tríceps e da lombar"
+  const lista = (xs) => xs.reduce((t, x, i) => (i === 0 ? x : i === xs.length - 1 ? `${t} e ${x}` : `${t}, ${x}`), '');
+  return `Trabalha principalmente ${lista(ex.prim.map(nome))}${ex.sec?.length ? `, com ajuda ${lista(ex.sec.map((m) => de(nome(m))))}` : ''}.`;
+}
+
 // grupos para a biblioteca
 export const GRUPOS = [
   ['Peito', ['peitoral']], ['Costas', ['dorsal']], ['Ombro', ['deltoide']], ['Braço', ['biceps', 'triceps']],

@@ -415,9 +415,6 @@ nav.abas button.ativa { color: var(--acento); font-weight: 600; }
 @keyframes sobe { from { transform: translateY(40px); opacity: .4; } }
 
 /* exercício */
-.fig-dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
-.fig-dupla figure { margin: 0; background: var(--superficie-2); border-radius: 14px; padding: 6px; text-align: center; }
-.fig-dupla svg { width: 100%; height: 130px; }
 figcaption { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-2); font-weight: 600; }
 .musculos { display: flex; gap: 12px; align-items: center; background: var(--superficie-2); border-radius: 14px; padding: 10px; margin-top: 8px; }
 .mapa-grande svg { width: 150px; height: 150px; }
@@ -461,13 +458,19 @@ figcaption { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; 
 .av-check .st-atencao .st { background: var(--ambar-fundo); color: var(--ambar); }
 .av-check small { color: var(--texto-2); }
 
-/* figura animada: início ↔ fim (respeita reduzir movimento: mostra o início parado) */
+/* figura animada (v10): o desenho é refeito quadro a quadro em JS (figuras.js); aqui só a moldura,
+   as fases do ritmo (acendem junto) e o "Ver o erro comum" */
 svg.figura { display: block; }
-@keyframes pose-a { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes pose-b { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
-svg.figura .pa { animation: pose-a 3.2s ease-in-out infinite; }
-svg.figura .pb { animation: pose-b 3.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { svg.figura .pa, svg.figura .pb { animation: none; } svg.figura .pb { opacity: 0; } }
+.fig-anim { display: flex; flex-direction: column; gap: 8px; }
+.fig-anim svg { width: 100%; height: 220px; }
+.fig-fases { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.fig-fases span { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--superficie-2); color: var(--texto-2); transition: background .15s, color .15s; }
+.fig-fases span.on { background: var(--acento-fundo); color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento-borda); }
+.fig-erro-btn { align-self: center; }
+.fig-erro { margin: 0; font-size: 14px; background: var(--ambar-fundo); border-left: 3px solid var(--ambar); padding: 8px 10px; border-radius: 8px; }
+.serve p:not(.k) { margin: 4px 0 0; }
+.serve .no-plano { font-size: 13px; color: var(--texto-2); }
+@media (prefers-reduced-motion: reduce) { .fig-fases span { transition: none; } }
 
 /* modo treino */
 .modo-treino { overscroll-behavior: contain; position: fixed; inset: 0; z-index: 50; background: var(--fundo); overflow-y: auto; }
@@ -480,8 +483,8 @@ svg.figura .pb { animation: pose-b 3.2s ease-in-out infinite; }
 .mt-segs i.cheio { background: var(--acento); }
 .mt-segs i.atual { outline: 1px solid var(--acento); outline-offset: 1px; }
 .mt-tempo { font: 600 14px Outfit, sans-serif; color: var(--texto-2); white-space: nowrap; }
-.mt-fig { height: 210px; border-radius: 20px; background: radial-gradient(circle at 50% 40%, var(--acento-fundo) 0%, var(--superficie) 72%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.mt-fig svg { width: 100%; height: 200px; }
+.mt-fig { padding: 6px 0 10px; border-radius: 20px; background: radial-gradient(circle at 50% 40%, var(--acento-fundo) 0%, var(--superficie) 72%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mt-fig .fig-anim { width: 100%; } .mt-fig svg { width: 100%; height: 200px; }
 .mt-nome h1 { font-size: 28px; }
 .mt-nome p { margin: 4px 0 0; color: var(--texto-2); font-size: 14px; }
 .mt-obs { font-size: 13px !important; color: var(--texto) !important; }
@@ -518,7 +521,7 @@ svg.figura .pb { animation: pose-b 3.2s ease-in-out infinite; }
 .galeria { position: fixed; inset: 0; z-index: 70; background: var(--fundo); overflow-y: auto; padding: 16px; }
 .galeria-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
 .galeria figure { margin: 0; padding: 8px; text-align: center; }
-.galeria svg { width: 100%; height: 150px; }
+.galeria svg { width: 100%; height: 170px; }
 
 /* promessa */
 .pr-num { display: flex; align-items: baseline; gap: 10px; margin: 6px 0; }

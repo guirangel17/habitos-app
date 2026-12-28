@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-paleta="ciano" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<title>Folha de contato das figuras (dev)</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  body { background: var(--fundo); color: var(--texto); font: 13px system-ui; margin: 8px; }
+  .linha { display: grid; grid-template-columns: 110px repeat(4, 1fr); gap: 6px; align-items: center; margin-bottom: 6px; }
+  .linha svg { width: 100%; height: 190px; background: var(--superficie); border-radius: 10px; }
+</style>
+</head>
+<body>
+<!-- Uso: python -m http.server 8741 na raiz → /tools/figuras/folha.html?ids=supino,remada_curvada&erro=1
+     Mostra 4 momentos do ciclo de cada pose (início, 1/4, meio, 3/4). Para revisar pose nova antes de subir. -->
+<div id="out"></div>
+<script type="module">
+import { POSES, duracao, figuraEm } from '../../figuras.js';
+import { EXERCICIOS } from '../../exercicios.js';
+const qs = new URLSearchParams(location.search);
+const ids = qs.get('ids') ? qs.get('ids').split(',') : Object.keys(POSES);
+const erro = qs.get('erro') === '1';
+const out = document.getElementById('out');
+
+out.innerHTML = ids.map((id) => {
+  const P = POSES[id], ex = EXERCICIOS.find((e) => e.pose === id) || { prim: [], sec: [] }, T = duracao(P);
+  return `<div class="linha"><b>${id}</b>${[0, 0.25, 0.5, 0.75].map((f) => figuraEm(id, f * T, { prim: ex.prim, sec: ex.sec, erro })).join('')}</div>`;
+}).join('');
+</script>
+</body>
+</html>

@@ -38,11 +38,11 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
 | `ui/garmin.js` | leitura de `data/*.json`, disparo rápido, confirmações de 1 toque, pareceres da IA |
 | `ui/extras.js` · `ui/promessa.js` · `ui/graficos.js` | extras (natação, pilates…), promessa, gráficos SVG |
 | `exercicios.js` | **catálogo**: nome, músculos, passo a passo, erros, joelho/fascite, substitutos, `garmin` (exerciseName do relógio), `pose`, `planos` (aliases que casam com os nomes do data.js) |
-| `figuras.js` | **ilustrações próprias** em SVG gerado por código: `figura(pose)` (pessoa com músculos, 2 poses animadas) e `mapa({prim, sec})` (corpo frente/costas). Ver seção abaixo |
+| `figuras.js` | **ilustrações próprias** em SVG gerado por código: `figura`/`figuraCompleta` (pessoa animada por interpolação + fases + erro) e `mapa({prim, sec})` (corpo frente/costas). Ver seção abaixo |
 | `data.js` · `derive.js` · `store.js` | plano · regras puras (testadas) · localStorage |
 | `sw.js` | service worker cache-first; `VERSAO` versiona o cache. **Todo arquivo novo entra no `SHELL`** |
 | `test/test-derive.mjs` | testes das regras + coerência catálogo×plano×figuras — `node test/test-derive.mjs` |
-| `tools/figuras/` | os geradores originais do protótipo (referência; o app usa `figuras.js`) |
+| `tools/figuras/` | protótipo v10 (`prototipo-v10.html`, com editor de poses), fichas (`referencia.md`), folha de contato (`folha.html`) e os geradores antigos da v9 |
 | `garmin/` | scripts LOCAIS: renovar token do pipeline + criar treinos no relógio (`garmin/README.md`) |
 
 ## Modelo de dados (localStorage `pampulha.v1`)
@@ -129,8 +129,9 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
    `--serie-1/--serie-2` de cada paleta foram validadas (dataviz `validate_palette.js`, 6 combinações).
    Trocou cor de série? Rode o validador de novo. `--acento` é cor de INTERFACE, não de gráfico.
 7. **Ilustrações próprias, nunca foto de banco sem licença** (o repo é público; o free-exercise-db tem
-   fotos de origem desconhecida). Exercício novo = entrada no catálogo + pose em `figuras.js` (ou reusa a
-   do movimento parecido). O teste falha se faltar figura, substituto ou catálogo para nome do plano.
+   fotos de origem desconhecida). Exercício novo = entrada no catálogo + `SERVE` + pose em `figuras.js` (ou reusa a
+   do movimento parecido). O teste falha se faltar figura, substituto ou catálogo para nome do plano, ou se uma
+   articulação dobrar para o lado errado em qualquer momento da animação.
 8. **O voltar do Android fecha uma camada por vez**: sheet/galeria → Modo Treino → dia selecionado na
    Academia → aba Hoje → sai. Toda camada nova chama `protegerVoltar()` ao abrir e entra no `popstate` do app.js.
 9. **Escuro é o padrão** (ele prefere); 3 paletas trocáveis em Ajustes porque ele enjoa das cores.
@@ -184,19 +185,35 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
 - Entradas: "Avaliar minha execução por vídeo" no Como fazer de qualquer exercício (o Modo Treino chega por lá) e a
   lista das últimas avaliações no topo de Academia → Exercícios.
 
-## Ilustrações (figuras.js)
+## Ilustrações (figuras.js) — v10, animação de verdade
 
-- `POSES[id] = { vb, poses: [início, fim] }`. Pose de LADO por **ângulos** (`A: {q:[x,y] quadril, t
-  tronco, c coxa, k canela, p pé, b braço, a antebraço, …L = lado longe, cab}`; graus no SVG, 0 = direita,
-  90 = baixo; olha para a direita) → cinemática direta com comprimentos fixos (nada "estica" entre poses).
-  Pose de FRENTE (abdução, elevação lateral, pranchas laterais) com `J` explícito e sufixos E/D.
-- Músculos = "ventres" ovais coloridos por cima dos membros: principal `--fig-p*`, ajuda `--fig-s*` (mudam
-  com o tema). As poses alternam por CSS (`.pa/.pb`); com reduzir movimento fica só o início.
-- `mapa({prim, sec, so})` — corpo frente+costas; `so:'auto'` escolhe a vista do músculo principal (miniaturas).
-- Substitutos também têm pose própria desde a v9.1 (flexão, crucifixo, voador, supino/remada na máquina,
-  crucifixo inverso, mergulho, adutora, V-squat, mesa flexora, panturrilha no leg press, tibial na parede).
-- Revisão visual: **`?figuras=1`** ou Ajustes → "Ver todos os desenhos". Ele aprovou o estilo em 23/12/2026
-  depois de pedir cabeça maior e peito menor — mantenha as proporções (`L` e larguras do tronco).
+- **v10 (28/12/2026), pedido dele**: o desenho era "tosco", havia poses erradas, faltava instrução visual e a
+  animação era só um fade entre 2 poses. Protótipo aprovado: https://claude.ai/artifact/EQr7tqTR7Kj1uxoJnfoqDB
+  (fonte `tools/figuras/prototipo-v10.html`, com editor de poses). Ele escolheu o estilo **Anatômico**.
+- `POSES[id] = { vb, poses: [...], ciclo, rastro, rastroOff, atras(J,K), meio(J,K), frente(J,K), erro?, profBraco? }`.
+  Pose de LADO (olha para a direita; graus no SVG, 0 = direita, 90 = baixo): raiz `q` (quadril) ou `o` (ombro),
+  `t` tronco, `cab`; pernas por **IK** (`tz` = alvo do tornozelo, fica parado no chão/plataforma) ou ângulos `c/k/p`;
+  braços por IK (`tm`, `tmQ` relativo ao quadril, `tmO` relativo ao ombro) ou `b/a`; `sb/sa` = escorço (movimento
+  "para dentro da tela"). Pose de FRENTE = articulações explícitas com sufixo E/D (interpoladas igual).
+- **Animação**: as poses são interpoladas quadro a quadro (requestAnimationFrame único em `laco`, só figuras visíveis,
+  pausa com a aba escondida). `ciclo` = fases com duração e "força" (o músculo principal acende na concêntrica);
+  `EXC()` (empurrar/agachar: desce 2 s, sobe 1 s) e `PUX()` (puxar/contrair). `via` = quadro do meio para trajetória
+  curva. Reduzir movimento → pose do pico parada + "fantasma" da outra.
+- `figuraCompleta(id)` = figura + fases que acendem junto + "Ver o erro comum" (âmbar, nunca vermelho; `erro.poses`
+  sobrescreve campos das poses). Usada no Como fazer, no Modo Treino (`comErro:false`) e na galeria.
+- **Regras que ele ensinou (testadas em test-derive.mjs, varrendo o ciclo inteiro, inclusive o erro)**:
+  1. Cotovelo e joelho só dobram para o lado de verdade (`ikAnat`/`flexaoOk`). Ele pegou um cotovelo dobrando para
+     cima na elevação pélvica.
+  2. Braço de perto na FRENTE do corpo. No supino com o braço atrás do tronco parecia "deitado com um braço pra
+     baixo". Use escorço, não esconda o braço.
+  3. Barra ou 2 halteres: o braço de longe aparece deslocado (`profBraco`), senão "parece que só um braço sobe".
+- Campo ausente numa pose = padrão (`PADRAO`: sb/sa 1, cab/p 0), não o valor da outra pose (era o bug que
+  encolhia o braço do crucifixo inverso nas duas poses).
+- Revisão visual: `?figuras=1` (galeria) ou **`tools/figuras/folha.html?ids=a,b&erro=1`** (4 momentos de cada pose,
+  servir a raiz com `python -m http.server`). `?figt=1.5` congela o relógio (screenshots headless sem travar).
+- "Para que serve" (Como fazer): `fraseMusculos(ex)` (prim/sec) + `SERVE[id]` (papel no treino) + `noPlano(ex)` (dia e
+  séries no plano, ou "substituto de"). Exercício novo = entrada no catálogo + `SERVE` + pose (o teste cobra pose).
+- `mapa({prim, sec, so})` (corpo frente/costas) não mudou.
 
 ## Deploy e ambiente — PEGADINHAS IMPORTANTES
 

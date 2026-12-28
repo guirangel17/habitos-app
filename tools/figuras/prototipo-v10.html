@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-paleta="ciano" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figuras do Rotina — protótipo v10</title>
+<meta name="claude:search" content="Protótipo de ilustrações animadas de exercícios de musculação: uma pessoa de lado fazendo agachamento, supino, puxada e elevação pélvica, com músculos coloridos, ritmo da repetição, trajetória e o erro comum. Compara três estilos de desenho e traz um editor de poses com sliders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root, [data-paleta='ciano'][data-tema='dark'] {
+  --fundo:#0b1220;--superficie:#131c2e;--superficie-2:#1a2540;--borda:#1f2a44;--texto:#e6edf7;--texto-2:#8fa0bd;--acento:#22d3ee;--acento-txt:#062028;--acento-fundo:#0e2a3a;--ambar:#fbbf24;--ambar-fundo:#2a1f08;
+  --fig-p0:#8ff3ff;--fig-p1:#0ea5c6;--fig-s0:#fde68a;--fig-s1:#d97706;--fig-pele:#2e3b5c;--fig-pele-longe:#1f2841;--fig-musc:#566ea3;--fig-musc-longe:#2d3a5c;--fig-linha:#0b1220;--fig-equip:#2c3a5a;--fig-equip-2:#3d4f78;
+}
+[data-paleta='ciano'][data-tema='light'] {
+  --fundo:#f3f6fb;--superficie:#fff;--superficie-2:#eaf0f8;--borda:#d9e2ef;--texto:#0f1a2c;--texto-2:#52627c;--acento:#0e7490;--acento-txt:#fff;--acento-fundo:#e0f4f9;--ambar:#a15c07;--ambar-fundo:#fff5e0;
+  --fig-p0:#67e8f9;--fig-p1:#0e7490;--fig-s0:#fcd34d;--fig-s1:#b45309;--fig-pele:#c9d3e3;--fig-pele-longe:#dde4ee;--fig-musc:#9fb0cc;--fig-musc-longe:#c6d0e0;--fig-linha:#33415c;--fig-equip:#b7c3d6;--fig-equip-2:#95a6bf;
+}
+[data-paleta='lima'][data-tema='dark'] {
+  --fundo:#0f1112;--superficie:#181b1d;--superficie-2:#212528;--borda:#2a2f33;--texto:#eef0ea;--texto-2:#9aa39a;--acento:#c6f432;--acento-txt:#1a2400;--acento-fundo:#232c0e;--ambar:#38bdf8;--ambar-fundo:#0d2230;
+  --fig-p0:#e4ff8a;--fig-p1:#8fb320;--fig-s0:#a5e1fb;--fig-s1:#1c8fcf;--fig-pele:#34393d;--fig-pele-longe:#24282b;--fig-musc:#646d73;--fig-musc-longe:#383e42;--fig-linha:#0f1112;--fig-equip:#33383c;--fig-equip-2:#4a5156;
+}
+[data-paleta='lima'][data-tema='light'] {
+  --fundo:#f4f6f1;--superficie:#fff;--superficie-2:#ecefe6;--borda:#dde2d4;--texto:#171a12;--texto-2:#5b6352;--acento:#4d7c0f;--acento-txt:#fff;--acento-fundo:#eef7dc;--ambar:#0369a1;--ambar-fundo:#e3f2fb;
+  --fig-p0:#bef264;--fig-p1:#4d7c0f;--fig-s0:#7dd3fc;--fig-s1:#0369a1;--fig-pele:#d3d8cb;--fig-pele-longe:#e3e7dc;--fig-musc:#a9b29d;--fig-musc-longe:#cfd5c5;--fig-linha:#3a4130;--fig-equip:#c2c9b6;--fig-equip-2:#a2ab95;
+}
+[data-paleta='laranja'][data-tema='dark'] {
+  --fundo:#111;--superficie:#1b1b1b;--superficie-2:#242424;--borda:#2d2d2d;--texto:#f2efec;--texto-2:#a39d97;--acento:#ff6b2c;--acento-txt:#2a0d00;--acento-fundo:#2f170c;--ambar:#2dd4bf;--ambar-fundo:#0c2724;
+  --fig-p0:#ffb38a;--fig-p1:#f2621f;--fig-s0:#99f6e4;--fig-s1:#14a394;--fig-pele:#393634;--fig-pele-longe:#272524;--fig-musc:#6e6863;--fig-musc-longe:#3d3a38;--fig-linha:#111;--fig-equip:#363433;--fig-equip-2:#4f4b48;
+}
+[data-paleta='laranja'][data-tema='light'] {
+  --fundo:#f7f4f1;--superficie:#fff;--superficie-2:#f1ece7;--borda:#e6ddd4;--texto:#1c1714;--texto-2:#66594f;--acento:#c2410c;--acento-txt:#fff;--acento-fundo:#fdece3;--ambar:#0f766e;--ambar-fundo:#e2f5f2;
+  --fig-p0:#fdba74;--fig-p1:#c2410c;--fig-s0:#5eead4;--fig-s1:#0f766e;--fig-pele:#ddd4cc;--fig-pele-longe:#ebe4de;--fig-musc:#b8aa9e;--fig-musc-longe:#d6ccc3;--fig-linha:#47392f;--fig-equip:#cfc4ba;--fig-equip-2:#b1a397;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:4px 0 8px;font-weight:600}
+h2{font-size:22px;margin:36px 0 6px;font-weight:600}
+p{margin:0 0 10px;max-width:68ch;color:var(--texto-2)}
+.barra{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:16px 0;position:sticky;top:0;z-index:5;background:var(--fundo);padding:10px 0;border-bottom:1px solid var(--borda)}
+.grupo{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.grupo>span{font-size:13px;color:var(--texto-2);margin-right:2px}
+button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--borda);background:var(--superficie);color:var(--texto);cursor:pointer}
+button[aria-pressed=true]{background:var(--acento);color:var(--acento-txt);border-color:var(--acento)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.sw{width:44px;padding:0;display:grid;place-items:center}
+.sw i{width:22px;height:22px;border-radius:50%;display:block;border:2px solid var(--borda)}
+.estilos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.card{margin:0;background:var(--superficie);border:1px solid var(--borda);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card.sel{border-color:var(--acento);box-shadow:0 0 0 1px var(--acento)}
+.card svg{width:100%;height:270px;display:block}
+.estilos .card svg{height:200px}
+.card h3{margin:0;font-size:17px;font-weight:600}
+.card small{color:var(--texto-2);font-size:13px}
+.fases{display:flex;flex-wrap:wrap;gap:6px}
+.fases span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--superficie-2);color:var(--texto-2);transition:background .15s,color .15s}
+.fases span.on{background:var(--acento-fundo);color:var(--acento);box-shadow:inset 0 0 0 1px var(--acento)}
+.erro{font-size:14px;background:var(--ambar-fundo);color:var(--texto);border-left:3px solid var(--ambar);padding:8px 10px;border-radius:8px;display:none}
+.card.ver-erro .erro{display:block}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.editor{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.editor{grid-template-columns:minmax(0,1fr)}.estilos{grid-template-columns:minmax(0,1fr)}}
+.sliders{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px}
+.sliders label{display:flex;flex-direction:column;font-size:13px;color:var(--texto-2)}
+.sliders b{color:var(--texto);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--acento);height:32px}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--borda);background:var(--superficie);color:var(--texto);padding:0 10px}
+textarea{width:100%;height:140px;font:12px/1.4 ui-monospace,monospace;background:var(--superficie-2);color:var(--texto);border:1px solid var(--borda);border-radius:10px;padding:8px}
+.nota{font-size:13px;color:var(--texto-2)}
+</style>
+</head>
+<body>
+<main>
+<h1>Figuras do Rotina: protótipo v10</h1>
+<p>Agora o corpo se mexe de verdade: as articulações são interpoladas quadro a quadro, com o pé e o banco fixos e no ritmo da repetição (a descida mais lenta que a subida). Escolha uma das três direções de desenho e veja os quatro exercícios piloto nela. O editor no fim ajusta qualquer pose.</p>
+
+<div class="barra">
+  <div class="grupo" id="g-estilo"><span>Estilo</span></div>
+  <div class="grupo" id="g-tema"><span>Tema</span></div>
+  <div class="grupo"><span>Opções</span>
+    <button id="b-trilha" aria-pressed="true">Trajetória</button>
+    <button id="b-lento" aria-pressed="false">Câmera lenta</button>
+    <button id="b-pausa" aria-pressed="false">Pausar</button>
+  </div>
+</div>
+
+<h2>Três direções de desenho</h2>
+<p>O mesmo agachamento nos três estilos. Toque num deles para aplicar aos pilotos.</p>
+<div class="estilos" id="estilos"></div>
+
+<h2>Exercícios piloto</h2>
+<p>As fases acendem junto com o movimento. "Ver o erro" troca para a forma errada mais comum, marcada em âmbar.</p>
+<div class="grade" id="pilotos"></div>
+
+<h2>Editor de poses</h2>
+<p>Escolha o exercício e o quadro-chave. A figura para nesse quadro e todos os cards se atualizam. "Copiar poses" gera o JSON que vai para o app.</p>
+<div class="editor">
+  <figure class="card" id="ed-card">
+    <div class="linha"><select id="ed-ex" aria-label="Exercício"></select><select id="ed-k" aria-label="Quadro-chave"></select></div>
+    <div id="ed-fig"></div>
+    <label class="nota">Linha do tempo <input type="range" id="ed-t" min="0" max="1000" value="0" aria-label="Linha do tempo"></label>
+    <div class="linha"><button id="ed-tocar" aria-pressed="false">Tocar</button><button id="ed-copiar">Copiar poses</button></div>
+    <textarea id="ed-json" readonly aria-label="JSON das poses"></textarea>
+  </figure>
+  <div class="sliders" id="ed-sliders"></div>
+</div>
+<p class="nota" style="margin-top:24px">Desenhos gerados por código, sem imagem de terceiros. Ângulos em graus no SVG: 0 = direita, 90 = baixo; a figura olha para a direita.</p>
+</main>
+
+<script>
+{
+// ================= geometria =================
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const len = (a) => Math.hypot(a[0], a[1]);
+const unit = (a) => mul(a, 1 / (len(a) || 1));
+const nrm = (u) => [-u[1], u[0]];
+const rad = (g) => g * Math.PI / 180, deg = (r) => r * 180 / Math.PI;
+const dir = (g, l = 1) => [Math.cos(rad(g)) * l, Math.sin(rad(g)) * l];
+const ang = (v) => deg(Math.atan2(v[1], v[0]));
+const f1 = (x) => Math.round(x * 10) / 10;
+const pt = (p) => `${f1(p[0])} ${f1(p[1])}`;
+const lerp = (a, b, u) => a + (b - a) * u;
+
+// proporções (unidades do SVG); cabeça um pouco maior que o real, como ele pediu na v9
+const L = { tronco: 74, coxa: 60, canela: 56, braco: 37, antebraco: 33, pe: 20 };
+
+// IK de 2 ossos: raiz A, alvo T; dobra +1/−1 escolhe o lado do cotovelo/joelho
+function ik(A, T, l1, l2, dobra) {
+  const v = sub(T, A);
+  const d = Math.min(Math.max(len(v), Math.abs(l1 - l2) + 0.01), l1 + l2 - 0.01);
+  const al = deg(Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
+  const a1 = ang(v) + dobra * al;
+  const M = add(A, dir(a1, l1));
+  return [M, add(M, mul(unit(sub(T, M)), l2))];
+}
+
+// IK com a regra anatômica: das duas soluções, fica a que dobra para o lado certo.
+// Nos membros, n = normal à esquerda de raiz→meio; o joelho dobra com a canela indo para +n (lado da panturrilha),
+// o cotovelo com o antebraço indo para −n (lado do bíceps). Hiperextensão nunca acontece, seja qual for o `dobra` da pose.
+function ikAnat(A, T, l1, l2, flexLado) {
+  const ok = ([M, B]) => { const n = nrm(unit(sub(M, A))), f = unit(sub(B, M)); return flexLado * (f[0] * n[0] + f[1] * n[1]) >= -1e-6; };
+  const s1 = ik(A, T, l1, l2, 1);
+  return ok(s1) ? s1 : ik(A, T, l1, l2, -1);
+}
+
+// pose → articulações. Campos: q (quadril) ou o (ombro) como raiz; t tronco; cab cabeça;
+// pernas: tz [alvo tornozelo] + dobra, ou c/k em ângulo; p pé; braços: tm [alvo] / tmQ [relativo ao quadril] + dobraB, ou b/a; sb/sa escorço
+function fk(P, ex = {}) {
+  const J = {}, K = {};
+  if (P.o) { J.ombro = P.o; J.quadril = sub(P.o, dir(P.t, L.tronco)); }
+  else { J.quadril = P.q; J.ombro = add(P.q, dir(P.t, L.tronco)); }
+  J.cabeca = add(J.ombro, dir(P.t + (P.cab || 0), 31));
+  const perna = (Q, alvo, c, k, p, dobra) => {
+    let joelho, tornozelo;
+    if (alvo) [joelho, tornozelo] = ikAnat(Q, alvo, L.coxa, L.canela, 1);
+    else { joelho = add(Q, dir(c, L.coxa)); tornozelo = add(joelho, dir(k, L.canela)); }
+    return { quadril: Q, joelho, tornozelo, ponta: add(tornozelo, dir(p ?? 0, L.pe)), pAng: p ?? 0 };
+  };
+  const braco = (O, alvo, b, a, dobra) => {
+    const l1 = L.braco * (P.sb ?? 1), l2 = L.antebraco * (P.sa ?? 1);
+    let cotovelo, punho;
+    if (alvo) [cotovelo, punho] = ikAnat(O, alvo, l1, l2, -1);
+    else { cotovelo = add(O, dir(b, l1)); punho = add(cotovelo, dir(a, l2)); }
+    return { ombro: O, cotovelo, punho };
+  };
+  const tm = P.tmQ ? add(J.quadril, P.tmQ) : P.tm;
+  Object.assign(J, perna(J.quadril, P.tz, P.c, P.k, P.p, P.dobra), braco(J.ombro, tm, P.b, P.a, P.dobraB));
+  const qL = add(J.quadril, [-3, 0]), dB = ex.profBraco || [-3, -1], oL = add(J.ombro, dB); // profBraco: onde o braço de longe aparece (supino: os dois braços visíveis)
+  Object.assign(K, perna(qL, P.tz && add(P.tz, P.dz || [-5, 0]), P.cL ?? P.c, P.kL ?? P.k, P.pL ?? P.p, P.dobra),
+    braco(oL, tm && add(tm, dB), P.bL ?? P.b, P.aL ?? P.a, P.dobraB));
+  J.lombar = add(J.quadril, mul(sub(J.ombro, J.quadril), 0.28));
+  return { J, K };
+}
+
+// interpolação de poses (números e pares); o que falta num lado vem do outro
+function interp(A, B, u) {
+  const R = {};
+  for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
+    const a = A[k] ?? B[k], b = B[k] ?? A[k];
+    R[k] = Array.isArray(a) ? [lerp(a[0], b[0], u), lerp(a[1], b[1], u)] : typeof a === 'number' ? lerp(a, b, u) : (u < 0.5 ? a : b);
+  }
+  return R;
+}
+const curva = (A, V, B, u) => interp(interp(A, V, u), interp(V, B, u), u);
+const suave = (u) => 0.5 - 0.5 * Math.cos(Math.PI * u);
+
+// linha do tempo: ciclo = [{para, s, rot, forca, via}]
+const duracao = (ex) => ex.ciclo.reduce((s, c) => s + c.s, 0);
+function estado(ex, poses, tau) {
+  const C = ex.ciclo, T = duracao(ex);
+  tau = ((tau % T) + T) % T;
+  let acc = 0, de = C[C.length - 1].para, fAnt = C[C.length - 1].forca;
+  for (let i = 0; i < C.length; i++) {
+    const c = C[i];
+    if (tau <= acc + c.s || i === C.length - 1) {
+      const u = Math.min(1, (tau - acc) / c.s), e = suave(u);
+      const pose = c.via != null ? curva(poses[de], poses[c.via], poses[c.para], e) : interp(poses[de], poses[c.para], e);
+      return { pose, seg: i, forca: lerp(fAnt, c.forca, e) };
+    }
+    acc += c.s; de = c.para; fAnt = c.forca;
+  }
+}
+
+// ================= desenho =================
+const V = { pele: 'var(--fig-pele)', peleL: 'var(--fig-pele-longe)', musc: 'var(--fig-musc)', muscL: 'var(--fig-musc-longe)', linha: 'var(--fig-linha)',
+  eq: 'var(--fig-equip)', eq2: 'var(--fig-equip-2)', amb: 'var(--ambar)', txt2: 'var(--texto-2)', sup: 'var(--superficie)' };
+
+function caminho(pts, fechado = true) {
+  const n = pts.length;
+  let d = `M${pt(pts[0])}`;
+  for (let i = 0; i < (fechado ? n : n - 1); i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const q0 = !fechado && i === 0 ? p1 : p0, q3 = !fechado && i === n - 2 ? p2 : p3;
+    d += `C${pt(add(p1, mul(sub(p2, q0), 1 / 6)))} ${pt(sub(p2, mul(sub(q3, p1), 1 / 6)))} ${pt(p2)}`;
+  }
+  return d + (fechado ? 'Z' : '');
+}
+const K4 = 0.5523;
+function capsula(A, B, ra, rb) {
+  const u = unit(sub(B, A)), n = nrm(u);
+  const cap = (C, r, s) => { // meia-volta em C, de +n para −n, bojo para s·u
+    const a = add(C, mul(n, r * s > 0 ? r : -r)), m = add(C, mul(u, r * s)), b = add(C, mul(n, r * s > 0 ? -r : r));
+    return `C${pt(add(a, mul(u, r * K4 * s)))} ${pt(add(m, mul(n, (r * s > 0 ? r : -r) * K4)))} ${pt(m)}C${pt(sub(m, mul(n, (r * s > 0 ? r : -r) * K4)))} ${pt(add(b, mul(u, r * K4 * s)))} ${pt(b)}`;
+  };
+  return `M${pt(add(A, mul(n, ra)))}L${pt(add(B, mul(n, rb)))}${cap(B, rb, 1)}L${pt(sub(A, mul(n, ra)))}${cap(A, ra, -1)}Z`;
+}
+const circ = (c, r) => `M${pt([c[0] - r, c[1]])}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+
+// folha = barriga de músculo colada num lado do osso (lado +1 = normal à esquerda de A→B; 0 = centrada)
+function folha(A, B, w, lado, t0, t1, h, fundo = 0.08) {
+  const d = sub(B, A), n = nrm(unit(d));
+  const P = (t, k) => add(add(A, mul(d, t)), mul(n, k));
+  const dt = t1 - t0, T = (f) => t0 + dt * f;
+  if (lado === 0) return caminho([P(t0, 0), P(T(0.3), w(T(0.3)) + h), P(T(0.7), w(T(0.7)) + h * 0.8), P(t1, 0), P(T(0.7), -w(T(0.7)) - h * 0.8), P(T(0.3), -w(T(0.3)) - h)]);
+  const o = (f) => lado * (w(T(f)) + h), i = (f) => lado * w(T(f)) * fundo, m = (f) => lado * w(T(f)) * 0.55;
+  return caminho([P(t0, m(0)), P(T(0.3), o(0.3)), P(T(0.68), o(0.68)), P(t1, m(1)), P(T(0.72), i(0.72)), P(T(0.3), i(0.3))]);
+}
+
+const LIMBS = {
+  coxa: ['quadril', 'joelho', 12, 8, [['quadriceps', -1, 0.12, 0.92, 1.6], ['posterior', 1, 0.22, 0.9, 1]]],
+  canela: ['joelho', 'tornozelo', 7.4, 4.6, [['tibial', -1, 0.12, 0.7, 0.3], ['panturrilha', 1, 0.08, 0.6, 2.4]]],
+  braco: ['ombro', 'cotovelo', 7.6, 5.8, [['triceps', 1, 0.22, 0.92, 1], ['biceps', -1, 0.32, 0.9, 1.3], ['deltoide', 0, -0.16, 0.4, 1.6]]],
+  antebraco: ['cotovelo', 'punho', 5.8, 4, [['antebraco', -1, 0.06, 0.66, 0.9]]],
+};
+// perfil do tronco: frente (+n) e costas (−n) ao longo de quadril→ombro
+const PERFIL = { s: [-0.08, 0, 0.15, 0.32, 0.5, 0.66, 0.8, 0.92, 1, 1.06], f: [4, 13, 15, 14.5, 14, 16.5, 19.5, 17.5, 12, 5], b: [9, 16.5, 13.5, 12, 14, 16.5, 18, 17, 13, 5] };
+const perfil = (arr) => (t) => {
+  const s = PERFIL.s; let i = 0;
+  while (i < s.length - 2 && t > s[i + 1]) i++;
+  const u = Math.min(1, Math.max(0, (t - s[i]) / (s[i + 1] - s[i])));
+  return lerp(arr[i], arr[i + 1], u);
+};
+const pf = perfil(PERFIL.f), pb = perfil(PERFIL.b);
+const TRONCO_M = [['abdomen', 1, 0.1, 0.6, 0.4, pf], ['peitoral', 1, 0.63, 0.96, 1.6, pf], ['lombar', -1, 0.05, 0.4, 0.3, pb],
+  ['dorsal', -1, 0.42, 0.88, 1.4, pb], ['trapezio', -1, 0.86, 1.05, 0.8, pb], ['obliquo', 0, 0.18, 0.55, 0, () => 4.5]];
+
+const ESTILOS = {
+  anatomico: { nome: 'Anatômico', desc: 'contorno, volume e todos os músculos', contorno: 3, neutros: true, pele: 'grad' },
+  flat: { nome: 'Flat', desc: 'formas chapadas, só o que trabalha', contorno: 0, neutros: false, pele: 'flat' },
+  linha: { nome: 'Linha', desc: 'diagrama técnico em traço', contorno: 2.2, neutros: false, pele: 'vazado' },
+};
+
+function corpoSVG(ex, P, o) {
+  const E = ESTILOS[o.estilo], g = o.id;
+  const { J, K } = fk(P, ex);
+  const prim = ex.prim, sec = ex.sec || [];
+  const I = o.forca ?? 0.8;
+  const corM = (id, longe) => prim.includes(id) ? `url(#${g}P)` : sec.includes(id) ? `url(#${g}S)` : E.neutros ? (longe ? V.muscL : V.musc) : null;
+  const opM = (id, longe) => (prim.includes(id) ? 0.45 + 0.55 * I : 1) * (longe ? 0.55 : 1);
+  const traco = E.pele === 'vazado' ? V.txt2 : V.linha;
+  const fillPele = (longe) => E.pele === 'vazado' ? V.sup : longe ? V.peleL : E.pele === 'grad' ? `url(#${g}K)` : V.pele;
+
+  // grupo = formas da pele (contorno unido + preenchimento) + músculos por cima
+  const grupo = (formas, musculos, longe) => {
+    let s = '';
+    if (E.contorno) s += `<g fill="${traco}" stroke="${traco}" stroke-width="${E.contorno}" stroke-linejoin="round"${longe ? ' opacity=".55"' : ''}>${formas.map((d) => `<path d="${d}"/>`).join('')}</g>`;
+    s += `<g fill="${fillPele(longe)}">${formas.map((d) => `<path d="${d}"/>`).join('')}</g>`;
+    s += musculos.map(([id, d]) => {
+      const c = corM(id, longe);
+      const ativo = prim.includes(id) || sec.includes(id);
+      return c ? `<path d="${d}" fill="${c}" fill-opacity="${f1(opM(id, longe) * 100) / 100}" stroke="${traco}" stroke-opacity="${E.pele === 'flat' ? 0 : ativo ? 0.45 : 0.14}" stroke-width=".8"/>` : '';
+    }).join('');
+    return s;
+  };
+  const membro = (nome, X, forms, musc, ms = null) => {
+    const [a, b, wa, wb, mm] = LIMBS[nome];
+    const A = X[a], B = X[b];
+    forms.push(capsula(A, B, wa, wb));
+    for (const [id, lado, t0, t1, h] of (ms || mm)) musc.push([id, folha(A, B, (t) => lerp(wa, wb, t), lado, t0, t1, h)]);
+  };
+  const pe = (X) => {
+    const fdir = dir(X.pAng), d = nrm(fdir), T = X.tornozelo;
+    return caminho([add(T, add(mul(fdir, -6), mul(d, -3))), add(T, add(mul(fdir, 4), mul(d, -3.5))), add(T, add(mul(fdir, L.pe - 2), mul(d, 2))),
+      add(T, add(mul(fdir, L.pe + 1), mul(d, 5.5))), add(T, add(mul(fdir, -7), mul(d, 6))), add(T, add(mul(fdir, -9), mul(d, 2)))]);
+  };
+  const mao = (X) => circ(X.punho, 5.4);
+  const ladoLonge = () => {
+    const fb = [], mb = [], fl = [], ml = [];
+    membro('coxa', K, fl, ml); membro('canela', K, fl, ml); fl.push(pe(K));
+    membro('braco', K, fb, mb); membro('antebraco', K, fb, mb); fb.push(mao(K));
+    return grupo(fl, ml, true) + grupo(fb, mb, true);
+  };
+  // corpo (tronco, perna de perto, glúteo, pescoço, cabeça)
+  const u = unit(sub(J.ombro, J.quadril)), n = nrm(u), Lt = len(sub(J.ombro, J.quadril));
+  const T = (s, k) => add(add(J.quadril, mul(u, s * Lt)), mul(n, k));
+  const tronco = caminho([...PERFIL.s.map((s, i) => T(s, PERFIL.f[i])), ...PERFIL.s.map((s, i) => T(s, -PERFIL.b[i])).reverse()]);
+  const fc = [tronco], mc = [];
+  for (const [id, lado, t0, t1, h, w] of TRONCO_M) mc.push([id, folha(J.quadril, J.ombro, w, lado, t0, t1, h, 0.5)]);
+  const uh = dir(P.t + (P.cab || 0)), fh = nrm(uh), H = J.cabeca;
+  fc.push(capsula(J.ombro, add(J.ombro, mul(uh, 20)), 6.6, 5.8), circ(H, 14.5), circ(add(H, add(mul(fh, 13.2), mul(uh, 1))), 3.2));
+  const fp = [], mp = [];
+  membro('coxa', J, fp, mp); membro('canela', J, fp, mp); fp.push(pe(J));
+  const glut = folha(J.quadril, J.joelho, (t) => lerp(12, 8, t), 1, -0.3, 0.3, 5);
+  fp.push(glut); mp.push(['gluteo', glut]); // o glúteo faz parte da silhueta
+  const fa = [], ma = [];
+  membro('braco', J, fa, ma); membro('antebraco', J, fa, ma); fa.push(mao(J));
+  // cabelo e olho
+  const cabelo = (() => {
+    const fu = ang(uh), pts = [];
+    for (let a = fu + 30; a >= fu - 120; a -= 15) pts.push(add(H, dir(a, 15.4)));
+    for (let a = fu - 110; a <= fu + 20; a += 26) pts.push(add(add(H, mul(fh, -3)), dir(a, 9.5)));
+    return `<path d="${caminho(pts)}" fill="${E.pele === 'vazado' ? 'none' : traco}" ${E.pele === 'vazado' ? `stroke="${traco}" stroke-width="1"` : 'opacity=".55"'}/>`;
+  })();
+  const olho = `<circle cx="${f1(H[0] + fh[0] * 7 + uh[0] * 3)}" cy="${f1(H[1] + fh[1] * 7 + uh[1] * 3)}" r="1.4" fill="${traco}"/>`;
+  const bracoPerto = grupo(fa, ma, false); // ex.bracoAtras: braço de perto atrás do tronco para mostrar o peito (supino)
+  return { J, svg: ladoLonge() + (ex.meio ? ex.meio(J, K, P) : '') + (ex.bracoAtras ? bracoPerto : '') + grupo([...fp, ...fc], [...mc, ...mp], false) + cabelo + olho + (ex.bracoAtras ? '' : bracoPerto) };
+}
+
+// ---------- equipamentos ----------
+const chao = (y, x0, x1) => `<path d="M${x0} ${y}H${x1}" stroke="${V.eq2}" stroke-width="3" stroke-linecap="round"/>`;
+const sombra = (x, y, rx) => `<ellipse cx="${x}" cy="${y + 1}" rx="${rx}" ry="4" fill="#000" opacity=".22"/>`;
+const banco = (x, y, w, chaoY, pes = [0.15, 0.85]) => pes.map((p) => `<rect x="${f1(x + w * p - 3)}" y="${y + 10}" width="6" height="${chaoY - y - 10}" rx="2" fill="${V.eq}"/>`).join('') +
+  `<rect x="${x}" y="${y + 8}" width="${w}" height="5" rx="2" fill="${V.eq}"/><rect x="${x}" y="${y}" width="${w}" height="11" rx="5" fill="${V.eq2}"/><path d="M${x + 6} ${y + 3}H${x + w - 6}" stroke="#fff" stroke-opacity=".12" stroke-width="2" stroke-linecap="round"/>`;
+const anilha = (c, r) => `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${r}" fill="none" stroke="${V.eq2}" stroke-width="5.5"/><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${r - 6}" fill="none" stroke="${V.eq2}" stroke-width="1.2" opacity=".7"/><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="4" fill="${V.eq2}" stroke="${V.linha}" stroke-width="1"/>`;
+const halter = (c, a) => `<g transform="translate(${f1(c[0])} ${f1(c[1])}) rotate(${f1(a)})"><rect x="-10" y="-2" width="20" height="4" rx="1" fill="${V.eq2}"/><rect x="-16" y="-8" width="7" height="16" rx="2.5" fill="${V.eq2}" stroke="${V.linha}" stroke-width="1"/><rect x="9" y="-8" width="7" height="16" rx="2.5" fill="${V.eq2}" stroke="${V.linha}" stroke-width="1"/></g>`;
+const linhaEq = (a, b, w = 6, c = V.eq) => `<path d="M${pt(a)}L${pt(b)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+
+// ================= exercícios piloto =================
+const EX = {
+  agachamento: {
+    nome: 'Agachamento goblet', prim: ['quadriceps', 'gluteo'], sec: ['abdomen', 'adutor'], vb: '78 -2 176 256', rastro: 'quadril', rastroOff: [-30, 0],
+    poses: [
+      { q: [159, 125], t: -88, cab: 0, tz: [160, 240], p: 0, b: 78, a: -72 },
+      { q: [127, 186], t: -60, cab: -25, tz: [160, 240], p: 0, b: 70, a: -80 },
+    ],
+    ciclo: [{ para: 1, s: 2, rot: 'desce 2 s', forca: 0.75 }, { para: 1, s: 0.3, rot: 'embaixo', forca: 0.8 }, { para: 0, s: 1, rot: 'sobe 1 s', forca: 1, conc: true }, { para: 0, s: 0.6, rot: 'em pé', forca: 0.4 }],
+    atras: () => chao(246, 70, 262) + sombra(158, 246, 34),
+    frente: (J) => halter(J.punho, 90),
+    erro: { poses: [null, { q: [121, 182], t: -36, cab: -45 }], marca: 'lombar', texto: 'Tronco desabando para frente: o peso sai do meio do pé e a lombar faz o trabalho da perna. O halter colado no peito ajuda a manter o tronco em pé.' },
+  },
+  supino: {
+    nome: 'Supino reto', prim: ['peitoral'], sec: ['triceps', 'deltoide'], profBraco: [-10, -7], vb: '40 4 252 214', rastro: 'punho', rastroOff: [34, 0],
+    poses: [
+      { q: [178, 124], t: 180, cab: -4, tz: [236, 204], dobra: -1, tm: [108, 58], sb: 1, sa: 1, dobraB: 1 },
+      { q: [178, 124], t: 180, cab: -4, tz: [236, 204], dobra: -1, tm: [125, 100], sb: 0.66, sa: 0.86, dobraB: 1 },
+      { q: [178, 124], t: 180, cab: -4, tz: [236, 204], dobra: -1, tm: [117, 78], sb: 0.82, sa: 0.93, dobraB: 1 },
+    ],
+    ciclo: [{ para: 1, s: 2, rot: 'desce 2 s', forca: 0.7, via: 2 }, { para: 1, s: 0.3, rot: 'toca o peito', forca: 0.8 }, { para: 0, s: 1, rot: 'empurra 1 s', forca: 1, via: 2, conc: true }, { para: 0, s: 0.5, rot: 'trava em cima', forca: 0.45 }],
+    atras: () => chao(210, 40, 290) + `<path d="M90 210V46" stroke="${V.eq}" stroke-width="7" stroke-linecap="round"/><path d="M90 60h12v-8" stroke="${V.eq}" stroke-width="5" fill="none" stroke-linecap="round"/>` + banco(58, 136, 148, 210, [0.12, 0.9]),
+    // barra em leve perspectiva: anilha de longe atrás do corpo, barra ligando as duas mãos, anilha de perto na frente
+    meio: (J, K) => `<g opacity=".55">${anilha(add(K.punho, [-13, -9]), 16)}</g>` + linhaEq(add(K.punho, [-13, -9]), add(J.punho, [13, 9]), 4.5, V.eq2),
+    frente: (J) => linhaEq(J.punho, add(J.punho, [13, 9]), 4.5, V.eq2) + anilha(add(J.punho, [13, 9]), 19),
+    erro: { poses: [null, { tm: [108, 101], sb: 0.4, sa: 0.86 }, { tm: [108, 79], sb: 0.6, sa: 0.93 }], marca: 'ombro', texto: 'Barra descendo no alto do peito, perto do pescoço: é o sinal do cotovelo aberto a 90°, que sobrecarrega o ombro. A barra toca o peito baixo com o braço a uns 45° do tronco.' },
+  },
+  puxada: {
+    nome: 'Puxada alta', prim: ['dorsal'], sec: ['biceps', 'deltoide'], vb: '88 -22 180 258', rastro: 'punho', rastroOff: [22, 0],
+    poses: [
+      { q: [150, 162], t: -95, cab: 0, tz: [207, 222], dobra: -1, tm: [152, 24], sb: 1, dobraB: 1 },
+      { q: [150, 162], t: -106, cab: 8, tz: [207, 222], dobra: -1, tm: [151, 95], sb: 0.8, dobraB: 1 },
+    ],
+    ciclo: [{ para: 1, s: 1, rot: 'puxa 1 s', forca: 1, conc: true }, { para: 1, s: 0.4, rot: 'aperta as escápulas', forca: 1 }, { para: 0, s: 2, rot: 'volta 2 s', forca: 0.7 }, { para: 0, s: 0.5, rot: 'alonga', forca: 0.4 }],
+    atras: () => chao(228, 76, 266) + `<path d="M152 -16H246V228" stroke="${V.eq}" stroke-width="8" fill="none" stroke-linejoin="round"/>` + banco(112, 174, 66, 228, [0.5]),
+    meio: (J) => {
+      const lift = Math.max(0, Math.min(50, (J.punho[1] - 24) * 0.62));
+      return `<path d="M${pt(J.punho)}L152 -8H244V${f1(182 - lift)}" stroke="${V.txt2}" stroke-width="1.6" fill="none" opacity=".8"/>` +
+        `<circle cx="152" cy="-8" r="7" fill="${V.eq2}"/><circle cx="244" cy="-8" r="7" fill="${V.eq2}"/>` +
+        [0, 1, 2, 3, 4].map((i) => `<rect x="232" y="${f1(182 - lift + i * 9)}" width="24" height="8" rx="2" fill="${V.eq2}"/>`).join('') +
+        [0, 1].map((i) => `<rect x="232" y="${208 + i * 9}" width="24" height="8" rx="2" fill="${V.eq}"/>`).join('');
+    },
+    frente: (J) => `<path d="M${pt(add(J.joelho, [-14, -15]))}H${f1(J.joelho[0] + 30)}" stroke="${V.eq}" stroke-width="4"/><circle cx="${f1(J.joelho[0] - 4)}" cy="${f1(J.joelho[1] - 16)}" r="8" fill="${V.eq2}" stroke="${V.linha}" stroke-width="1"/>` +
+      `<circle cx="${f1(J.punho[0])}" cy="${f1(J.punho[1])}" r="5" fill="none" stroke="${V.eq2}" stroke-width="3"/>`,
+    erro: { poses: [null, { t: -130, cab: 18, tm: [124, 101] }], marca: 'lombar', texto: 'Jogar o tronco para trás para baixar a barra: vira uma remada, o dorsal trabalha menos e a lombar entra. Um pouco de inclinação (uns 15°) é o certo.' },
+  },
+  elevacao_pelvica: {
+    nome: 'Elevação pélvica', prim: ['gluteo'], sec: ['posterior'], vb: '2 36 240 140', rastro: 'quadril', rastroOff: [34, 4],
+    poses: [
+      { o: [72, 100], t: 212, cab: 4, tz: [206, 160], dobra: -1, tmQ: [-4, -20], dobraB: -1, p: 0 },
+      { o: [72, 100], t: 180, cab: 20, tz: [206, 160], dobra: -1, tmQ: [-4, -20], dobraB: -1, p: 0 },
+    ],
+    ciclo: [{ para: 1, s: 1, rot: 'sobe 1 s', forca: 1, conc: true }, { para: 1, s: 1, rot: 'segura 1 s', forca: 1 }, { para: 0, s: 2, rot: 'desce 2 s', forca: 0.65 }, { para: 0, s: 0.3, rot: 'embaixo', forca: 0.5 }],
+    atras: () => chao(167, 4, 238) + sombra(190, 166, 26) + banco(8, 106, 72, 167),
+    frente: (J) => anilha(add(J.quadril, [0, -20]), 22),
+    erro: { poses: [null, { t: 166, cab: -10 }], marca: 'lombar', texto: 'Passar do ponto no alto: a lombar arqueia, as costelas abrem e o glúteo desliga. O tronco para paralelo ao chão, com o queixo levemente para baixo.' },
+  },
+};
+for (const ex of Object.values(EX)) ex.poses0 = JSON.parse(JSON.stringify(ex.poses));
+const posesDe = (ex, erro) => erro && ex.erro ? ex.poses.map((p, i) => ex.erro.poses[i] ? { ...p, ...ex.erro.poses[i] } : p) : ex.poses;
+
+// trajetória: arco tracejado do ponto rastreado + seta no sentido da concêntrica
+function rastroSVG(ex, poses) {
+  const T = duracao(ex), N = 72, pts = [];
+  for (let i = 0; i <= N; i++) pts.push(fk(estado(ex, poses, (i / N) * T).pose, ex).J[ex.rastro]);
+  let acc = 0, seta = '';
+  for (const c of ex.ciclo) {
+    if (c.conc) {
+      const a = fk(estado(ex, poses, acc + c.s * 0.72).pose, ex).J[ex.rastro], b = fk(estado(ex, poses, acc + c.s * 0.8).pose, ex).J[ex.rastro];
+      const u = unit(sub(b, a)), n = nrm(u), ponta = add(b, mul(u, 4));
+      seta = `<path d="M${pt(ponta)}L${pt(add(sub(ponta, mul(u, 9)), mul(n, 5)))}L${pt(sub(sub(ponta, mul(u, 9)), mul(n, 5)))}Z" fill="${V.txt2}"/>`;
+    }
+    acc += c.s;
+  }
+  const off = ex.rastroOff || [16, 0]; // o rastro vai ao lado do corpo para não cobrir o músculo
+  return `<g transform="translate(${off})" opacity=".85"><path d="${caminho(pts.filter((_, i) => i % 3 === 0), false)}" fill="none" stroke="${V.txt2}" stroke-width="1.6" stroke-dasharray="3 4" stroke-linecap="round"/>${seta}</g>`;
+}
+
+let uid = 0;
+function defs(g) {
+  return `<defs><linearGradient id="${g}P" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--fig-p0)"/><stop offset="1" stop-color="var(--fig-p1)"/></linearGradient>` +
+    `<linearGradient id="${g}S" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--fig-s0)"/><stop offset="1" stop-color="var(--fig-s1)"/></linearGradient>` +
+    `<linearGradient id="${g}K" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in srgb, var(--fig-pele) 78%, #fff)"/><stop offset=".6" stop-color="var(--fig-pele)"/></linearGradient></defs>`;
+}
+
+function quadro(fig, tau) {
+  const { ex, estilo } = fig, erro = fig.erro && !!ex.erro;
+  const poses = posesDe(ex, erro);
+  const st = fig.fixo != null ? { pose: poses[fig.fixo], seg: -1, forca: 1 } : estado(ex, poses, tau);
+  const { J, svg } = corpoSVG(ex, st.pose, { estilo, id: fig.g, forca: st.forca });
+  let s = (ex.atras ? ex.atras(J) : '') + svg + (ex.frente ? ex.frente(J) : '');
+  if (fig.trilha) s += fig.rastro || (fig.rastro = rastroSVG(ex, poses));
+  if (erro && ex.erro.marca) { const m = J[ex.erro.marca]; s += `<circle cx="${f1(m[0])}" cy="${f1(m[1])}" r="17" fill="none" stroke="${V.amb}" stroke-width="2.4" stroke-dasharray="5 4"/>`; }
+  fig.camada.innerHTML = s;
+  if (fig.chips && st.seg !== fig.segAnt) { fig.chips.forEach((c, i) => c.classList.toggle('on', i === st.seg)); fig.segAnt = st.seg; }
+}
+
+// ================= página =================
+const S = { estilo: 'anatomico', paleta: 'ciano', tema: matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark', trilha: true, lento: false, pausa: false, edits: {} };
+const figs = [];
+function montarFig(host, ex, estilo, extra = {}) {
+  const fig = { ex, estilo, g: `f${++uid}`, trilha: S.trilha, erro: false, visivel: true, ...extra };
+  host.innerHTML = `<svg viewBox="${ex.vb}" role="img" aria-label="${ex.nome}">${defs(fig.g)}<g></g></svg>`;
+  fig.camada = host.querySelector('svg > g');
+  figs.push(fig); obs.observe(host);
+  host._fig = fig;
+  return fig;
+}
+const obs = new IntersectionObserver((es) => es.forEach((e) => { if (e.target._fig) e.target._fig.visivel = e.isIntersecting; }));
+const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const chipsHTML = (ex) => `<div class="fases">${ex.ciclo.map((c) => `<span>${c.rot}</span>`).join('')}</div>`;
+
+// estilos lado a lado
+const estHost = document.getElementById('estilos');
+estHost.innerHTML = Object.entries(ESTILOS).map(([id, e]) => `<button class="card${id === S.estilo ? ' sel' : ''}" data-e="${id}" style="text-align:left;min-height:0;padding:12px"><div class="f"></div><h3>${e.nome}</h3><small>${e.desc}</small></button>`).join('');
+estHost.querySelectorAll('[data-e]').forEach((b) => montarFig(b.querySelector('.f'), EX.agachamento, b.dataset.e, { estiloFixo: true }));
+estHost.addEventListener('click', (ev) => { const b = ev.target.closest('[data-e]'); if (b) setEstilo(b.dataset.e); });
+
+// pilotos
+const pil = document.getElementById('pilotos');
+pil.innerHTML = Object.entries(EX).map(([id, ex]) => `<figure class="card" data-x="${id}"><div class="f"></div><div class="linha"><h3>${ex.nome}</h3><button data-erro aria-pressed="false">Ver o erro</button></div>${chipsHTML(ex)}<div class="erro">${ex.erro.texto}</div></figure>`).join('');
+pil.querySelectorAll('[data-x]').forEach((card) => {
+  const fig = montarFig(card.querySelector('.f'), EX[card.dataset.x], S.estilo);
+  fig.chips = [...card.querySelectorAll('.fases span')];
+  card.querySelector('[data-erro]').addEventListener('click', (ev) => {
+    fig.erro = !fig.erro; fig.rastro = null;
+    ev.currentTarget.setAttribute('aria-pressed', fig.erro); card.classList.toggle('ver-erro', fig.erro);
+  });
+});
+
+// barra de controles
+const gE = document.getElementById('g-estilo');
+gE.insertAdjacentHTML('beforeend', Object.entries(ESTILOS).map(([id, e]) => `<button data-e="${id}" aria-pressed="${id === S.estilo}">${e.nome}</button>`).join(''));
+gE.addEventListener('click', (ev) => { const b = ev.target.closest('[data-e]'); if (b) setEstilo(b.dataset.e); });
+function setEstilo(e) {
+  S.estilo = e;
+  gE.querySelectorAll('[data-e]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.e === e));
+  estHost.querySelectorAll('[data-e]').forEach((b) => b.classList.toggle('sel', b.dataset.e === e));
+  figs.forEach((f) => { if (!f.estiloFixo) f.estilo = e; });
+  salvar();
+}
+const TEMAS = [['ciano', 'dark', '#22d3ee', '#0b1220'], ['ciano', 'light', '#0e7490', '#f3f6fb'], ['lima', 'dark', '#c6f432', '#0f1112'], ['lima', 'light', '#4d7c0f', '#f4f6f1'], ['laranja', 'dark', '#ff6b2c', '#111'], ['laranja', 'light', '#c2410c', '#f7f4f1']];
+const gT = document.getElementById('g-tema');
+gT.insertAdjacentHTML('beforeend', TEMAS.map(([p, t, a, b]) => `<button class="sw" data-p="${p}" data-t="${t}" aria-label="${p} ${t === 'dark' ? 'escuro' : 'claro'}" aria-pressed="false"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i></button>`).join(''));
+gT.addEventListener('click', (ev) => { const b = ev.target.closest('[data-p]'); if (b) setTema(b.dataset.p, b.dataset.t); });
+function setTema(p, t) {
+  S.paleta = p; S.tema = t;
+  document.documentElement.dataset.paleta = p; document.documentElement.dataset.tema = t;
+  gT.querySelectorAll('[data-p]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === p && b.dataset.t === t));
+  salvar();
+}
+const tog = (id, k, fn) => document.getElementById(id).addEventListener('click', (ev) => { S[k] = !S[k]; ev.currentTarget.setAttribute('aria-pressed', S[k]); fn && fn(); salvar(); });
+tog('b-trilha', 'trilha', () => figs.forEach((f) => { f.trilha = S.trilha; }));
+tog('b-lento', 'lento');
+tog('b-pausa', 'pausa');
+
+// ================= editor =================
+const edEx = document.getElementById('ed-ex'), edK = document.getElementById('ed-k'), edS = document.getElementById('ed-sliders'), edT = document.getElementById('ed-t'), edJ = document.getElementById('ed-json');
+edEx.innerHTML = Object.entries(EX).map(([id, e]) => `<option value="${id}">${e.nome}</option>`).join('');
+const edFig = montarFig(document.getElementById('ed-fig'), EX.agachamento, S.estilo, { fixo: 0 });
+const FAIXA = { t: 120, cab: 60, b: 150, a: 150, c: 120, k: 120, p: 60, bL: 150, aL: 150, cL: 120, kL: 120, pL: 60 };
+const NOMES = { q: 'quadril', o: 'ombro', t: 'tronco', cab: 'cabeça', tz: 'pé (alvo)', tm: 'mão (alvo)', tmQ: 'mão (rel. quadril)', p: 'pé', b: 'braço', a: 'antebraço', c: 'coxa', k: 'canela', sb: 'escorço do braço', sa: 'escorço do antebraço' };
+const nomeK = (n) => { const [k, ax] = n.split('.'); return (NOMES[k] || k) + (ax ? ` ${ax}` : ''); };
+function edRender() {
+  const ex = EX[edEx.value], k = +edK.value || 0, P = ex.poses[k];
+  edFig.ex = ex; edFig.fixo = edFig.tocando ? null : k; edFig.rastro = null;
+  const linhas = [];
+  for (const [key, v] of Object.entries(P)) {
+    if (Array.isArray(v)) v.forEach((x, i) => linhas.push([`${key}.${'xy'[i]}`, x, x - 60, x + 60, 1]));
+    else if (key === 'sb' || key === 'sa') linhas.push([key, v, 0.3, 1.2, 0.01]);
+    else if (key in FAIXA) linhas.push([key, v, Math.round(v - FAIXA[key]), Math.round(v + FAIXA[key]), 1]);
+  }
+  edS.innerHTML = linhas.map(([n, v, a, b, st]) => `<label>${nomeK(n)} <b>${Math.round(v * 100) / 100}</b><input type="range" data-k="${n}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`).join('');
+  edJ.value = JSON.stringify(ex.poses);
+}
+function edTrocaEx() { const ex = EX[edEx.value]; edK.innerHTML = ex.poses.map((_, i) => `<option value="${i}">quadro ${i + 1}</option>`).join(''); edRender(); }
+edEx.addEventListener('change', edTrocaEx);
+edK.addEventListener('change', edRender);
+edS.addEventListener('input', (ev) => {
+  const inp = ev.target.closest('input'); if (!inp) return;
+  const ex = EX[edEx.value], P = ex.poses[+edK.value || 0], [key, ax] = inp.dataset.k.split('.'), v = +inp.value;
+  if (ax) P[key][ax === 'x' ? 0 : 1] = v; else P[key] = v;
+  inp.previousElementSibling.textContent = Math.round(v * 100) / 100;
+  figs.forEach((f) => { if (f.ex === ex) f.rastro = null; });
+  edJ.value = JSON.stringify(ex.poses);
+  S.edits[edEx.value] = ex.poses; salvar();
+});
+edT.addEventListener('input', () => { edFig.fixo = null; edFig.tocando = false; edFig.scrub = (+edT.value / 1000) * duracao(edFig.ex); document.getElementById('ed-tocar').setAttribute('aria-pressed', 'false'); });
+document.getElementById('ed-tocar').addEventListener('click', (ev) => { edFig.tocando = !edFig.tocando; edFig.scrub = null; edFig.fixo = edFig.tocando ? null : (+edK.value || 0); ev.currentTarget.setAttribute('aria-pressed', edFig.tocando); });
+document.getElementById('ed-copiar').addEventListener('click', async (ev) => {
+  const b = ev.currentTarget;
+  try { await navigator.clipboard.writeText(edJ.value); b.textContent = 'Copiado'; } catch { edJ.select(); b.textContent = 'Selecionado: copie'; }
+  setTimeout(() => { b.textContent = 'Copiar poses'; }, 1800);
+});
+
+// ================= estado (sobrevive a republicar) =================
+function salvar() { window.claude?.hot?.snapshot?.(() => S); }
+function iniciar(d) {
+  Object.assign(S, d || {});
+  for (const [id, poses] of Object.entries(S.edits || {})) if (EX[id] && poses?.length === EX[id].poses.length) EX[id].poses = poses;
+  setTema(S.paleta, S.tema); setEstilo(S.estilo);
+  ['b-trilha', 'b-lento', 'b-pausa'].forEach((id, i) => document.getElementById(id).setAttribute('aria-pressed', S[['trilha', 'lento', 'pausa'][i]]));
+  figs.forEach((f) => { f.trilha = S.trilha; });
+  edTrocaEx();
+  const tFixo = new URLSearchParams(location.search).get('t');
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('tema')) setTema(qs.get('paleta') || S.paleta, qs.get('tema'));
+  if (qs.get('erro')) pil.querySelectorAll('[data-erro]').forEach((b) => b.click());
+  if (tFixo != null) { relogio = +tFixo; figs.forEach((f) => quadro(f, f.scrub ?? relogio)); return; } // screenshots de teste
+  requestAnimationFrame(loop);
+}
+
+// ================= laço único de animação =================
+let tAnt = performance.now(), relogio = 0;
+function loop(now) {
+  const dt = Math.min(0.1, (now - tAnt) / 1000); tAnt = now;
+  if (!S.pausa && !reduz && !document.hidden) relogio += dt * (S.lento ? 0.4 : 1);
+  for (const f of figs) {
+    if (!f.visivel) continue;
+    if (reduz && f.fixo == null && f !== edFig) { f.fixo = 1; }
+    quadro(f, f.scrub != null ? f.scrub : relogio);
+  }
+  requestAnimationFrame(loop);
+}
+const h = window.claude?.hot;
+h?.ready ? h.ready(iniciar) : iniciar(h?.data ?? {});
+}
+</script>
+</body>
+</html>

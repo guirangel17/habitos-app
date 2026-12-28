@@ -1,11 +1,11 @@
 // Rotina v9 — personal trainer de bolso: academia, corrida e o semestre de 2027.
 // Este arquivo só monta o app (navegação, voltar do Android, service worker). As telas moram em
 // ui/*.js; as regras puras em derive.js; o catálogo de exercícios em exercicios.js; os desenhos em figuras.js.
-const VERSAO_APP = '9.10'; // manter em sincronia com VERSAO do sw.js
+const VERSAO_APP = '10.0'; // manter em sincronia com VERSAO do sw.js
 const VAPID_PUBLIC_KEY = 'BL_iF6KiwVFtImwEIwv1ew0dDN1djLynA-IYKh_73TNft_74xUDhGiTLNIhYDyvSAaix-jU9Y9qj4Igf2yyTSgI';
 import * as D from './derive.js';
 import * as S from './store.js';
-import { POSES, figura } from './figuras.js';
+import { POSES, figuraCompleta } from './figuras.js';
 import { EXERCICIOS } from './exercicios.js';
 import { ctx, params, $, el, esc, hojeKey, fecharSheet, protegerVoltar, liberarSentinela, snackbar, IC } from './ui/base.js';
 import { carregarAnalises, autoDisparar } from './ui/garmin.js';
@@ -96,7 +96,7 @@ function galeria() {
     <p class="sub">${Object.keys(POSES).length} movimentos · ${EXERCICIOS.length} exercícios</p>
     <div class="galeria-grade">${Object.keys(POSES).map((id) => {
     const ex = EXERCICIOS.find((e) => e.pose === id);
-    return `<figure class="card">${figura(id, { prim: ex?.prim || [], sec: ex?.sec || [], rotulo: id })}<figcaption>${esc(ex?.nome || id)}</figcaption></figure>`;
+    return `<figure class="card">${figuraCompleta(id, { prim: ex?.prim || [], sec: ex?.sec || [], rotulo: id })}<figcaption>${esc(ex?.nome || id)}</figcaption></figure>`;
   }).join('')}</div></div>`);
   g.querySelector('button').onclick = () => g.remove();
   document.body.append(g);
