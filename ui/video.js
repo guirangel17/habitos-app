@@ -15,6 +15,8 @@ export const avaliacoes = () => S.getState().settings.avaliacoes || [];
 const salvarAv = (lista) => S.setSetting('avaliacoes', lista.slice(-40));
 const atualizarAv = (id, patch) => salvarAv(avaliacoes().map((a) => (a.id === id ? { ...a, ...patch } : a)));
 
+// também usado pelo chat do treino (ui/chat.js): mesmo repo privado, mesmo token
+export async function apiPrivado(caminho, opts = {}) { return api(caminho, opts); }
 async function api(caminho, opts = {}) {
   const r = await fetch(`${REPO}${caminho}`, {
     ...opts,

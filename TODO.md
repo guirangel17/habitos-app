@@ -814,3 +814,8 @@ Plano em plan mode + protótipo aprovado (https://claude.ai/artifact/V9f7GG6mMjh
 ## Ideias para depois
 - Limpar de derive.js/data.js as funções e constantes de dieta/hábito que a UI não usa mais (com os testes).
 - Pampulha 2027 volta no 2º semestre (julho): metas e projeção de 18 km.
+
+## Ideias do chat com a IA (v10.1, 28/12/2026)
+- Push quando a resposta chegar com o app fechado: exige `PUSH_SUBSCRIPTION`/`VAPID_PRIVATE_KEY` também no `habitos-videos` + pywebpush no `conversar.yml`.
+- Chat também no resumo da semana e na avaliação por vídeo (mesmo `conversar.py`, outro "tipo").
+- Desfazer uma correção aplicada (hoje: mandar outra correção pelo chat).

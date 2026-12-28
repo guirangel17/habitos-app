@@ -185,6 +185,23 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
 - Entradas: "Avaliar minha execução por vídeo" no Como fazer de qualquer exercício (o Modo Treino chega por lá) e a
   lista das últimas avaliações no topo de Academia → Exercícios.
 
+## Chat com a IA sobre um treino (v10.1, `ui/chat.js`)
+
+- Pedido dele (28/12/2026): responder ao parecer ("o relógio leu 0 kg no stiff", "troquei a remada", "senti o joelho").
+  Botão "Conversar sobre este treino" logo abaixo de todo "Parecer da IA" (`comChat` em ui/garmin.js; import dinâmico).
+- **A conversa fica SÓ no repo PRIVADO `habitos-videos`** (`conversas/<activityId>/<n>.json` → `conversar.yml` →
+  `respostas/<aid>/<n>.json`, `n` = timestamp). Mesmo token e mesmo `api()` da avaliação por vídeo (`apiPrivado`).
+  Resposta em ~1–2 min (Claude Code pela assinatura, sem ferramentas); o app acompanha a cada 15 s até 6 min e
+  `retomarConversas()` retoma ao abrir. Histórico em `settings.conversas` (30 treinos × 40 mensagens).
+- A IA **só propõe** correção (`correcao` validada em `conversar.py:validar_correcao`). Ele aplica com 1 toque
+  ("Aplicar e refazer o parecer") → `dispararAnalise('manual', {correcao})` → input `correcao` do workflow daqui.
+- Pipeline: `forca.ler_correcao` → `data/correcoes.json` (por activityId, em ORDEM: cada correção foi feita olhando
+  a sessão já corrigida) → `aplicar_correcoes` sobre o `normalizar_sets` em TODA reanálise (refetch do Garmin não
+  desfaz) → `observacao_do_atleta` no digest/contexto → entrada com `corrigido: true` (tag "corrigido por você").
+  A sessão corrigida é refeita mesmo fora da janela de reanálise (`corr_aid`). Corrida: só `nota` (esteira, GPS…).
+- Ao repo público vai só a correção + `nota_parecer` (1 frase de fato de treino, escrita pela IA). Nunca o texto da conversa.
+- Testes: `pipeline/test_analisar.py` (TestCorrecaoDoChat) e `habitos-videos/test_conversar.py`.
+
 ## Ilustrações (figuras.js) — v10, animação de verdade
 
 - **v10 (28/12/2026), pedido dele**: o desenho era "tosco", havia poses erradas, faltava instrução visual e a

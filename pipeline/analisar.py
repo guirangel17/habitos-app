@@ -34,6 +34,7 @@ ARQ_ANALISES = RAIZ / "data" / "analises.json"
 ARQ_HISTORICO = RAIZ / "data" / "historico.json"
 ARQ_STATUS = RAIZ / "data" / "pipeline-status.json"
 ARQ_FORCA = RAIZ / "data" / "forca-analises.json"
+ARQ_CORRECOES = RAIZ / "data" / "correcoes.json"  # v10.1: correções do chat (ele aplica no app)
 ARQ_PLANO = Path(__file__).resolve().parent / "plano.json"  # gerado por dump-plano.mjs
 
 # Zonas CANÔNICAS do plano (plano-hibrido-pampulha.md, FCmax 190). O relógio está
@@ -802,7 +803,7 @@ def cadencia_de_referencia(pace_seg, compactas, tolerancia=15):
     }
 
 
-def analisar_uma(a, detalhe, splits, deriva, zonas, plano_dia, guia, hist_ctx, prox, chave):
+def analisar_uma(a, detalhe, splits, deriva, zonas, plano_dia, guia, hist_ctx, prox, chave, observacao=None):
     date = (a.get("startTimeLocal") or "")[:10]
     dur = a.get("movingDuration") or a.get("duration")
     sumario = (detalhe or {}).get("summaryDTO") or {}
@@ -845,6 +846,8 @@ def analisar_uma(a, detalhe, splits, deriva, zonas, plano_dia, guia, hist_ctx, p
         "proxima_corrida_do_calendario": prox,
         "zonas_de_fc_do_atleta": "FCmax 190 · Z1 <133 · Z2 133-152 · Z3 153-165 · Z4 166-177 · Z5 178+",
     }
+    if observacao:  # v10.1: o que ele contou no chat (esteira, GPS ruim, parou no sinal…)
+        contexto["observacao_do_atleta"] = f"{observacao} (contado por ele depois do treino — leve em conta na leitura dos dados)"
     ia = chamar_ia(chave, contexto)
     if not plano:
         ia["nota_execucao"] = None
@@ -960,6 +963,22 @@ def resolver_push_erro(status_prev, enviou, erro):
 def main():
     agora = datetime.now(BRT)
     reanalisar, _ = F_marcacoes(os.environ.get("REANALISAR", ""))  # input do workflow: refazer pareceres
+    # v10.1: correção confirmada por ele no chat → fica em data/correcoes.json (toda reanálise futura reaplica)
+    # e a sessão é refeita neste run, mesmo fora da janela
+    import forca as Fc
+    correcoes = carregar_json(ARQ_CORRECOES, {"schema": 1, "correcoes": {}})
+    nova_corr = Fc.ler_correcao(os.environ.get("CORRECAO", ""))
+    corr_aid = None
+    if nova_corr:
+        corr_aid = nova_corr["aid"]
+        lista = correcoes["correcoes"].setdefault(str(corr_aid), [])
+        registro = {"exercicios": nova_corr["exercicios"], "nota": nova_corr["nota"]}
+        if not lista or {k: lista[-1].get(k) for k in registro} != registro:  # o app pode reenviar a mesma
+            lista.append({**registro, "em": agora.isoformat(timespec="seconds")})
+            escrever_json(ARQ_CORRECOES, correcoes)
+        reanalisar = set(reanalisar) | {corr_aid}
+        print(f"correção recebida para {corr_aid}: {len(nova_corr['exercicios'])} mudança(s)")
+    corr_de = lambda aid: correcoes["correcoes"].get(str(aid)) or []
     hoje = agora.strftime("%Y-%m-%d")
     status = {"ultimaExecucao": agora.isoformat(timespec="seconds"), "status": "ok", "mensagem": "", "ultimaAnalise": None, "pendentes": 0}
     status_prev = carregar_json(ARQ_STATUS, {})  # p/ rastrear há quanto tempo o pipeline não fica "ok"
@@ -978,7 +997,7 @@ def main():
         doc = carregar_json(ARQ_ANALISES, {"schema": 1, "atualizadoEm": None, "analises": []})
         # refazer pareceres sob demanda (input `reanalisar` do workflow) — só dentro da janela, senão se perderiam
         corte_re = (agora - timedelta(days=JANELA_DIAS)).strftime("%Y-%m-%d")
-        doc["analises"] = [x for x in doc["analises"] if not (x.get("activityId") in reanalisar and (x.get("date") or "") >= corte_re)]
+        doc["analises"] = [x for x in doc["analises"] if not (x.get("activityId") in reanalisar and ((x.get("date") or "") >= corte_re or x.get("activityId") == corr_aid))]
         processados = {x["activityId"] for x in doc["analises"]}
 
         atividades = garmin_get("/activitylist-service/activities/search/activities", limit=200, start=0, activityType="running")
@@ -1020,7 +1039,7 @@ def main():
         corte = (agora - timedelta(days=JANELA_DIAS)).strftime("%Y-%m-%d")
         novas = [a for a in atividades
                  if a.get("activityId") not in processados
-                 and (a.get("startTimeLocal") or "")[:10] >= corte
+                 and ((a.get("startTimeLocal") or "")[:10] >= corte or a.get("activityId") == corr_aid)
                  and (a.get("distance") or 0) >= DIST_MINIMA_M]
         status["pendentes"] = max(0, len(novas) - MAX_POR_RUN)
         novas = novas[:MAX_POR_RUN]
@@ -1066,7 +1085,8 @@ def main():
                     prox = proxima_corrida(date, corridas_plano)
                     if prox:
                         prox = dict(prox, paceAlvo=(guias.get(prox["tipo"]) or {}).get("pace"))
-                    entrada = analisar_uma(a, detalhe, splits, deriva, zonas, plano_dia, guia, hist_ctx, prox, chave)
+                    entrada = analisar_uma(a, detalhe, splits, deriva, zonas, plano_dia, guia, hist_ctx, prox, chave,
+                                           observacao=Fc.nota_do_atleta(corr_de(aid)))
                     doc["analises"].append(entrada)
                     ja_no_dia[date] = ja_no_dia.get(date, 0) + 1
                     geradas += 1
@@ -1097,7 +1117,7 @@ def main():
             # a entrada sai do JSON e a sessão é reanalisada com a marcação certa neste mesmo run
             ids_fora, ids_normal = F.ler_marcacoes_outra_academia(os.environ.get("OUTRA_ACADEMIA", ""))
             doc_forca["analises"] = F.aplicar_marcacoes(doc_forca["analises"], ids_fora, ids_normal, corte[:10])
-            doc_forca["analises"] = [x for x in doc_forca["analises"] if not (x.get("activityId") in reanalisar and (x.get("date") or "") >= corte[:10])]
+            doc_forca["analises"] = [x for x in doc_forca["analises"] if not (x.get("activityId") in reanalisar and ((x.get("date") or "") >= corte[:10] or x.get("activityId") == corr_aid))]
             ids_curto, _ = F.ler_marcacoes_outra_academia(os.environ.get("VERSAO_CURTA", ""))  # v9.9: mesmo formato
             doc_forca["analises"] = F.aplicar_curto(doc_forca["analises"], ids_curto, corte[:10])
             # v9.10: sessão que foi o treino de OUTRO dia do plano (feriado, troca) — "aid:AAAA-MM-DD"
@@ -1112,7 +1132,7 @@ def main():
             gym_fases_datas = plano_doc.get("GYM_FASES") or []
             novas_f = sorted((a for a in brutas_forca
                               if a.get("activityId") not in processados_f
-                              and (a.get("startTimeLocal") or "") >= corte),
+                              and ((a.get("startTimeLocal") or "") >= corte or a.get("activityId") == corr_aid)),
                              key=lambda a: a.get("startTimeLocal") or "")
             orcamento = max(0, MAX_POR_RUN - geradas)  # corridas primeiro; o resto fica pro próximo cron
             status["pendentes"] += max(0, len(novas_f) - orcamento)
@@ -1124,7 +1144,7 @@ def main():
                 date = (a.get("startTimeLocal") or "")[:10]
                 try:
                     sets = garmin_get(f"/activity-service/activity/{aid}/exerciseSets")
-                    exercicios = F.normalizar_sets(sets)
+                    exercicios = F.aplicar_correcoes(F.normalizar_sets(sets), corr_de(aid))  # v10.1: o que ele corrigiu no chat
                     dur = a.get("duration") or a.get("movingDuration")  # total: descanso entre séries conta
                     minutos = round(dur / 60) if dur else None
                     gerado_em = datetime.now(BRT).isoformat(timespec="seconds")
@@ -1163,14 +1183,16 @@ def main():
                     contexto = F.digest_forca(sessao, plano_dia, fase, deload, estagnados, skips,
                                               F.dias_desde_baseline(date, (baseline or {}).get("date")), outra_academia=fora,
                                               versao_curta=aid in ids_curto,
-                                              outro_dia=(plano_de, date) if plano_de and plano_de != date else None)
+                                              outro_dia=(plano_de, date) if plano_de and plano_de != date else None,
+                                              observacao=F.nota_do_atleta(corr_de(aid)))
                     ia = chamar_ia(os.environ.get("GEMINI_API_KEY", ""), contexto, system=F.SYSTEM_PROMPT_FORCA)
                     if not plano_dia:
                         ia["nota_execucao"] = None
                     doc_forca["analises"].append({"date": date, "activityId": aid, "geradoEm": gerado_em,
                                                   "sessao": sessao, "ia": ia, **({"outraAcademia": True} if fora else {}),
                                                   **({"versaoCurta": True} if aid in ids_curto else {}),
-                                                  **({"planoDe": plano_de} if plano_de else {})})
+                                                  **({"planoDe": plano_de} if plano_de else {}),
+                                                  **({"corrigido": True} if any(c.get("exercicios") for c in corr_de(aid)) else {})})
                     print(f"[ok] parecer de força: {date} · {a.get('activityName')} ({aid})")
                 except Exception as e:
                     print(f"[aviso] sessão de força {aid}: {e}", file=sys.stderr)

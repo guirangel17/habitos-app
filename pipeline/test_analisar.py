@@ -781,5 +781,61 @@ class TestRemanejado(unittest.TestCase):
         self.assertNotIn("feito_em_outro_dia", forca.digest_forca({}, None, None, False, [], []))
 
 
+class TestCorrecaoDoChat(unittest.TestCase):
+    """v10.1: correção que ele confirma no chat com a IA (input `correcao` → data/correcoes.json)."""
+    EXS = [{"nome": "LEG_PRESS", "categoria": "SQUAT", "series": [{"reps": 8, "kg": 100.0, "s": 0}] * 2},
+           {"nome": "BARBELL_HIP_THRUST_WITH_BENCH", "categoria": "HIP_RAISE", "series": [{"reps": 11, "kg": 12.5, "s": 0}] * 2},
+           {"nome": "ROMANIAN_DEADLIFT", "categoria": "DEADLIFT", "series": [{"reps": 0, "kg": None, "s": 0}] * 3}]
+
+    def test_ler(self):
+        c = forca.ler_correcao('{"aid": 123, "exercicios": [{"indice": 1, "series": [{"kg": 40, "reps": 11}, {"kg": 40, "reps": 11}]}], "nota": "Hip thrust 2x11 com 40 kg."}')
+        self.assertEqual(c["aid"], 123)
+        self.assertEqual(c["exercicios"][0]["series"][0], {"reps": 11, "kg": 40.0, "s": 0})
+        self.assertIsNone(forca.ler_correcao(""))
+        self.assertIsNone(forca.ler_correcao("não é json"))
+        self.assertIsNone(forca.ler_correcao('{"aid": "123", "nota": "x"}'), "aid tem que ser número")
+        self.assertIsNone(forca.ler_correcao('{"aid": 1, "exercicios": [{"indice": 0, "series": [{"kg": 900, "reps": 8}]}]}'), "kg absurdo")
+        self.assertIsNone(forca.ler_correcao('{"aid": 1, "exercicios": [{"novo": true, "nome_garmin": "stiff", "series": [{"kg": 60, "reps": 8}]}]}'), "nome fora do formato do Garmin")
+        self.assertEqual(forca.ler_correcao('{"aid": 9, "nota": "Corrida na esteira."}'), {"aid": 9, "exercicios": [], "nota": "Corrida na esteira."})
+
+    def test_aplicar_series_trocar_remover_adicionar(self):
+        ops = [{"indice": 1, "series": [{"reps": 11, "kg": 40.0, "s": 0}] * 2},
+               {"indice": 2, "nome_garmin": "BARBELL_STRAIGHT_LEG_DEADLIFT", "series": [{"reps": 8, "kg": 60.0, "s": 0}] * 3},
+               {"indice": 0, "remover": True},
+               {"novo": True, "nome_garmin": "LEG_CURL", "series": [{"reps": 12, "kg": 50.0, "s": 0}]}]
+        r = forca.aplicar_correcao(self.EXS, ops)
+        self.assertEqual([e["nome"] for e in r], ["BARBELL_HIP_THRUST_WITH_BENCH", "BARBELL_STRAIGHT_LEG_DEADLIFT", "LEG_CURL"])
+        self.assertEqual(r[0]["series"][0]["kg"], 40.0)
+        self.assertIsNone(r[1]["categoria"], "exercício trocado perde a categoria antiga")
+        self.assertEqual(self.EXS[1]["series"][0]["kg"], 12.5, "não altera a lista original")
+
+    def test_indice_que_nao_existe_e_ignorado(self):
+        r = forca.aplicar_correcao(self.EXS, [{"indice": 9, "series": [{"reps": 1, "kg": 1.0, "s": 0}]}])
+        self.assertEqual(len(r), 3)
+
+    def test_correcoes_em_ordem(self):
+        # a 2ª correção foi feita olhando a sessão JÁ corrigida (o índice 0 agora é o hip thrust)
+        lista = [{"exercicios": [{"indice": 0, "remover": True}]}, {"exercicios": [{"indice": 0, "series": [{"reps": 10, "kg": 45.0, "s": 0}]}], "nota": "a"},
+                 {"exercicios": [], "nota": "b"}]
+        r = forca.aplicar_correcoes(self.EXS, lista)
+        self.assertEqual(r[0]["nome"], "BARBELL_HIP_THRUST_WITH_BENCH")
+        self.assertEqual(r[0]["series"][0]["kg"], 45.0)
+        self.assertEqual(forca.nota_do_atleta(lista), "a b")
+
+    def test_corrigido_muda_volume_e_progressao(self):
+        base = {"date": "2026-12-16", "sessao": {"exercicios": [self.EXS[0], {"nome": "BARBELL_HIP_THRUST_WITH_BENCH", "categoria": "HIP_RAISE", "series": [{"reps": 11, "kg": 35.0, "s": 0}] * 2}]}}
+        antes = forca.resumir_sessao(30, self.EXS, base)
+        depois = forca.resumir_sessao(30, forca.aplicar_correcao(self.EXS, [{"indice": 1, "series": [{"reps": 11, "kg": 40.0, "s": 0}] * 2}]), base)
+        hip = lambda s: next(e for e in s["exercicios"] if e["nome"] == "BARBELL_HIP_THRUST_WITH_BENCH")
+        self.assertEqual(hip(depois)["status"], "carga_up")
+        self.assertNotEqual(hip(antes)["status"], "carga_up")
+        self.assertGreater(depois["volumeKg"], antes["volumeKg"])
+
+    def test_digest_leva_a_observacao(self):
+        d = forca.digest_forca({"exercicios": []}, None, None, False, [], [], observacao="Hip thrust 2x11 com 40 kg.")
+        self.assertIn("Hip thrust 2x11 com 40 kg.", d["observacao_do_atleta"])
+        self.assertNotIn("observacao_do_atleta", forca.digest_forca({"exercicios": []}, None, None, False, [], []))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -541,3 +541,30 @@ svg.figura { display: block; }
 .snackbar button { color: var(--acento); font-weight: 700; filter: brightness(.8); }
 
 @media (min-width: 600px) { #conteudo { padding-top: 24px; } }
+
+/* chat com a IA sobre um treino (v10.1, ui/chat.js) */
+.chat-abrir small { display: block; font-size: 12px; color: var(--texto-2); font-weight: 400; }
+.sheet-chat { max-height: 92vh; }
+.chat { display: flex; flex-direction: column; gap: 8px; min-height: 60vh; }
+.chat-msgs { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; max-height: 55vh; padding: 4px 0; overscroll-behavior: contain; }
+.balao { max-width: 86%; padding: 10px 12px; border-radius: 16px; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.balao p { margin: 0; }
+.balao small { display: block; margin-top: 4px; font-size: 11px; color: var(--texto-2); }
+.balao.eu { align-self: flex-end; background: var(--acento-fundo); border: 1px solid var(--acento-borda); border-bottom-right-radius: 4px; }
+.balao.ia { align-self: flex-start; background: var(--superficie-2); border-bottom-left-radius: 4px; }
+.balao.nota { color: var(--texto-2); font-size: 14px; cursor: pointer; }
+.balao.digitando { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.balao.digitando span { width: 7px; height: 7px; border-radius: 50%; background: var(--texto-2); animation: pisca 1.2s infinite; }
+.balao.digitando span:nth-child(2) { animation-delay: .2s; } .balao.digitando span:nth-child(3) { animation-delay: .4s; }
+.balao.digitando small { width: 100%; margin-top: 2px; }
+@keyframes pisca { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .balao.digitando span { animation: none; opacity: .6; } }
+.chat-corr { margin-top: 10px; padding: 10px; border-radius: 12px; background: var(--superficie); border: 1px solid var(--borda); display: flex; flex-direction: column; gap: 4px; white-space: normal; }
+.chat-corr p { font-size: 14px; }
+.chat-corr .ok { color: var(--acento); }
+.chat-corr .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chat-sug { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-form { display: flex; gap: 8px; align-items: flex-end; }
+.chat-form textarea { flex: 1; font: inherit; font-size: 16px; min-height: 48px; max-height: 140px; resize: vertical; border-radius: 14px; border: 1px solid var(--borda); background: var(--superficie-2); color: var(--texto); padding: 10px 12px; }
+.chat-form .btn { min-height: 48px; }
+.chat-nota { font-size: 12px; margin: 0; }

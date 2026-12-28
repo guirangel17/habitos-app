@@ -190,6 +190,91 @@ def ler_marcacoes_outra_academia(texto):
     return fora, normal
 
 
+# ---- v10.1: correção vinda do chat com a IA (ele confirma no app; nunca automática) ----
+def _serie(s):
+    if not isinstance(s, dict):
+        return None
+    if s.get("s") is not None:
+        seg = s["s"]
+        return {"reps": 0, "kg": None, "s": int(seg)} if isinstance(seg, (int, float)) and 0 < seg <= 600 else None
+    kg, reps = s.get("kg"), s.get("reps")
+    if not isinstance(reps, (int, float)) or not 0 <= reps <= 100:
+        return None
+    if kg is not None and (not isinstance(kg, (int, float)) or not 0 <= kg <= 400):
+        return None
+    return {"reps": int(reps), "kg": (round(float(kg), 1) or None) if kg is not None else None, "s": 0}
+
+
+def ler_correcao(texto):
+    """Input `correcao` do workflow: JSON {"aid": 123, "exercicios": [ops]?, "nota": "..."} → dict limpo ou None.
+    ops: {indice, series[, nome_garmin]} | {indice, remover} | {novo, nome_garmin, series}. Inválido = None inteiro."""
+    import json
+    import re
+    try:
+        c = json.loads(texto) if (texto or "").strip() else None
+    except ValueError:
+        return None
+    if not isinstance(c, dict) or not isinstance(c.get("aid"), int):
+        return None
+    nome_ok = lambda n: isinstance(n, str) and re.fullmatch(r"[A-Z0-9_]{2,60}", n)
+    ops = []
+    for op in c.get("exercicios") or []:
+        if not isinstance(op, dict):
+            return None
+        series = [_serie(s) for s in op.get("series") or []]
+        if op.get("novo"):
+            if not nome_ok(op.get("nome_garmin")) or not 1 <= len(series) <= 12 or None in series:
+                return None
+            ops.append({"novo": True, "nome_garmin": op["nome_garmin"], "series": series})
+        elif isinstance(op.get("indice"), int) and op["indice"] >= 0:
+            if op.get("remover"):
+                ops.append({"indice": op["indice"], "remover": True})
+            elif 1 <= len(series) <= 12 and None not in series and (not op.get("nome_garmin") or nome_ok(op["nome_garmin"])):
+                ops.append({"indice": op["indice"], "series": series, **({"nome_garmin": op["nome_garmin"]} if op.get("nome_garmin") else {})})
+            else:
+                return None
+        else:
+            return None
+    nota = c.get("nota") if isinstance(c.get("nota"), str) and c["nota"].strip() else None
+    if not ops and not nota:
+        return None
+    return {"aid": c["aid"], "exercicios": ops, "nota": nota[:240] if nota else None}
+
+
+def aplicar_correcao(exercicios, ops):
+    """Puro: aplica UMA correção sobre a lista [{nome, categoria, series}] (a ordem que o app mostra).
+    Índice que não existe é ignorado (a sessão mudou no Garmin depois da conversa)."""
+    saida = [dict(e) for e in exercicios or []]
+    remover = set()
+    for op in ops or []:
+        if op.get("novo"):
+            continue
+        i = op["indice"]
+        if i >= len(saida):
+            continue
+        if op.get("remover"):
+            remover.add(i)
+            continue
+        saida[i] = {**saida[i], "series": [dict(s) for s in op["series"]]}
+        if op.get("nome_garmin") and op["nome_garmin"] != saida[i].get("nome"):
+            saida[i]["nome"], saida[i]["categoria"] = op["nome_garmin"], None
+    saida = [e for i, e in enumerate(saida) if i not in remover]
+    saida += [{"nome": op["nome_garmin"], "categoria": None, "series": [dict(s) for s in op["series"]]} for op in ops or [] if op.get("novo")]
+    return saida
+
+
+def aplicar_correcoes(exercicios, lista):
+    """As correções de uma sessão em ORDEM: cada uma foi feita olhando o resultado da anterior."""
+    for c in lista or []:
+        exercicios = aplicar_correcao(exercicios, c.get("exercicios"))
+    return exercicios
+
+
+def nota_do_atleta(lista):
+    notas = [c["nota"] for c in lista or [] if c.get("nota")]
+    return " ".join(notas[-3:]) or None
+
+
 def aplicar_curto(analises, ids_curto, desde=""):
     """v9.9: sessões feitas na versão curta de propósito que ainda não têm a marcação → reanalisar."""
     return [x for x in analises or [] if not (x.get("activityId") in ids_curto and not x.get("versaoCurta")
@@ -296,7 +381,7 @@ def dias_desde_baseline(date_str, baseline_date):
     return (datetime.strptime(date_str, "%Y-%m-%d") - datetime.strptime(baseline_date, "%Y-%m-%d")).days
 
 
-def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes, dias_baseline=None, outra_academia=False, versao_curta=False, outro_dia=None):
+def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes, dias_baseline=None, outra_academia=False, versao_curta=False, outro_dia=None, observacao=None):
     """Contexto enxuto para o Gemini — os fatos já vêm calculados."""
     curto = {"versao_curta": "SIM — o atleta escolheu de propósito a versão de ~25 min (só os exercícios principais e de "
              "proteção, 2 séries cada) porque não dava o treino inteiro. Exercícios faltando NÃO são falha: avalie o que foi "
@@ -306,7 +391,9 @@ def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes,
             "avalie execução, volume e se o treino planejado foi cumprido."} if outra_academia else {}
     remarcado = {"feito_em_outro_dia": f"SIM — é o treino planejado para {outro_dia[0]}, feito em {outro_dia[1]} (ex.: o dia do "
                  "plano era feriado). Avalie contra o treino daquele dia; a data diferente é decisão dele, não atraso."} if outro_dia else {}
-    extra = {**curto, **fora, **remarcado}
+    obs = {"observacao_do_atleta": f"{observacao} (Ele contou isso conversando com você depois do treino; os dados já "
+           "estão corrigidos. Leve em conta e não repita a correção como novidade.)"} if observacao else {}
+    extra = {**curto, **fora, **remarcado, **obs}
     return {**extra,
         "sessao_executada": sessao,
         "dias_desde_a_sessao_anterior_deste_treino": dias_baseline,

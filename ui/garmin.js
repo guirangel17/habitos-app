@@ -297,13 +297,23 @@ export function blocoAnalise(a) {
   const zonas = g.zonasFc ? `<div class="zonas"><div class="zbar">${['z1', 'z2', 'z3', 'z4', 'z5'].map((z, i) => (g.zonasFc[z] ? `<span style="width:${g.zonasFc[z]}%;background:var(--zona-${i + 1})"></span>` : '')).join('')}</div>
     <div class="zleg">${['z1', 'z2', 'z3', 'z4', 'z5'].map((z, i) => (g.zonasFc[z] ? `<span><i style="background:var(--zona-${i + 1})"></i>${z.toUpperCase()} <b>${g.zonasFc[z]}%</b></span>` : '')).join('')}</div></div>` : '';
   const splits = g.splits?.length ? `<div class="splits">${g.splits.map((s) => `<span>${s.km}k ${s.pace}${s.fc ? ` · ${s.fc}` : ''}</span>`).join('')}</div>` : '';
-  return el(`<div class="analise">
+  return comChat(a, 'corrida', el(`<div class="analise">
     ${a.ia ? cabIA(a, 'corrida do Garmin') : ''}
     ${a.ia ? `<div class="ia-corpo">${blocoIA(a.ia)}</div>` : ''}
+    <div class="chat-slot"></div>
     <p class="k">Dados do relógio</p>
     <div class="stats">${stat('pace', g.paceMedio ? `${g.paceMedio}/km` : null)}${stat('distância', `${num(g.distanciaKm, 2)} km`)}${stat('tempo', `${g.duracaoMin} min`)}
       ${stat('FC méd/máx', g.fcMedia ? `${g.fcMedia}/${g.fcMax}` : null)}${stat('cadência', g.cadencia ? `${g.cadencia} spm` : null)}${stat('Garmin diz', ROTULO_TE[g.trainingEffect?.label] || '–')}</div>
-    ${zonas}${splits}</div>`);
+    ${zonas}${splits}</div>`));
+}
+// v10.1: "Conversar sobre este treino" logo abaixo do parecer (import dinâmico: chat.js importa este arquivo)
+function comChat(a, tipo, bloco) {
+  const slot = bloco.querySelector('.chat-slot');
+  if (!a.ia || !a.activityId || !slot) { slot?.remove(); return bloco; }
+  const b = el(`<button class="linha-acao chat-abrir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Conversar sobre este treino<small>o relógio errou? sentiu algo? conte para a IA</small></span><span class="seta">›</span></button>`);
+  b.onclick = () => import('./chat.js').then((m) => m.abrirChat(a, tipo));
+  slot.replaceWith(b);
+  return bloco;
 }
 const nomeGarmin = (ex) => ([ex.nome, ex.categoria].find((v) => v && v !== 'UNKNOWN') || 'exercício').replaceAll('_', ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
 export function blocoAnaliseForca(a, nomePara = null) {
@@ -317,11 +327,12 @@ export function blocoAnaliseForca(a, nomePara = null) {
     const kg = Math.max(...ss.map((x) => x.kg || 0));
     return `${reps.join(' · ')}${kg ? ` · ${num(kg)} kg` : ''}`;
   };
-  return el(`<div class="analise">
+  return comChat(a, 'forca', el(`<div class="analise">
     ${a.ia ? cabIA(a, a.outraAcademia ? 'sessão em outra academia' : 'sessão do Garmin') : '<p class="k">Sua sessão · Garmin</p>'}
     ${a.ia ? `<div class="ia-corpo">${blocoIA(a.ia)}</div>` : ''}
-    <p class="k">Dados do relógio</p>
+    <div class="chat-slot"></div>
+    <p class="k">Dados do relógio${a.corrigido ? ' <span class="tag">corrigido por você</span>' : ''}</p>
     <div class="stats">${stat('volume', s.volumeKg ? `${s.volumeKg.toLocaleString('pt-BR')} kg` : null)}${stat('séries', s.series || null)}${stat('tempo', s.minutos ? `${s.minutos} min` : null)}</div>
     ${s.exercicios?.length ? `<div class="lista-ex">${s.exercicios.map((ex) => `<div class="ex-linha ${ex.status === 'pulado' ? 'pulado' : ''}"><span>${esc(nomePara?.(ex) || nomeGarmin(ex))}<small>${esc(badge(ex))}</small></span><b>${series(ex)}</b></div>`).join('')}</div>` : ''}
-    </div>`);
+    </div>`));
 }
