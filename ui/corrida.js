@@ -112,7 +112,15 @@ export function sheetCorridaDetalhe(date, c) {
   }
   const pareceres = analisesDoDia(D.origemAtividade(st.events, date, 'corrida'));
   for (const a of pareceres) box.querySelector('#parecer').append(blocoAnalise(a));
-  if (pareceres.length) box.querySelector('#corpo').prepend(el('<p class="k separador">O plano desta corrida</p>'));
+  if (pareceres.length) {
+    // v10.2: com parecer pronto, o plano da corrida fica recolhido para o parecer aparecer sem rolar
+    const corpo = box.querySelector('#corpo');
+    if (corpo.children.length) {
+      const det = el('<details class="colapsa"><summary><span>O plano desta corrida</span><small class="ao-fechar">toque para ver</small><small class="ao-abrir">toque para recolher</small></summary></details>');
+      det.append(...corpo.childNodes);
+      corpo.append(det);
+    }
+  }
   abrirSheet(box, { classe: 'alta' });
 }
 

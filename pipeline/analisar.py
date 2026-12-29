@@ -34,7 +34,8 @@ ARQ_ANALISES = RAIZ / "data" / "analises.json"
 ARQ_HISTORICO = RAIZ / "data" / "historico.json"
 ARQ_STATUS = RAIZ / "data" / "pipeline-status.json"
 ARQ_FORCA = RAIZ / "data" / "forca-analises.json"
-ARQ_CORRECOES = RAIZ / "data" / "correcoes.json"  # v10.1: correções do chat (ele aplica no app)
+ARQ_CORRECOES = RAIZ / "data" / "correcoes.json"
+ARQ_EXTRAS = RAIZ / "data" / "extras-analises.json"  # v10.2: parecer dos treinos extras  # v10.1: correções do chat (ele aplica no app)
 ARQ_PLANO = Path(__file__).resolve().parent / "plano.json"  # gerado por dump-plano.mjs
 
 # Zonas CANÔNICAS do plano (plano-hibrido-pampulha.md, FCmax 190). O relógio está
@@ -1205,8 +1206,47 @@ def main():
         except Exception as e:
             print(f"[aviso] análise de musculação indisponível nesta execução: {e}", file=sys.stderr)
 
+        # ---- treinos extras (v10.2): natação, pilates, bike… ganham parecer — NUNCA derruba o resto ----
+        push_extras_gerados = 0
+        try:
+            import extras as X
+            doc_ex = carregar_json(ARQ_EXTRAS, {"schema": 1, "atualizadoEm": None, "analises": []})
+            corte_x = corte[:10]
+            doc_ex["analises"] = [x for x in doc_ex["analises"] if not (x.get("activityId") in reanalisar and ((x.get("date") or "") >= corte_x or x.get("activityId") == corr_aid))]
+            antes_x = len(doc_ex["analises"])
+            feitos_x = {x["activityId"] for x in doc_ex["analises"]}
+            novos_x = [x for x in extras if x["activityId"] not in feitos_x and (x["date"] >= corte_x or x["activityId"] == corr_aid)]
+            orc_x = max(0, MAX_POR_RUN - geradas - push_forca_geradas)
+            status["pendentes"] += max(0, len(novos_x) - orc_x)
+            add_dias = lambda d, n: (datetime.strptime(d, "%Y-%m-%d") + timedelta(days=n)).strftime("%Y-%m-%d")
+            for x in novos_x[:orc_x]:
+                aid = x["activityId"]
+                try:
+                    det = garmin_get(f"/activity-service/activity/{aid}") or {}
+                    try:
+                        zonas_x = zonas_de_pontos(extrair_fc_details(garmin_get(f"/activity-service/activity/{aid}/details", maxChartSize=2000)))
+                    except Exception:  # série de FC é opcional
+                        zonas_x = None
+                    garmin_x = X.resumir_extra(x, det.get("summaryDTO") or {}, zonas_x)
+                    semana_x = X.semana_do_plano(x["date"], corridas_plano, plano_doc.get("GYM_POR_DIA") or [], Fc.dia_semana_js, add_dias)
+                    ia = chamar_ia(os.environ.get("GEMINI_API_KEY", ""), X.contexto_extra(garmin_x, x["date"], semana_x, Fc.nota_do_atleta(corr_de(aid))), system=X.SYSTEM_PROMPT_EXTRA)
+                    ia["nota_execucao"] = None
+                    doc_ex["analises"].append({"date": x["date"], "activityId": aid, "tipo": x["tipo"], "geradoEm": datetime.now(BRT).isoformat(timespec="seconds"),
+                                               "garmin": garmin_x, "ia": ia})
+                    print(f"[ok] parecer de extra: {x['date']} · {x['tipo']} ({aid})")
+                except Exception as e:
+                    print(f"[aviso] extra {aid}: {e}", file=sys.stderr)
+            push_extras_gerados = len(doc_ex["analises"]) - antes_x
+            if push_extras_gerados > 0:
+                doc_ex["analises"].sort(key=lambda a: (a["date"], a.get("geradoEm") or ""), reverse=True)
+                doc_ex["analises"] = doc_ex["analises"][:60]
+                doc_ex["atualizadoEm"] = status["ultimaExecucao"]
+                escrever_json(ARQ_EXTRAS, doc_ex)
+        except Exception as e:
+            print(f"[aviso] análise de extras indisponível nesta execução: {e}", file=sys.stderr)
+
         # ---- notificação push (v7.10) — avisa que a IA terminou, mesmo com o app fechado ----
-        if geradas or push_forca_geradas:
+        if geradas or push_forca_geradas or push_extras_gerados:
             partes = []
             if geradas == 1:
                 ultima = next((x for x in doc["analises"] if x.get("activityId") not in processados), doc["analises"][0])
@@ -1218,6 +1258,8 @@ def main():
                 partes.append("1 treino de força")
             elif push_forca_geradas > 1:
                 partes.append(f"{push_forca_geradas} treinos de força")
+            if push_extras_gerados:
+                partes.append("1 treino extra" if push_extras_gerados == 1 else f"{push_extras_gerados} treinos extras")
             enviou, erro = notificar_push("🛰️ Atividade identificada", " + ".join(partes) + " — toque para confirmar.")
             push_enviou, push_erro = push_enviou or enviou, erro or push_erro
     except KeyError as e:

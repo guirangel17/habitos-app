@@ -837,5 +837,38 @@ class TestCorrecaoDoChat(unittest.TestCase):
         self.assertNotIn("observacao_do_atleta", forca.digest_forca({"exercicios": []}, None, None, False, [], []))
 
 
+class TestExtras(unittest.TestCase):
+    """v10.2: parecer dos treinos extras (natação etc.)."""
+    SWIM = {"distance": 848.0, "duration": 1841.5, "movingDuration": 1216.1, "averageHR": 122.0, "maxHR": 147.0, "totalNumberOfStrokes": 425,
+            "poolLength": 16.0, "numberOfActiveLengths": 53, "trainingEffect": 2.2, "trainingEffectLabel": "RECOVERY", "calories": 285.0}
+
+    def test_natacao(self):
+        import extras
+        g = extras.resumir_extra({"tipo": "natacao", "minutos": 31, "nome": "Pool Swim"}, self.SWIM)
+        self.assertEqual(g["minutos"], 31)
+        self.assertEqual(g["minutosEmMovimento"], 20)
+        self.assertEqual(g["natacao"]["ritmo100m"], "2:23")
+        self.assertEqual(g["natacao"]["piscinas"], 53)
+        self.assertEqual(g["natacao"]["bracadasPorPiscina"], 8.0)
+        self.assertEqual(g["natacao"]["minutosParado"], 10)
+        self.assertNotIn("lat", json.dumps(g))
+
+    def test_sem_detalhe_usa_o_compacto(self):
+        import extras
+        g = extras.resumir_extra({"tipo": "pilates", "minutos": 50, "fcMedia": 98}, {})
+        self.assertEqual((g["minutos"], g["fcMedia"]), (50, 98))
+        self.assertNotIn("natacao", g)
+
+    def test_semana_do_plano(self):
+        import extras
+        add = lambda d, n: (datetime.strptime(d, "%Y-%m-%d") + timedelta(days=n)).strftime("%Y-%m-%d")
+        sem = extras.semana_do_plano("2027-01-13", [["2027-01-14", "leve", "5 km leve"]], [None, None, "Sup A", "Inf A", "Sup B", "Inf B", None], forca.dia_semana_js, add)
+        self.assertEqual(sem[0]["dia"], "2027-01-12")  # segunda: sem treino → não entra; terça 12 entra
+        self.assertTrue(any(x.get("corrida") == "5 km leve" and x["relativo"] == "1 dia(s) depois" for x in sem))
+        ctx = extras.contexto_extra({"tipo": "natacao"}, "2027-01-13", sem, "Foi na piscina de 25 m.")
+        self.assertEqual(ctx["treino_extra"]["modalidade"], "natação")
+        self.assertIn("25 m", ctx["observacao_do_atleta"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

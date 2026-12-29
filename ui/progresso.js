@@ -5,7 +5,7 @@ import { CICLO } from '../data.js';
 import { el, esc, fmtData, hojeKey, snackbar, abrirSheet, fecharSheet, IC, num, viagensCfg, irPara, MESES, NOME_MODALIDADE } from './base.js';
 import { dados, carregarAnalises } from './garmin.js';
 import { graficoTendencia } from './graficos.js';
-import { sheetExtra } from './extras.js';
+import { sheetExtra, sheetDetalheExtra } from './extras.js';
 import { listaResumos } from './semana.js';
 
 const fmtTempo = (s) => { const m = Math.floor(s / 60); return `${m}:${String(Math.round(s % 60)).padStart(2, '0')}`; };
@@ -62,7 +62,7 @@ export function renderProgresso(root) {
       <div class="extras-lista">${[...ex].reverse().slice(0, 6).map((x) => `<button class="extra-item" data-id="${x.id}"><span>${fmtData(x.date)}</span><b>${esc(NOME_MODALIDADE[x.tipo] || x.tipo)}</b><small>${x.min} min${x.fonte === 'garmin' ? ' · relógio' : ''}</small></button>`).join('')}</div>`
     : '<p class="sub">Pilates, natação, bike… o que não é academia nem corrida do plano entra aqui.</p>'}</div>`);
   cardEx.querySelector('#add').onclick = () => sheetExtra();
-  cardEx.querySelectorAll('.extra-item').forEach((b) => { b.onclick = () => sheetExtra(null, ex.find((x) => x.id === b.dataset.id)); });
+  cardEx.querySelectorAll('.extra-item').forEach((b) => { b.onclick = () => sheetDetalheExtra({ ...ex.find((x) => x.id === b.dataset.id), contado: true }); });
   root.append(cardEx);
 
   // corpo: peso e cintura (gráficos separados — nunca dois eixos)

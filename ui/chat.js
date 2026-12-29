@@ -46,10 +46,13 @@ function contexto(a, tipo) {
       marcacoes: { outraAcademia: !!a.outraAcademia, versaoCurta: !!a.versaoCurta, planoDe: a.planoDe || null },
     };
   }
+  if (tipo === 'extra') return { extra: a.garmin, plano: null };
   const plano = CORRIDAS.find((c) => c[0] === a.date);
   return { corrida: a.garmin, plano: a.plano || (plano ? { tipo: plano[1], nome: plano[2] } : null) };
 }
-const tituloDe = (a, tipo) => (tipo === 'forca' ? `Musculação · ${fmtData(a.date)}` : `Corrida ${a.garmin?.distanciaKm ? `${num(a.garmin.distanciaKm, 1)} km ` : ''}· ${fmtData(a.date)}`);
+const MOD = { natacao: 'Natação', pilates: 'Pilates', bike: 'Bike', caminhada: 'Caminhada', yoga: 'Yoga', funcional: 'Funcional', cardio: 'Cardio', outro: 'Treino extra' };
+const tituloDe = (a, tipo) => (tipo === 'forca' ? `Musculação · ${fmtData(a.date)}` : tipo === 'extra' ? `${MOD[a.tipo] || 'Treino extra'} · ${fmtData(a.date)}`
+  : `Corrida ${a.garmin?.distanciaKm ? `${num(a.garmin.distanciaKm, 1)} km ` : ''}· ${fmtData(a.date)}`);
 
 // ---------- enviar e acompanhar ----------
 async function enviar(a, tipo, texto) {

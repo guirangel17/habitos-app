@@ -185,6 +185,21 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
 - Entradas: "Avaliar minha execução por vídeo" no Como fazer de qualquer exercício (o Modo Treino chega por lá) e a
   lista das últimas avaliações no topo de Academia → Exercícios.
 
+## Treinos extras com parecer + seções recolhíveis (v10.2)
+
+- Pedido dele (28/12/2026): "o treino extra eu não consigo ver detalhes, avaliação da IA, nada". Agora:
+  `pipeline/extras.py` (puras + `SYSTEM_PROMPT_EXTRA`) → `data/extras-analises.json` (até 60). O pipeline pega os extras
+  de `historico.extras` na janela de 7 dias (ou o `corr_aid` do chat), busca `/activity/{id}` (natação: ritmo/100 m,
+  piscinas, braçadas/piscina, tempo parado; bike/caminhada: velocidade/ritmo) + zonas de FC, e pede o parecer no MESMO
+  schema da corrida, com `nota_execucao` sempre null. Contexto: treinos do plano de 2 dias antes a 2 depois. Orçamento:
+  o que sobra do `MAX_POR_RUN` depois de corrida e força. Extras antigos (antes da v10.2) ficam sem parecer.
+- App: `analiseExtra(x)` (por activityId; lançado à mão, por dia + modalidade), `blocoAnaliseExtra` (com chat, tipo
+  `extra` → só `nota_parecer`), `sheetDetalheExtra` (ui/extras.js), `extrasDoPeriodoCompleto` (contados + do relógio
+  ainda não contados, com "Contar na semana"). Aparece: Hoje (card "Treino extra" + toque no dia da semana), Academia →
+  Treinos ("Extras desta semana", com ‹ › nas semanas passadas) e Progresso.
+- `details.colapsa`: na Academia a lista de exercícios do dia vem RECOLHIDA quando já há parecer da IA (senão aberta);
+  no detalhe da corrida, "O plano desta corrida" recolhe quando há parecer. Pedido dele: ler o parecer sem rolar.
+
 ## Chat com a IA sobre um treino (v10.1, `ui/chat.js`)
 
 - Pedido dele (28/12/2026): responder ao parecer ("o relógio leu 0 kg no stiff", "troquei a remada", "senti o joelho").

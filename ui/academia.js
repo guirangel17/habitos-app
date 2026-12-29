@@ -9,6 +9,7 @@ import { abrirModoTreino } from './modo-treino.js';
 import { sparkline } from './graficos.js';
 import { subabas } from './corrida.js';
 import { avaliacoes, sheetResultado } from './video.js';
+import { extrasDoPeriodoCompleto, linhaExtra } from './extras.js';
 
 export const nomeTreino = (key) => (D.treinoDoDia(key).gym || '').split(' · ')[0];
 export const faseTreino = (key) => D.gymDoDia(key).fase;
@@ -95,6 +96,13 @@ function renderTreinos(root) {
   }
   const placar = el(`<p class="placar">${sem.gymFeito} de ${sem.gymPlan} ${semIni === semAtual ? 'nesta semana' : 'na semana'}${sem.gymFeito >= sem.gymPlan && sem.gymPlan ? ' · semana completa' : sem.gymFeito >= Math.min(3, sem.gymPlan) && sem.gymPlan ? ' · piso batido' : ` · piso ${Math.min(3, sem.gymPlan)}`}</p>`);
   root.append(grade, placar);
+  // v10.2: os extras da semana (natação, pilates…) — com o parecer da IA, também nas semanas passadas
+  const xs = extrasDoPeriodoCompleto(st, semIni, D.addDays(semIni, 6)).filter((x) => x.contado || !x.dispensado);
+  if (xs.length) {
+    const cx = el(`<div class="card extras-semana"><p class="k">Extras ${semIni === semAtual ? 'desta semana' : 'da semana'} · ${xs.filter((x) => x.contado).length}</p></div>`);
+    for (const x of xs) cx.append(linhaExtra(x));
+    root.append(cx);
+  }
   if (!alvo) { root.append(el('<div class="card vazio"><p>Sem academia no plano nesta semana.</p></div>')); return; }
 
   // o treino do dia selecionado — `real` = dia em que foi (ou vai ser) feito, se trazido para outro dia (v9.10)
@@ -107,7 +115,7 @@ function renderTreinos(root) {
     ${real !== alvo ? `<p class="nota">${feito ? 'Feito' : 'Vai ser feito'} ${real === key ? '<b>hoje</b>' : `no <b>${DIA_NOME_LONGO[D.parseKey(real).getDay()]} (${fmtData(real)})</b>`}, no lugar do dia do plano.</p>` : ''}
     ${ehOutraAcademia(real) ? '<p class="nota">Treino em <b>outra academia</b>: fica fora da comparação de cargas.</p>' : ''}
     ${ehCurto(real) ? '<p class="nota"><b>Versão curta</b>: só o essencial, 2 séries cada. Conta para o mínimo de 3 na semana.</p>' : ''}
-    <div class="lista-ex"></div><div class="botoes"></div></div>`);
+    <details class="colapsa" ${forcaDoDia(real).some((p) => p.ia) ? '' : 'open'}><summary><span>Exercícios · ${itens.length}</span><small class="ao-fechar">toque para ver</small><small class="ao-abrir">toque para recolher</small></summary><div class="lista-ex"></div></details><div class="botoes"></div></div>`);
   for (const it of itens) {
     // direita do card: o que foi feito NESSE dia (se já treinou); senão, a última vez antes dele
     const fmtSeries = (x) => (it.faixa.porTempo ? x.segundos.map((s) => `${s}s`) : x.reps).join(' · ');

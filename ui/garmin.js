@@ -6,7 +6,7 @@ import * as S from '../store.js';
 import { el, esc, fmtData, hojeKey, agora, snackbar, abrirSheet, fecharSheet, DIA_NOME, num, ctx } from './base.js';
 
 const REPO_API = 'https://api.github.com/repos/guirangel17/habitos-app';
-export const dados = { analises: null, historico: null, forca: null, clima: null, status: null, semanas: null };
+export const dados = { analises: null, historico: null, forca: null, clima: null, status: null, semanas: null, extras: null };
 let carregando = null, tentou = false, pollAnalise = null;
 export const estado = { aguardando: false };
 
@@ -40,13 +40,14 @@ export function carregarAnalises(force = false) {
   if ((dados.analises || tentou) && !force) return Promise.resolve();
   carregando = (async () => {
     const antes = [dados.analises?.doc?.atualizadoEm, dados.forca?.doc?.atualizadoEm, dados.historico?.atualizadoEm].join('|');
-    const [an, hist, cli, fa, sem] = await Promise.all(['analises.json', 'historico.json', 'clima.json', 'forca-analises.json', 'semanas.json'].map(fetchDados));
+    const [an, hist, cli, fa, sem, xa] = await Promise.all(['analises.json', 'historico.json', 'clima.json', 'forca-analises.json', 'semanas.json', 'extras-analises.json'].map(fetchDados));
     tentou = true;
     dados.semanas = sem || { semanas: [] };
     if (hist) dados.historico = hist;
     if (cli) dados.clima = cli;
     if (fa) dados.forca = indexar(fa);
     if (an) dados.analises = indexar(an);
+    if (xa) dados.extras = indexar(xa);
     const depois = [dados.analises?.doc?.atualizadoEm, dados.forca?.doc?.atualizadoEm, dados.historico?.atualizadoEm].join('|');
     sincronizarMarcacoes();
     if (depois !== antes) ctx.render();
@@ -57,6 +58,8 @@ export function carregarAnalises(force = false) {
 export const analisesDoDia = (key) => dados.analises?.porData?.[key] || [];
 export const forcaDoDia = (key) => dados.forca?.porData?.[key] || [];
 export const sessoesForca = () => dados.forca?.doc?.analises || [];
+// v10.2: parecer de um treino extra — pelo activityId do relógio; lançado à mão, pelo dia + modalidade
+export const analiseExtra = (x) => (dados.extras?.doc?.analises || []).find((a) => (x.activityId ? a.activityId === x.activityId : a.date === x.date && a.tipo === x.tipo)) || null;
 export const forcasPorData = () => new Set((dados.historico?.forcas || []).map((f) => f.date));
 
 export function climaProximaJanela(key) {
@@ -314,6 +317,21 @@ function comChat(a, tipo, bloco) {
   b.onclick = () => import('./chat.js').then((m) => m.abrirChat(a, tipo));
   slot.replaceWith(b);
   return bloco;
+}
+// v10.2: parecer de treino extra (natação, pilates…)
+export function blocoAnaliseExtra(a) {
+  const g = a.garmin || {}, n = g.natacao;
+  return comChat(a, 'extra', el(`<div class="analise">
+    ${a.ia ? cabIA(a, 'treino extra do Garmin') : ''}
+    ${a.ia ? `<div class="ia-corpo">${blocoIA(a.ia)}</div>` : ''}
+    <div class="chat-slot"></div>
+    <p class="k">Dados do relógio</p>
+    <div class="stats">${stat('tempo', g.minutos ? `${g.minutos} min${g.minutosEmMovimento ? ` (${g.minutosEmMovimento} ativos)` : ''}` : null)}${stat('distância', g.distanciaKm ? (g.distanciaKm < 2 ? `${Math.round(g.distanciaKm * 1000)} m` : `${num(g.distanciaKm, 2)} km`) : null)}${stat('FC méd/máx', g.fcMedia ? `${g.fcMedia}${g.fcMax ? `/${g.fcMax}` : ''}` : null)}
+      ${n ? `${stat('ritmo', n.ritmo100m ? `${n.ritmo100m}/100 m` : null)}${stat('piscinas', n.piscinas ? `${n.piscinas} × ${n.piscinaM || '?'} m` : null)}${stat('braçadas/piscina', n.bracadasPorPiscina ? num(n.bracadasPorPiscina, 1) : null)}` : ''}
+      ${g.velocidadeKmh ? stat('velocidade', `${num(g.velocidadeKmh, 1)} km/h`) : ''}${g.ritmoKm ? stat('ritmo', `${g.ritmoKm}/km`) : ''}${stat('Garmin diz', ROTULO_TE[g.trainingEffect?.label] || '–')}</div>
+    ${g.zonasFc ? `<div class="zonas"><div class="zbar">${['z1', 'z2', 'z3', 'z4', 'z5'].map((z, i) => (g.zonasFc[z] ? `<span style="width:${g.zonasFc[z]}%;background:var(--zona-${i + 1})"></span>` : '')).join('')}</div>
+      <div class="zleg">${['z1', 'z2', 'z3', 'z4', 'z5'].map((z, i) => (g.zonasFc[z] ? `<span><i style="background:var(--zona-${i + 1})"></i>${z.toUpperCase()} <b>${g.zonasFc[z]}%</b></span>` : '')).join('')}</div></div>` : ''}
+    </div>`));
 }
 const nomeGarmin = (ex) => ([ex.nome, ex.categoria].find((v) => v && v !== 'UNKNOWN') || 'exercício').replaceAll('_', ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
 export function blocoAnaliseForca(a, nomePara = null) {

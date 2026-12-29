@@ -10,7 +10,7 @@ import { cardResumo } from './semana.js';
 import { abrirModoTreino } from './modo-treino.js';
 import { nomeTreino, minutosEstimados, marcarGym, trazerTreino, DIA_NOME_LONGO } from './academia.js';
 import { tituloCorrida, sheetCorridaDetalhe, sheetCheckpoint, marcarCorrida, regra10, kmDoNome } from './corrida.js';
-import { sheetExtra, cardExtraPendente } from './extras.js';
+import { sheetExtra, cardExtraPendente, sheetDetalheExtra, extrasDoPeriodoCompleto, linhaExtra } from './extras.js';
 import { promessaAtual, linhaPromessa } from './promessa.js';
 
 export function renderHoje(root) {
@@ -87,7 +87,15 @@ export function renderHoje(root) {
     if (r10 && km && km > r10.teto) root.append(el(`<p class="aviso">${IC.alvo}<span>Essa corrida (${num(km)} km) passa do teto da regra dos 10% (${num(r10.teto)} km). Encurte para o teto.</span></p>`));
   }
 
-  if (!plano.gym && !plano.corrida && !vg && !remarcado) {
+  // v10.2: extra de hoje já contado ganha linha própria, com o parecer da IA
+  const extrasHoje = D.extrasDoPeriodo(st.events, key, key);
+  if (extrasHoje.length) {
+    const c = el('<div class="card extras-hoje"><p class="k">Treino extra</p></div>');
+    for (const x of extrasHoje) c.append(linhaExtra({ ...x, contado: true }));
+    root.append(c);
+  }
+
+  if (!plano.gym && !plano.corrida && !vg && !remarcado && !extrasHoje.length) {
     const card = el(`<div class="card hero descanso"><p class="k">Descanso</p><h2>Recuperar também é treino</h2>
       <p class="txt">Sono de 7 a 8 horas faz metade do trabalho. Se quiser se mexer: mobilidade de 10 minutos, caminhada ou pilates leve.</p>
       <div class="botoes"><button class="btn sec" id="ext">${IC.mais}Lançar treino extra</button></div></div>`);
@@ -162,9 +170,9 @@ function cardSemana(st, key) {
     b.onclick = () => {
       const d = b.dataset.d;
       const pl = D.treinoDoDia(d);
-      const ex = D.extrasDoPeriodo(st.events, d, d);
+      const ex = extrasDoPeriodoCompleto(st, d, d).filter((x) => x.contado || !x.dispensado);
       const rem = D.gymRemarcado(st.events, d);
-      if (pl.gym || rem) irPara('academia', { diaAcademia: pl.gym ? d : rem, semAcademia: null }); else if (pl.corrida) sheetCorridaDetalhe(d, pl.corrida); else if (ex.length) sheetExtra(d, ex[0]);
+      if (pl.gym || rem) irPara('academia', { diaAcademia: pl.gym ? d : rem, semAcademia: null }); else if (pl.corrida) sheetCorridaDetalhe(d, pl.corrida); else if (ex.length) sheetDetalheExtra(ex[0]);
     };
   });
   return card;

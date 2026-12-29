@@ -568,3 +568,20 @@ svg.figura { display: block; }
 .chat-form textarea { flex: 1; font: inherit; font-size: 16px; min-height: 48px; max-height: 140px; resize: vertical; border-radius: 14px; border: 1px solid var(--borda); background: var(--superficie-2); color: var(--texto); padding: 10px 12px; }
 .chat-form .btn { min-height: 48px; }
 .chat-nota { font-size: 12px; margin: 0; }
+
+/* v10.2: seções que abrem e fecham (lista do treino, plano da corrida) e o treino extra */
+details.colapsa { border-top: 1px solid var(--borda); margin-top: 6px; }
+details.colapsa > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-weight: 600; font-size: 14px; }
+details.colapsa > summary::-webkit-details-marker { display: none; }
+details.colapsa > summary::after { content: ''; width: 9px; height: 9px; border-right: 2px solid var(--texto-2); border-bottom: 2px solid var(--texto-2); transform: rotate(45deg); margin: 0 6px 4px auto; transition: transform .15s; }
+details.colapsa[open] > summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
+details.colapsa > summary small { font-weight: 400; color: var(--texto-2); font-size: 12px; }
+details.colapsa[open] .ao-fechar, details.colapsa:not([open]) .ao-abrir { display: none; }
+.extra-linha { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; text-align: left; border-top: 1px solid var(--borda); }
+.extra-linha:first-of-type { border-top: 0; }
+.extra-linha .ls-info { flex: 1; display: flex; flex-direction: column; }
+.extra-linha .ls-info small { color: var(--texto-2); font-size: 13px; }
+.extra-linha.pendente { opacity: .8; }
+.ic-sessao.extra { color: var(--ambar); background: var(--ambar-fundo); }
+.extra-tit { display: flex; align-items: center; gap: 10px; }
+.extra-tit svg { color: var(--ambar); }

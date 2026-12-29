@@ -3,7 +3,7 @@
 import * as D from '../derive.js';
 import * as S from '../store.js';
 import { el, esc, abrirSheet, fecharSheet, snackbar, hojeKey, fmtData, MODALIDADES, NOME_MODALIDADE, IC } from './base.js';
-import { dados } from './garmin.js';
+import { dados, analiseExtra, blocoAnaliseExtra } from './garmin.js';
 
 export function sheetExtra(dataInicial = hojeKey(), editar = null) {
   const key = hojeKey();
@@ -37,6 +37,50 @@ export function sheetExtra(dataInicial = hojeKey(), editar = null) {
   };
   box.querySelector('#del')?.addEventListener('click', () => { S.removeEvent(editar.id); fecharSheet(); snackbar('Extra apagado.'); });
   abrirSheet(box);
+}
+
+// ---------- v10.2: o extra ganha "mais atenção" — detalhe, parecer da IA, lista por semana ----------
+// Extras de um período: os contados (eventos) + os do relógio ainda não contados (para ele ver e contar).
+export function extrasDoPeriodoCompleto(st, ini, fim) {
+  const contados = D.extrasDoPeriodo(st.events, ini, fim).map((e) => ({ ...e, contado: true }));
+  const usados = new Set(contados.map((e) => e.activityId).filter(Boolean));
+  const dispensados = st.settings.extrasDispensados || {};
+  const doRelogio = (dados.historico?.extras || []).filter((x) => x.date >= ini && x.date <= fim && !usados.has(x.activityId))
+    .map((x) => ({ date: x.date, tipo: x.tipo, min: x.minutos, activityId: x.activityId, fonte: 'garmin', contado: false, dispensado: !!dispensados[x.activityId], distanciaKm: x.distanciaKm, fcMedia: x.fcMedia }));
+  return [...contados, ...doRelogio].sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+export function linhaExtra(x) {
+  const an = analiseExtra(x);
+  const sub = [`${x.min || an?.garmin?.minutos || '?'} min`, x.fonte === 'garmin' ? 'relógio' : 'lançado à mão', !x.contado ? (x.dispensado ? 'não contado' : 'no relógio — contar?') : null].filter(Boolean).join(' · ');
+  const b = el(`<button class="extra-linha ${x.contado ? '' : 'pendente'}"><span class="ic-sessao extra">${IC.extra[x.tipo] || IC.extra.outro}</span>
+    <span class="ls-info"><span class="k">${esc(DIA_CURTO_X[D.parseKey(x.date).getDay()])} · ${fmtData(x.date)}</span><b>${esc(NOME_MODALIDADE[x.tipo] || x.tipo)}</b>
+    <small>${an?.ia ? '<span class="acento">Parecer da IA pronto — toque para ler</span> · ' : ''}${esc(sub)}</small></span><span class="seta">${IC.seta}</span></button>`);
+  b.onclick = () => sheetDetalheExtra(x);
+  return b;
+}
+const DIA_CURTO_X = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+export function sheetDetalheExtra(x) {
+  const an = analiseExtra(x);
+  const box = el(`<div class="extra-det"><p class="k">${esc(DIA_CURTO_X[D.parseKey(x.date).getDay()])} · ${fmtData(x.date)}${x.contado ? ' · contado na semana' : ''}</p>
+    <h3 class="extra-tit">${IC.extra[x.tipo] || IC.extra.outro}<span>${esc(NOME_MODALIDADE[x.tipo] || x.tipo)}</span></h3>
+    <p class="sub">${esc([`${x.min || an?.garmin?.minutos || '?'} min`, x.esforco ? `esforço ${x.esforco}/10` : null, x.fonte === 'garmin' ? 'do relógio' : 'lançado à mão'].filter(Boolean).join(' · '))}</p>
+    <div id="acoes" class="botoes"></div><div id="parecer"></div></div>`);
+  const acoes = box.querySelector('#acoes');
+  if (!x.contado) {
+    const b = el(`<button class="btn pri">${IC.check}Contar na semana</button>`);
+    b.onclick = () => { S.addEvent({ type: 'extra', date: x.date, tipo: x.tipo, min: x.min, fonte: 'garmin', activityId: x.activityId }); fecharSheet(); snackbar('Extra contado na semana.'); };
+    acoes.append(b);
+  } else {
+    const b = el('<button class="btn sec">Editar</button>');
+    b.onclick = () => sheetExtra(null, x);
+    acoes.append(b);
+  }
+  const p = box.querySelector('#parecer');
+  if (an) p.append(blocoAnaliseExtra(an));
+  else if (x.activityId) p.append(el(`<p class="nota">${x.date >= D.addDays(hojeKey(), -7) ? 'O parecer da IA chega com a próxima busca no Garmin (o app busca sozinho ao abrir; leva 2 a 4 min).' : 'Treino de antes da IA analisar extras (v10.2): sem parecer.'}</p>`));
+  else p.append(el('<p class="nota">Lançado à mão, sem dados do relógio, então não tem parecer da IA. Se gravar no relógio da próxima vez, ele aparece aqui com a análise.</p>'));
+  abrirSheet(box, { classe: 'alta' });
 }
 
 // slot da Hoje: atividade extra do Garmin ainda não confirmada (últimos 3 dias)
