@@ -1,0 +1,60 @@
+{
+ "schema": 1,
+ "atualizadoEm": "2026-12-28T21:49:56-03:00",
+ "analises": [
+  {
+   "date": "2026-12-28",
+   "activityId": 25536907263,
+   "tipo": "natacao",
+   "geradoEm": "2026-12-28T21:50:05-03:00",
+   "garmin": {
+    "tipo": "natacao",
+    "nome": "Pool Swim",
+    "minutos": 31,
+    "minutosEmMovimento": 20,
+    "distanciaKm": 0.85,
+    "fcMedia": 122,
+    "fcMax": 147,
+    "calorias": 285,
+    "trainingEffect": {
+     "aerobico": 2.2,
+     "label": "RECOVERY"
+    },
+    "zonasFc": {
+     "z1": 77,
+     "z2": 23,
+     "z3": 0,
+     "z4": 0,
+     "z5": 0
+    },
+    "sensacao": 50,
+    "rpe": 4,
+    "natacao": {
+     "ritmo100m": "2:23",
+     "piscinaM": 16,
+     "piscinas": 53,
+     "bracadas": 425,
+     "bracadasPorPiscina": 8.0,
+     "swolf": 31,
+     "minutosParado": 10
+    }
+   },
+   "ia": {
+    "resumo": "Natação leve de 850 m em 53 piscinas de 16 m, com 20 min nadando e cerca de 10 min de pausa na borda. FC média de 122 e máxima de 147, com 77% do tempo em Z1 e 23% em Z2. Como na água a FC roda uns 10-13 bpm mais baixa, o esforço equivale a um aeróbico leve em terra, coerente com o RPE 4.",
+    "comparacao_plano": "Encaixou bem na segunda, véspera do Superior A (força) de terça e dois dias antes do Inferior A de quarta. A carga foi baixa (efeito aeróbico 2,2, recuperação) e sem impacto no joelho e na fáscia, então não deve roubar nada do treino de pernas. O único ponto de contato é o ombro, que trabalha na natação e volta a trabalhar no Superior A.",
+    "pontos_fortes": [
+     "Estímulo aeróbico sem impacto, boa escolha para o joelho esquerdo e para a fascite nesta fase.",
+     "Intensidade bem controlada: nada acima de Z2, com cara de recuperação de verdade.",
+     "Média de 8 braçadas por piscina de 16 m, uma base simples para acompanhar a sua eficiência nas próximas vezes."
+    ],
+    "pontos_atencao": [
+     "Cerca de um terço do tempo foi de pausa: normal em natação leve, e encurtar aos poucos os descansos aumenta o ganho aeróbico sem precisar nadar mais forte.",
+     "Se o ombro estiver cansado no Superior A, capriche no aquecimento e segure a carga nos exercícios de empurrar acima da cabeça."
+    ],
+    "proxima_dica": "Nade em blocos de 4 piscinas (64 m) com 20 s de descanso contados no relógio, no mesmo ritmo confortável de 2:23/100 m, tentando manter as 8 braçadas por piscina até o último bloco.",
+    "nota_execucao": null,
+    "modelo": "Claude Opus 5.5"
+   }
+  }
+ ]
+}
