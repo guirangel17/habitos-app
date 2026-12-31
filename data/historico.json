@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-30T23:34:04-03:00",
+ "atualizadoEm": "2026-12-31T03:26:46-03:00",
  "fcMax": 190,
  "zonas": {
   "z1": [
@@ -2140,7 +2140,7 @@
   "paceZ2Ha8Sem": "7:07",
   "vo2max": {
    "atual": 47.0,
-   "ha8Sem": 47.0
+   "ha8Sem": 48.0
   },
   "cadencia4Sem": 152,
   "kmPorSemana4Sem": 6.4,
