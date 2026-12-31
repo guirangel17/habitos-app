@@ -1,9 +1,9 @@
 {
- "ultimaExecucao": "2026-12-31T17:35:35-03:00",
+ "ultimaExecucao": "2026-12-31T17:38:59-03:00",
  "status": "ok",
  "mensagem": "",
  "ultimaAnalise": "2026-12-06",
  "pendentes": 0,
- "ultimoSucesso": "2026-12-31T17:35:35-03:00",
+ "ultimoSucesso": "2026-12-31T17:38:59-03:00",
  "modeloIA": "claude-opus (assinatura)"
 }

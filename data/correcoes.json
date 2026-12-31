@@ -35,6 +35,28 @@
     ],
     "nota": "Remada baixa não foi feita porque o equipamento estava ocupado, e o relógio a registrou por engano; as cargas registradas nos demais exercícios não são confiáveis (outra academia, não foram anotadas direito).",
     "em": "2026-12-31T17:35:35-03:00"
+   },
+   {
+    "exercicios": [
+     {
+      "novo": true,
+      "nome_garmin": "DUMBBELL_HAMMER_CURL",
+      "series": [
+       {
+        "reps": 12,
+        "kg": 8.0,
+        "s": 0
+       },
+       {
+        "reps": 12,
+        "kg": 8.0,
+        "s": 0
+       }
+      ]
+     }
+    ],
+    "nota": "A rosca martelo foi feita (2 x 12 com 8 kg) mas o relógio não registrou.",
+    "em": "2026-12-31T17:38:59-03:00"
    }
   ]
  }
