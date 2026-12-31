@@ -230,7 +230,7 @@ def _sup_a():
         ex("Desenvolvimento halteres", 3, 10, "SHOULDER_PRESS", "SEATED_DUMBBELL_SHOULDER_PRESS", 120),
         ex("Rosca direta", 3, 10, "CURL", "STANDING_DUMBBELL_BICEPS_CURL", 75),
         ex("Tríceps testa", 3, 10, "TRICEPS_EXTENSION", "DUMBBELL_LYING_TRICEPS_EXTENSION", 75),
-        ex("Pallof press (10/lado) - sai se fizer pilates", 3, 10, "CORE", None, 60),
+        ex("Prancha (45s) - sai se fizer pilates", 3, None, "PLANK", "PLANK", 60, tempo_s=45),  # no lugar do Pallof (31/12/2026)
     ]
 
 

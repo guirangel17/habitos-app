@@ -241,6 +241,11 @@ def ler_correcao(texto):
     return {"aid": c["aid"], "exercicios": ops, "nota": nota[:240] if nota else None}
 
 
+def _categoria(op):
+    # exercício que virou séries por TEMPO (ex.: Pallof → prancha) entra como PLANK: eh_pulado lê a duração
+    return "PLANK" if op.get("series") and all(s.get("s") and not s.get("reps") for s in op["series"]) else None
+
+
 def aplicar_correcao(exercicios, ops):
     """Puro: aplica UMA correção sobre a lista [{nome, categoria, series}] (a ordem que o app mostra).
     Índice que não existe é ignorado (a sessão mudou no Garmin depois da conversa)."""
@@ -257,9 +262,9 @@ def aplicar_correcao(exercicios, ops):
             continue
         saida[i] = {**saida[i], "series": [dict(s) for s in op["series"]]}
         if op.get("nome_garmin") and op["nome_garmin"] != saida[i].get("nome"):
-            saida[i]["nome"], saida[i]["categoria"] = op["nome_garmin"], None
+            saida[i]["nome"], saida[i]["categoria"] = op["nome_garmin"], _categoria(op)
     saida = [e for i, e in enumerate(saida) if i not in remover]
-    saida += [{"nome": op["nome_garmin"], "categoria": None, "series": [dict(s) for s in op["series"]]} for op in ops or [] if op.get("novo")]
+    saida += [{"nome": op["nome_garmin"], "categoria": _categoria(op), "series": [dict(s) for s in op["series"]]} for op in ops or [] if op.get("novo")]
     return saida
 
 

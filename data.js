@@ -380,7 +380,7 @@ export const GYM_TREINOS = {
     ['Desenvolvimento com halteres', '3 × 8-10'],
     ['Rosca direta', '3 × 8-10'],
     ['Tríceps testa', '3 × 8-10'],
-    ['Pallof press', '3 × 10/lado', 'sai quando o pilates entrar'],
+    ['Prancha', '3 × 45 s', 'no lugar do Pallof (31/12/2026); sai quando o pilates entrar'],
   ],
   3: [
     ['Leg press 45° ou V-squat', '4 × 6-8', 'joelho até ~90°, sem dor — regra: até 3/10'],
