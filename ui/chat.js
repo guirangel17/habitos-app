@@ -71,6 +71,7 @@ async function enviar(a, tipo, texto) {
 }
 
 const polls = new Map();
+const ticks = new Map(); // k → tick, para conferir na hora (abrir o chat, voltar ao app)
 let aberto = null; // { aid, render } do chat na tela
 function atualizarMsg(aid, n, patch) {
   const conv = conversaDe(aid);
@@ -83,20 +84,30 @@ export function acompanhar(aid, n) {
   const k = `${aid}/${n}`;
   if (polls.has(k) || !pat()) return;
   const tick = async () => {
+    if (!polls.has(k)) return; // já resolvida por outra conferência
     const r = await apiPrivado(`/contents/respostas/${aid}/${n}.json?ref=main`, { headers: { Accept: 'application/vnd.github.raw+json' } }).catch(() => null);
     if (r?.ok) {
-      const res = await r.json();
-      clearInterval(polls.get(k)); polls.delete(k);
+      const res = await r.json().catch(() => null);
+      if (!res || !polls.has(k)) return;
+      clearInterval(polls.get(k)); polls.delete(k); ticks.delete(k);
       atualizarMsg(aid, n, res.erro ? { status: 'erro', erro: res.erro } : { status: 'pronta', texto: res.resposta, correcao: res.correcao || null, refazer: !!res.refazer_parecer, nota: res.nota_parecer || null, modelo: res.modelo });
       if (aberto?.aid !== aid) snackbar(res.erro ? 'A IA não conseguiu responder — abra o chat do treino.' : 'A IA respondeu sobre o seu treino.');
     } else if (Date.now() - n > ESPERA_MS) {
-      clearInterval(polls.get(k)); polls.delete(k);
+      clearInterval(polls.get(k)); polls.delete(k); ticks.delete(k);
       atualizarMsg(aid, n, { status: 'atrasada' });
     }
   };
   polls.set(k, setInterval(tick, 15e3));
-  setTimeout(tick, 40e3);
+  ticks.set(k, tick);
+  // 1ª conferência ~40 s depois do ENVIO, não da abertura do app. Até a v10.4 era sempre +40 s: ao reabrir o app
+  // (ou tocar no push) a resposta já pronta só aparecia 40 s depois — e saindo antes disso, nunca (31/12/2026).
+  setTimeout(tick, Math.max(0, n + 40e3 - Date.now()));
 }
+// confere na hora as respostas pendentes (abrir o chat, voltar ao app)
+export function conferirConversas(aid = null) {
+  for (const [k, tick] of ticks) if (!aid || k.startsWith(`${aid}/`)) tick();
+}
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') conferirConversas(); });
 // ao abrir o app: retoma respostas que ainda não chegaram (até 1 dia)
 export function retomarConversas() {
   for (const c of Object.values(todas())) for (const m of c.msgs) if (m.de === 'ia' && ['aguardando', 'atrasada'].includes(m.status) && Date.now() - m.n < 864e5) acompanhar(c.aid, m.n);
@@ -181,6 +192,7 @@ export function abrirChat(a, tipo) {
   const fundo = abrirSheet(box, { classe: 'sheet-chat' });
   new MutationObserver((_, o) => { if (!fundo.isConnected) { if (aberto?.aid === aid) aberto = null; o.disconnect(); } }).observe(document.body, { childList: true });
   render();
+  conferirConversas(aid);
 }
 // v10.4: o push "a IA respondeu" abre o chat daquele treino (./?chat=<activityId>)
 export async function abrirChatPorId(aid) {

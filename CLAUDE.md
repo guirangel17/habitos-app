@@ -215,6 +215,9 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
   desfaz) → `observacao_do_atleta` no digest/contexto → entrada com `corrigido: true` (tag "corrigido por você").
   A sessão corrigida é refeita mesmo fora da janela de reanálise (`corr_aid`). Corrida: só `nota` (esteira, GPS…).
 - Ao repo público vai só a correção + `nota_parecer` (1 frase de fato de treino, escrita pela IA). Nunca o texto da conversa.
+- **Conferência da resposta (v10.5)**: a 1ª checagem é 40 s depois do ENVIO (`n`), não da abertura do app; abrir o chat e
+  voltar ao app (`visibilitychange`) conferem na hora (`conferirConversas`). Até a v10.4 cada abertura esperava 40 s de novo
+  e, saindo antes, a mensagem ficava em "respondendo…" para sempre com a resposta já pronta no repo (31/12/2026).
 - Testes: `pipeline/test_analisar.py` (TestCorrecaoDoChat) e `habitos-videos/test_conversar.py`.
 - **Push quando a resposta chega (v10.4)**: os Secrets do push só existem AQUI, então o `habitos-videos` (Secret
   `HABITOS_APP_PAT` = o mesmo token do app, criado pela API em 31/12/2026) dispara `avisar.yml` → `pipeline/avisar.py`.
