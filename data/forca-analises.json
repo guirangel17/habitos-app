@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-31T17:38:59-03:00",
+ "atualizadoEm": "2026-12-31T17:40:25-03:00",
  "analises": [
   {
    "date": "2026-12-31",
    "activityId": 25570385247,
-   "geradoEm": "2026-12-31T17:39:01-03:00",
+   "geradoEm": "2026-12-31T17:40:27-03:00",
    "sessao": {
     "minutos": 32,
     "series": 14,
@@ -26,9 +26,9 @@
         "s": 34
        }
       ],
-      "status": "ajuste",
-      "deltaCarga": -22.0,
-      "deltaReps": -4
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": "LAT_PULLDOWN",
@@ -45,9 +45,9 @@
         "s": 39
        }
       ],
-      "status": "reps_up",
+      "status": "novo",
       "deltaCarga": null,
-      "deltaReps": 11
+      "deltaReps": null
      },
      {
       "nome": "CABLE_CROSSOVER",
@@ -64,9 +64,9 @@
         "s": 90
        }
       ],
-      "status": "ajuste",
-      "deltaCarga": -5.0,
-      "deltaReps": -3
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": "ONE_ARM_CABLE_LATERAL_RAISE",
@@ -83,9 +83,9 @@
         "s": 62
        }
       ],
-      "status": "ajuste",
-      "deltaCarga": -24.0,
-      "deltaReps": 1
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": "FACE_PULL",
@@ -102,9 +102,9 @@
         "s": 76
        }
       ],
-      "status": "carga_up",
-      "deltaCarga": 10.0,
-      "deltaReps": 2
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": "TRICEPS_PRESSDOWN",
@@ -121,9 +121,9 @@
         "s": 117
        }
       ],
-      "status": "ajuste",
-      "deltaCarga": -7.0,
-      "deltaReps": 1
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": "DUMBBELL_HAMMER_CURL",
@@ -140,28 +140,31 @@
         "s": 0
        }
       ],
-      "status": "ajuste",
-      "deltaCarga": -2.0,
-      "deltaReps": -3
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      }
     ]
    },
    "ia": {
-    "resumo": "Superior B de adaptação feito em outra academia: 7 dos 8 exercícios, todos com as 2 séries previstas, em 32 minutos. É a primeira vez neste treino depois de 42 dias, então o que vale hoje é ter retomado o padrão dos movimentos com volume controlado. As cargas não servem de régua: o equipamento era outro e as anotações não são confiáveis.",
-    "comparacao_plano": "O plano pedia 8 exercícios com 2 séries e RIR 3-4, e você fez 14 das 16 séries. Só a remada baixa ficou de fora, porque o equipamento estava ocupado. Supino inclinado (10 e 11), puxada (11 e 11), elevação lateral (12 e 12) e rosca martelo (12 e 12) ficaram dentro da faixa. Crossover (9 e 7), face pull (12 e 10) e a primeira série do tríceps (10) ficaram abaixo das reps previstas, o que é comum em polias desconhecidas, onde o mesmo número na placa pode representar outra resistência. As diferenças de carga para a sessão anterior não indicam ganho nem perda.",
+    "resumo": "Superior B de adaptação feito em outra academia: 7 dos 8 exercícios, 14 séries em 32 minutos, todos com as 2 séries previstas para a fase. A remada baixa ficou de fora porque o equipamento estava ocupado, e o resto da sessão seguiu a estrutura do plano.",
+    "comparacao_plano": "Planejado: 8 exercícios com 2 séries e RIR 3-4. Executado: 7 exercícios com 2 séries cada, ou seja, 14 das 16 séries. Supino inclinado (10 e 11), puxada alta (11 e 11), elevação lateral (12 e 12) e rosca martelo (12 e 12) ficaram dentro da faixa. Crossover (9 e 7, faixa 12-15), face pull (12 e 10, alvo 15) e tríceps corda (10 e 12, faixa 12-15) tiveram menos reps, algo natural com polias de calibragem desconhecida. Como o equipamento era outro, as cargas não entram na comparação com as sessões de sempre.",
     "pontos_fortes": [
-     "Volume da fase respeitado: 2 séries em cada exercício feito, sem compensar a remada com séries extras. Depois de 42 dias, essa dose reativa a coordenação neural e limita a dor muscular tardia.",
-     "Puxada alta com 11 e 11 e supino inclinado com 10 e 11: reps estáveis entre as séries e dentro da faixa de 10-12 nos dois principais exercícios do dia.",
-     "Rosca martelo com 12 e 12, na faixa planejada mesmo no fim da sessão."
+     "As 2 séries previstas foram cumpridas em todos os 7 exercícios realizados: é a dose da adaptação, suficiente para reativar o estímulo sem acumular fadiga.",
+     "Supino inclinado com 10 e 11 reps e puxada alta com 11 e 11: os dois compostos principais do dia ficaram dentro da faixa de 10-12, mesmo em aparelhos desconhecidos.",
+     "Elevação lateral e rosca martelo com 12 reps nas duas séries, repetição estável de uma série para a outra.",
+     "Treinar em outra academia e manter quase toda a sessão preserva a frequência semanal, que é o que mais conta nesta fase."
     ],
     "pontos_atencao": [
-     "No crossover, as reps foram de 9 para 7, com alvo de 12-15. Em polia desconhecida, vale usar a primeira série para calibrar e baixar um degrau na segunda se a reserva ficar menor que 3 reps.",
-     "Sem a remada baixa, o face pull foi a única puxada horizontal do dia. Quando o aparelho estiver ocupado, a remada unilateral com halter, 2 × 10-12, mantém esse estímulo para dorsais e romboides."
+     "Sem a remada baixa, a puxada horizontal pesada do dia não aconteceu; puxada alta e face pull cobriram parte do trabalho de costas. Com o aparelho ocupado, uma remada unilateral com halter cumpre a mesma função.",
+     "No crossover as reps foram de 9 para 7, com faixa de 12-15. Em polia desconhecida, vale usar a primeira série para calibrar o esforço e ajustar a segunda para caber na faixa com 3-4 reps na reserva.",
+     "O face pull ficou em 12 e 10 para um alvo de 15. Ele rende mais com reps altas e controle no final do movimento, onde deltoide posterior e rotadores externos trabalham mais."
     ],
-    "proxima_dica": "No próximo Superior B, comece o crossover com uma carga que permita 2 × 12 com 3-4 reps na reserva e anote esse valor: ele será o ponto de partida da progressão dupla. As cargas de antes da pausa tendem a voltar em 2-3 sessões, sem precisar forçar.",
-    "nota_execucao": 9,
+    "proxima_dica": "No próximo Superior B, faça a remada baixa logo depois da puxada alta, 2 × 10-12 com 3-4 reps na reserva; se o aparelho estiver ocupado, troque na hora pela remada unilateral com halter, com as mesmas séries e reps.",
+    "nota_execucao": 8,
     "modelo": "Claude Opus 5.5"
    },
+   "outraAcademia": true,
    "corrigido": true
   },
   {
