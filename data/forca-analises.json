@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-29T18:34:11-03:00",
+ "atualizadoEm": "2026-12-31T12:06:23-03:00",
  "analises": [
   {
    "date": "2026-12-29",
    "activityId": 25549013425,
-   "geradoEm": "2026-12-29T18:34:12-03:00",
+   "geradoEm": "2026-12-31T12:06:25-03:00",
    "sessao": {
     "minutos": 31,
-    "series": 13,
+    "series": 14,
     "volumeKg": 3450,
     "exercicios": [
      {
@@ -126,39 +126,45 @@
       "deltaReps": 1
      },
      {
-      "nome": null,
-      "categoria": "CORE",
+      "nome": "PLANK",
+      "categoria": "PLANK",
       "series": [
        {
         "reps": 0,
         "kg": null,
-        "s": 48
+        "s": 45
+       },
+       {
+        "reps": 0,
+        "kg": null,
+        "s": 45
        }
       ],
-      "status": "pulado",
+      "status": "novo",
       "deltaCarga": null,
       "deltaReps": null
      }
     ]
    },
    "ia": {
-    "resumo": "Superior A de retorno, 42 dias depois da última sessão deste treino: 31 minutos, 13 séries registradas e 3.450 kg de volume. Os seis exercícios de carga saíram com as 2 séries previstas, e o Pallof press ficou de fora por escolha. Supino a 35 kg (8 e 7 reps) e remada a 52,5 kg (2×8) deram o tom de força do dia.",
-    "comparacao_plano": "O plano da fase de adaptação pedia 2 séries por exercício com RIR 3-4, e foi essa a estrutura executada. Supino (8 e 7), remada (2×8), puxada (2×8), desenvolvimento (2×10) e rosca (2×10) ficaram dentro das faixas, e o tríceps testa (11 e 10) passou 1 rep do topo na primeira série. Com 42 dias de intervalo, a sessão anterior serve só como referência distante. Os saltos de +42,5 kg na remada e +37 kg na puxada, assim como os -20 kg na rosca, são grandes demais para refletir mudança de força: o mais provável é diferença de aparelho, de implemento ou de registro no relógio.",
+    "resumo": "Superior A completo em 31 minutos: 14 séries, 3.450 kg de volume e os 7 exercícios do dia feitos, com a prancha de 2 × 45 s fechando o core. Depois de 42 dias sem este treino, você voltou com cargas sólidas nos compostos e reps dentro da faixa.",
+    "comparacao_plano": "As 2 séries por exercício da fase de adaptação foram cumpridas em tudo. Supino (8 e 7 × 35 kg), remada (2×8 × 52,5 kg), puxada (2×8 × 45 kg), desenvolvimento (2×10 × 32 kg) e rosca (2×10 × 10 kg) ficaram na faixa; o tríceps testa (11 e 10 × 25 kg) chegou ao topo e passou 1 rep na primeira série. Com 42 dias de intervalo, a sessão anterior serve só como referência distante: o que vale hoje é a re-entrada bem dosada.",
     "pontos_fortes": [
-     "Supino com 5 kg a mais que na última sessão e 8 e 7 reps, dentro da faixa de 6-8: as 3 reps a menos são o efeito esperado da progressão dupla quando a carga sobe.",
-     "Desenvolvimento repetiu 32 kg em 2×10 depois de 42 dias, sinal de que a força nesse padrão se manteve bem no intervalo.",
-     "Tríceps testa subiu 5 kg e ainda ganhou 1 rep no total (11 e 10 com 25 kg).",
-     "Volume contido em 2 séries por exercício, como a adaptação pede: estímulo suficiente para retomar, com pouca dor tardia para atrapalhar as corridas da semana."
+     "Supino reto com 5 kg a mais que na última vez e 8 e 7 reps, dentro da faixa de 6-8: as reps caírem quando a carga sobe é a progressão dupla funcionando.",
+     "Remada em 2×8 com 52,5 kg, topo da faixa nas duas séries e sem perder reps da primeira para a segunda.",
+     "Desenvolvimento em 2×10 com 32 kg: mesma carga e mesmas reps de 42 dias atrás, sinal de que a força de ombro se manteve bem no intervalo.",
+     "Prancha cumprida em 2 × 45 s, exatamente o tempo planejado."
     ],
     "pontos_atencao": [
-     "Remada (2×8), desenvolvimento (2×10), rosca (2×10) e tríceps (11 e 10) já estão no topo da faixa. O próximo degrau é o menor incremento disponível, como 55 kg na remada e 27,5 kg no tríceps, mas vale segurar as cargas até o fim da adaptação, em 17/01, e subir a partir daí.",
-     "O relógio não registra o RIR: se o supino a 35 kg terminou com menos de 3 reps na reserva, mantenha a carga e encerre a série antes, porque nesta fase a margem conta mais que a rep extra.",
-     "Vale conferir no relógio o exercício e a carga da remada, da puxada e da rosca, anotando sempre do mesmo jeito (peso total ou por halter), para a próxima comparação ficar limpa."
+     "Remada, desenvolvimento e tríceps testa chegaram ao topo da faixa, então o próximo passo deles é carga: cerca de 55 kg na remada, 34 kg no desenvolvimento e 27,5 kg no tríceps. Como a adaptação vai até 17/01 e pede a mesma carga, o melhor momento para esses degraus é logo depois dela.",
+     "Os saltos de remada (+42,5 kg) e puxada (+37 kg) e a diferença da rosca (-20 kg) são grandes demais para refletir só mudança de força; a causa provável é outro equipamento ou outra forma de registrar o peso (por halter ou total). Manter um padrão único no registro deixa a próxima comparação confiável.",
+     "A fase pede RIR 3-4 e o supino foi de 8 para 7 reps na segunda série. Se a última rep saiu com menos de 3 na reserva, descansar um pouco mais entre as séries ajuda a manter o estímulo com a folga prevista."
     ],
-    "proxima_dica": "Supino reto: na próxima terça, mantenha 35 kg e busque 2×8 com cerca de 3 reps na reserva; fechando as duas séries, o próximo degrau é 37,5 kg, depois da adaptação.",
+    "proxima_dica": "Supino reto: na próxima sessão de Superior A, repita os 35 kg e busque 2×8 com 3 reps na reserva; fechando as duas séries em 8, o degrau seguinte é 37,5 kg, depois da adaptação.",
     "nota_execucao": 9,
     "modelo": "Claude Opus 5.5"
-   }
+   },
+   "corrigido": true
   },
   {
    "date": "2026-12-26",

@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "correcoes": {
+  "25549013425": [
+   {
+    "exercicios": [
+     {
+      "indice": 6,
+      "series": [
+       {
+        "reps": 0,
+        "kg": null,
+        "s": 45
+       },
+       {
+        "reps": 0,
+        "kg": null,
+        "s": 45
+       }
+      ],
+      "nome_garmin": "PLANK"
+     }
+    ],
+    "nota": "O core do Superior A foi prancha 2 x 45 s (o Pallof saiu do plano); o relógio registrou como exercício pulado e por isso o treino terminou antes.",
+    "em": "2026-12-31T12:06:23-03:00"
+   }
+  ]
+ }
+}
