@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-31T15:22:03-03:00",
+ "atualizadoEm": "2026-12-31T16:06:10-03:00",
  "fcMax": 190,
  "zonas": {
   "z1": [
@@ -1937,6 +1937,12 @@
    "activityId": 25549013425,
    "minutos": 31,
    "nome": "27 Superior A leve"
+  },
+  {
+   "date": "2026-12-31",
+   "activityId": 25570385247,
+   "minutos": 32,
+   "nome": "27 Superior B leve"
   }
  ],
  "extras": [
