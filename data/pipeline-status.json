@@ -1,10 +1,9 @@
 {
- "ultimaExecucao": "2026-12-31T16:06:10-03:00",
+ "ultimaExecucao": "2026-12-31T16:09:49-03:00",
  "status": "ok",
  "mensagem": "",
  "ultimaAnalise": "2026-12-06",
  "pendentes": 0,
- "ultimoSucesso": "2026-12-31T16:06:10-03:00",
- "modeloIA": "claude-opus (assinatura)",
- "pushErro": "WebPushException: Push failed: 410 Gone Response body:push subscription has unsubscribed or expired. , Response push subscription has unsubscribed or expired. "
+ "ultimoSucesso": "2026-12-31T16:09:49-03:00",
+ "modeloIA": "claude-opus (assinatura)"
 }
