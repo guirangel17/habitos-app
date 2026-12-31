@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-31T17:46:40-03:00",
+ "atualizadoEm": "2026-12-31T17:48:33-03:00",
  "analises": [
   {
    "date": "2026-12-31",
@@ -334,7 +334,7 @@
   {
    "date": "2026-12-26",
    "activityId": 25521403605,
-   "geradoEm": "2026-12-31T17:46:42-03:00",
+   "geradoEm": "2026-12-31T17:48:34-03:00",
    "sessao": {
     "minutos": 22,
     "series": 10,
@@ -411,22 +411,22 @@
     ]
    },
    "ia": {
-    "resumo": "Sessão livre e compacta de musculação: 10 séries em 22 minutos, com 4.888 kg de volume total. O relógio não identificou a maioria dos exercícios: 9 das 10 séries ficaram juntas em um bloco sem nome, e as cargas (52,5, 45 e 39 kg) sugerem que ali há mais de um exercício.",
-    "comparacao_plano": "Não havia musculação planejada para este dia, então a sessão entra como trabalho avulso, sem nota de aderência. A fase atual é de retorno, com superiores leves e perna só na versão do joelho. As séries de 11 a 15 repetições combinam com uma faixa moderada, mas sem o nome dos exercícios não dá para confirmar quais músculos trabalharam nem comparar com uma sessão anterior.",
+    "resumo": "Inferior B de sexta feito no sábado: 10 séries em 22 minutos, com 4.888 kg de volume e reps entre 11 e 15. É a primeira sessão deste treino na ficha atual, então as cargas de hoje viram referência. O relógio não identificou os exercícios, por isso a leitura por movimento fica parcial.",
+    "comparacao_plano": "O plano da fase pós-infiltração previa 18 séries em 8 exercícios; o relógio registrou 10. As reps ficaram perto das faixas de 10 a 15 previstas para a maior parte da lista. Sem os nomes, não dá para confirmar quais exercícios entraram. O 12,5 kg × 11 gravado como barra fixa não corresponde a nada do plano do dia e pode ser erro de identificação do relógio, talvez uma série do stiff com halteres.",
     "pontos_fortes": [
-     "Repetições consistentes em 52,5 kg: cinco séries com 11, 13, 11, 11 e 11, sem queda ao longo do bloco.",
-     "Boa densidade: 10 séries em 22 minutos, um formato que cabe em dia corrido.",
-     "Todas as séries ficaram entre 11 e 15 repetições, faixa que permite acumular volume efetivo para hipertrofia sem precisar de cargas máximas."
+     "Você levou o treino do feriado para o sábado e manteve o estímulo de perna na semana, o que conta para a meta de 4 e o piso de 3.",
+     "As reps ficaram estáveis: nas cinco séries com 52,5 kg foram 11, 13, 11, 11 e 11, e nas duas com 45 kg foram 12 e 11. Essa constância é compatível com esforço controlado, como pede o RIR 3-4 da fase.",
+     "Foram 10 séries em 22 minutos, uma sessão compacta que cabe bem em semana de feriado."
     ],
     "pontos_atencao": [
-     "Com 9 séries sem identificação, esta sessão ainda não serve de referência para a progressão dupla. Dar nome aos exercícios resolve isso.",
-     "A quarta série do bloco aparece com 12,5 kg entre séries de 52,5 kg. Pode ser outro exercício ou um ajuste de registro no relógio, vale conferir.",
-     "Se alguma dessas séries foi de perna, conte-a na carga da semana, porque joelho, panturrilha e pé dividem a recuperação com a corrida."
+     "Nove das 10 séries vieram sem nome e uma como barra fixa. Se você informar os exercícios em \"Conversar sobre este treino\", a correção permite refazer o parecer e comparar as cargas na próxima sessão.",
+     "Não há série com cara clara de Copenhagen (por tempo), tibial ou elevação de calcanhar com anilha. Pode ser só falta de registro; se o tempo estava curto, vale dar prioridade a eles e à abdução na próxima, porque protegem o joelho e os pés."
     ],
-    "proxima_dica": "Abra \"Conversar sobre este treino\" no app e diga quais exercícios foram os de 52,5, 45, 39 e 12,5 kg. Ao repetir esta sessão, mantenha 52,5 kg e use as 11 repetições por série como ponto de partida.",
-    "nota_execucao": null,
+    "proxima_dica": "No próximo Inferior B (sexta 01/01 é feriado, pode ser no sábado 02/01), repita as cargas de hoje com RIR 3-4 e selecione o nome de cada exercício no relógio, para a progressão dupla ter uma base confiável.",
+    "nota_execucao": 7,
     "modelo": "Claude Opus 5.5"
-   }
+   },
+   "planoDe": "2026-12-25"
   },
   {
    "date": "2026-12-24",
