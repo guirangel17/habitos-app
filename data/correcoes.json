@@ -24,6 +24,18 @@
     "nota": "O core do Superior A foi prancha 2 x 45 s (o Pallof saiu do plano); o relógio registrou como exercício pulado e por isso o treino terminou antes.",
     "em": "2026-12-31T12:06:23-03:00"
    }
+  ],
+  "25570385247": [
+   {
+    "exercicios": [
+     {
+      "indice": 2,
+      "remover": true
+     }
+    ],
+    "nota": "Remada baixa não foi feita porque o equipamento estava ocupado, e o relógio a registrou por engano; as cargas registradas nos demais exercícios não são confiáveis (outra academia, não foram anotadas direito).",
+    "em": "2026-12-31T17:35:35-03:00"
+   }
   ]
  }
 }
