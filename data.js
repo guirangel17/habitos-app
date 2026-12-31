@@ -23,6 +23,9 @@ export const CICLO = {
     ['2027-07-05', '2027-08-01', 'Transição', 'Recupera e recomeça a escada rumo ao 2º semestre'],
   ],
 };
+// Musculação: os treinos do plano de 2027 começaram em 23/12/2026. Sessões antes disso eram de outra ficha
+// (o ciclo de 2026) e não servem de comparação de carga — o pipeline ignora como baseline (v10.5).
+export const GYM_PLANO_DESDE = '2026-12-23';
 export const FIM_DEFICIT = '2026-10-04'; // a partir de 05/10: manutenção
 export const CARGA_CARBO = ['2026-12-04', '2026-12-05'];
 

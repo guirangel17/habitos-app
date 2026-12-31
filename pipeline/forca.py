@@ -343,12 +343,15 @@ def treino_planejado(plano_date, gym_treinos, gym_nomes, gym_fases):
     return {"nome": nome, "exercicios": base} if base else None
 
 
-def baseline_mesmo_dia(date_str, activity_id, analises, dia=None):
+def baseline_mesmo_dia(date_str, activity_id, analises, dia=None, desde=None):
     """Sessão mais RECENTE do mesmo dia da semana (do PLANO) em forca-analises.json.
-    Duas sessões no mesmo dia: a primeira vira baseline da segunda."""
+    Duas sessões no mesmo dia: a primeira vira baseline da segunda.
+    `desde` (v10.5): início da ficha atual — sessão de antes disso era OUTRO treino (a terça de 2026
+    era push; a de 2027 é Superior A) e comparar com ela dava "42 dias sem este treino" e +42 kg na remada."""
     alvo = dia_semana_js(date_str) if dia is None else dia
     cands = [a for a in analises or []
              if a.get("activityId") != activity_id and a.get("date") and a["date"] <= date_str
+             and (not desde or a["date"] >= desde)
              and not a.get("outraAcademia")
              and dia_do_plano(a) == alvo and (a.get("sessao") or {}).get("exercicios")]
     return max(cands, key=lambda a: (a["date"], a.get("geradoEm") or ""), default=None)
@@ -386,7 +389,7 @@ def dias_desde_baseline(date_str, baseline_date):
     return (datetime.strptime(date_str, "%Y-%m-%d") - datetime.strptime(baseline_date, "%Y-%m-%d")).days
 
 
-def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes, dias_baseline=None, outra_academia=False, versao_curta=False, outro_dia=None, observacao=None):
+def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes, dias_baseline=None, outra_academia=False, versao_curta=False, outro_dia=None, observacao=None, primeira_desde=None):
     """Contexto enxuto para o Gemini — os fatos já vêm calculados."""
     curto = {"versao_curta": "SIM — o atleta escolheu de propósito a versão de ~25 min (só os exercícios principais e de "
              "proteção, 2 séries cada) porque não dava o treino inteiro. Exercícios faltando NÃO são falha: avalie o que foi "
@@ -398,7 +401,11 @@ def digest_forca(sessao, plano_dia, fase, deload, estagnados, skips_recorrentes,
                  "plano era feriado). Avalie contra o treino daquele dia; a data diferente é decisão dele, não atraso."} if outro_dia else {}
     obs = {"observacao_do_atleta": f"{observacao} (Ele contou isso conversando com você depois do treino; os dados já "
            "estão corrigidos. Leve em conta e não repita a correção como novidade.)"} if observacao else {}
-    extra = {**curto, **fora, **remarcado, **obs}
+    primeira = {"primeira_vez_deste_treino_na_ficha_atual": f"SIM — a ficha atual começou em {primeira_desde}; não há sessão "
+                "anterior DESTE treino para comparar carga (o que ele fazia antes era outra ficha). NÃO fale em dias/semanas "
+                "sem fazer este treino nem compare com treinos antigos: avalie a sessão em si e o plano do dia, e use as cargas "
+                "de hoje como a referência das próximas."} if primeira_desde and plano_dia and dias_baseline is None and not outra_academia else {}
+    extra = {**curto, **fora, **remarcado, **obs, **primeira}
     return {**extra,
         "sessao_executada": sessao,
         "dias_desde_a_sessao_anterior_deste_treino": dias_baseline,

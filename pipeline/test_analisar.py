@@ -762,6 +762,22 @@ class TestRemanejado(unittest.TestCase):
         # a sexta seguinte compara com o sábado que valeu como sexta
         self.assertEqual(forca.baseline_mesmo_dia("2027-01-01", 9, an)["activityId"], 2)
 
+    def test_baseline_so_da_ficha_atual(self):
+        """v10.5: a terça de 17/11 era outra ficha — 29/12 (Superior A) não compara com ela."""
+        sess = {"exercicios": [{"nome": "BARBELL_BENCH_PRESS"}]}
+        an = [{"activityId": 1, "date": "2026-11-17", "sessao": sess}]
+        self.assertEqual(forca.baseline_mesmo_dia("2026-12-29", 9, an)["activityId"], 1)
+        self.assertIsNone(forca.baseline_mesmo_dia("2026-12-29", 9, an, desde="2026-12-23"))
+        an.append({"activityId": 2, "date": "2026-12-29", "sessao": sess})
+        self.assertEqual(forca.baseline_mesmo_dia("2027-01-05", 9, an, desde="2026-12-23")["activityId"], 2)
+        plano = {"nome": "Superior A", "exercicios": []}
+        d = forca.digest_forca({}, plano, None, False, [], [], None, primeira_desde="2026-12-23")
+        self.assertIn("primeira_vez_deste_treino_na_ficha_atual", d)
+        self.assertNotIn("primeira_vez_deste_treino_na_ficha_atual",
+                         forca.digest_forca({}, plano, None, False, [], [], 7, primeira_desde="2026-12-23"))
+        self.assertNotIn("primeira_vez_deste_treino_na_ficha_atual",
+                         forca.digest_forca({}, plano, None, False, [], [], None, outra_academia=True, primeira_desde="2026-12-23"))
+
     def test_treino_planejado_usa_a_fase(self):
         treinos = {"5": [["Leg press", "3 × 10"], ["Cadeira flexora", "3 × 12", "nota"]]}
         nomes = [None, None, None, None, None, "Inferior B", None]
@@ -868,6 +884,37 @@ class TestExtras(unittest.TestCase):
         ctx = extras.contexto_extra({"tipo": "natacao"}, "2027-01-13", sem, "Foi na piscina de 25 m.")
         self.assertEqual(ctx["treino_extra"]["modalidade"], "natação")
         self.assertIn("25 m", ctx["observacao_do_atleta"])
+
+
+class TestMensagemPush(unittest.TestCase):
+    """v10.5: o push diz o que aconteceu (antes, parecer refeito chegava como "Atividade identificada")."""
+
+    def test_nada(self):
+        self.assertIsNone(analisar.mensagem_push([]))
+
+    def test_novo(self):
+        t, c, u = analisar.mensagem_push([{"tipo": "forca", "date": "2026-12-31", "aid": 5, "refeito": False}])
+        self.assertEqual(t, "🛰️ Atividade identificada")
+        self.assertEqual(c, "Musculação de 31/12 — toque para confirmar.")
+        self.assertEqual(u, "./?aba=hoje")
+
+    def test_corrida_nova_com_km_e_refeito(self):
+        _, c, _ = analisar.mensagem_push([{"tipo": "corrida", "date": "2027-01-04", "aid": 1, "refeito": False, "km": 4.1},
+                                          {"tipo": "forca", "date": "2026-12-29", "aid": 2, "refeito": True}])
+        self.assertEqual(c, "Corrida de 04/01 · 4,1 km (e 1 parecer refeito) — toque para confirmar.")
+
+    def test_correcao(self):
+        t, c, u = analisar.mensagem_push([{"tipo": "forca", "date": "2026-12-31", "aid": 5, "refeito": True}], 5)
+        self.assertEqual(t, "✏️ Parecer refeito com a sua correção")
+        self.assertEqual(c, "Musculação de 31/12 — toque para ler.")
+        self.assertEqual(u, "./?aba=academia")
+
+    def test_reanalise(self):
+        t, c, u = analisar.mensagem_push([{"tipo": "forca", "date": "2026-12-29", "aid": 2, "refeito": True},
+                                          {"tipo": "forca", "date": "2026-12-26", "aid": 3, "refeito": True}])
+        self.assertEqual(t, "🔁 Pareceres atualizados")
+        self.assertEqual(c, "Musculação de 29/12 + Musculação de 26/12 — toque para ler.")
+        self.assertEqual(u, "./?aba=academia")
 
 
 if __name__ == "__main__":

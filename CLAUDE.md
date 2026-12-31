@@ -224,6 +224,13 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
   REPO PÚBLICO: os inputs aparecem no run, então o texto é genérico ("Sobre a musculação de 29/12"), nunca a conversa.
   O `url` (só `./?chat=<aid>`, `./?avaliacao=<id>` ou `./?aba=`) abre o chat/avaliação: app fechado pela URL, aberto
   pelo `postMessage` do sw.js. Vale também para a avaliação por vídeo. Inscrição morta (410) derruba os dois avisos.
+- **Texto do push do pipeline por caso (31/12/2026)**: `analisar.mensagem_push` (pura, TestMensagemPush). Sessão nova =
+  "🛰️ Atividade identificada"; parecer refeito por correção do chat = "✏️ Parecer refeito com a sua correção" (abre a aba
+  do treino); reanálise = "🔁 Parecer atualizado". Antes tudo saía como "Atividade identificada" e ele estranhou.
+- **Baseline só da ficha atual (31/12/2026)**: `GYM_PLANO_DESDE` (data.js → plano.json) = início da ficha de 2027
+  (23/12/2026). `baseline_mesmo_dia(..., desde)` ignora sessões anteriores: a terça de 29/12 (Superior A) comparava
+  com a terça de 17/11 (outra ficha) → "42 dias sem este treino" e +42 kg na remada. Sem baseline na ficha atual, o
+  digest leva `primeira_vez_deste_treino_na_ficha_atual`. **Trocar a ficha = atualizar `GYM_PLANO_DESDE`.**
 
 ## Ilustrações (figuras.js) — v10, animação de verdade
 

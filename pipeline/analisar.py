@@ -913,7 +913,7 @@ def escrever_json(arq, doc):
     arq.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
 
 
-def notificar_push(titulo, corpo):
+def notificar_push(titulo, corpo, url=None):
     """Avisa o app (Web Push, v7.10) que uma análise nova chegou — com o app fechado inclusive.
     Opt-in (Ajustes → Notificação de atividade) e best-effort: sem os Secrets configurados, ou se
     o envio falhar (inscrição expirada etc.), só loga e segue — o card de confirmação em Hoje
@@ -932,7 +932,7 @@ def notificar_push(titulo, corpo):
         from pywebpush import webpush
         webpush(
             subscription_info=json.loads(sub_raw),
-            data=json.dumps({"titulo": titulo, "corpo": corpo}),
+            data=json.dumps({"titulo": titulo, "corpo": corpo, **({"url": url} if url else {})}),
             vapid_private_key=vapid_priv,
             vapid_claims={"sub": "mailto:guirangel17@users.noreply.github.com"},
         )
@@ -941,6 +941,33 @@ def notificar_push(titulo, corpo):
     except Exception as e:
         print(f"[aviso] push não enviado: {e}", file=sys.stderr)
         return (False, str(e).replace("\n", " ")[:160])
+
+
+NOME_PUSH = {"corrida": "Corrida", "forca": "Musculação", "extra": "Treino extra"}
+
+
+def mensagem_push(gerados, corr_aid=None):
+    """Puro (v10.5). Texto do push conforme O QUE aconteceu — antes tudo era "Atividade identificada",
+    até o parecer refeito depois de uma correção no chat. `gerados`: [{tipo, date, aid, refeito, km?}].
+    Devolve (titulo, corpo, url) ou None. O repo é público: só tipo, data e km, nunca texto da conversa."""
+    if not gerados:
+        return None
+    rot = lambda g: f"{NOME_PUSH.get(g['tipo'], 'Treino')} de {g['date'][8:10]}/{g['date'][5:7]}" + (
+        f" · {str(g['km']).replace('.', ',')} km" if g.get("km") not in (None, "", "–") else "")
+    novos = [g for g in gerados if not g.get("refeito")]
+    refeitos = [g for g in gerados if g.get("refeito")]
+    aba = lambda gs: "./?aba=" + ("academia" if all(g["tipo"] == "forca" for g in gs)
+                                  else "corrida" if all(g["tipo"] == "corrida" for g in gs) else "hoje")
+    if novos:
+        corpo = " + ".join(rot(g) for g in novos[:2]) + (f" + mais {len(novos) - 2}" if len(novos) > 2 else "")
+        if refeitos:
+            corpo += f" (e {len(refeitos)} parecer refeito)" if len(refeitos) == 1 else f" (e {len(refeitos)} pareceres refeitos)"
+        return "🛰️ Atividade identificada", corpo + " — toque para confirmar.", "./?aba=hoje"
+    corrigidos = [g for g in refeitos if corr_aid is not None and g["aid"] == corr_aid]
+    if corrigidos:
+        return "✏️ Parecer refeito com a sua correção", rot(corrigidos[0]) + " — toque para ler.", aba(corrigidos)
+    corpo = " + ".join(rot(g) for g in refeitos[:2]) + (f" + mais {len(refeitos) - 2}" if len(refeitos) > 2 else "")
+    return ("🔁 Parecer atualizado" if len(refeitos) == 1 else "🔁 Pareceres atualizados"), corpo + " — toque para ler.", aba(refeitos)
 
 
 def resolver_push_erro(status_prev, enviou, erro):
@@ -998,8 +1025,10 @@ def main():
         doc = carregar_json(ARQ_ANALISES, {"schema": 1, "atualizadoEm": None, "analises": []})
         # refazer pareceres sob demanda (input `reanalisar` do workflow) — só dentro da janela, senão se perderiam
         corte_re = (agora - timedelta(days=JANELA_DIAS)).strftime("%Y-%m-%d")
+        ja_tinha = {x.get("activityId") for x in doc["analises"]}  # v10.5: refeito ≠ novo no texto do push
         doc["analises"] = [x for x in doc["analises"] if not (x.get("activityId") in reanalisar and ((x.get("date") or "") >= corte_re or x.get("activityId") == corr_aid))]
         processados = {x["activityId"] for x in doc["analises"]}
+        gerados_push = []  # v10.5: o que este run gerou, p/ o texto do push
 
         atividades = garmin_get("/activitylist-service/activities/search/activities", limit=200, start=0, activityType="running")
         atividades = [a for a in atividades if tipo_atividade(a) in TIPOS_CORRIDA]
@@ -1089,6 +1118,8 @@ def main():
                     entrada = analisar_uma(a, detalhe, splits, deriva, zonas, plano_dia, guia, hist_ctx, prox, chave,
                                            observacao=Fc.nota_do_atleta(corr_de(aid)))
                     doc["analises"].append(entrada)
+                    gerados_push.append({"tipo": "corrida", "date": date, "aid": aid, "refeito": aid in ja_tinha,
+                                         "km": (entrada.get("garmin") or {}).get("distanciaKm")})
                     ja_no_dia[date] = ja_no_dia.get(date, 0) + 1
                     geradas += 1
                     print(f"[ok] análise gerada: {date} · {a.get('activityName')} ({aid})")
@@ -1114,6 +1145,7 @@ def main():
         try:
             import forca as F
             doc_forca = carregar_json(ARQ_FORCA, {"schema": 1, "atualizadoEm": None, "analises": []})
+            ja_tinha_f = {x.get("activityId") for x in doc_forca["analises"]}
             # v9.4: o app avisa pelo dispatch quais sessões foram em OUTRA academia (ou voltaram ao normal):
             # a entrada sai do JSON e a sessão é reanalisada com a marcação certa neste mesmo run
             ids_fora, ids_normal = F.ler_marcacoes_outra_academia(os.environ.get("OUTRA_ACADEMIA", ""))
@@ -1131,6 +1163,7 @@ def main():
             gym_nomes = plano_doc.get("GYM_POR_DIA") or []
             gym_fases = plano_doc.get("GYM_FASE_POR_MES") or {}
             gym_fases_datas = plano_doc.get("GYM_FASES") or []
+            plano_desde = plano_doc.get("GYM_PLANO_DESDE")  # v10.5: baseline só da ficha atual
             novas_f = sorted((a for a in brutas_forca
                               if a.get("activityId") not in processados_f
                               and ((a.get("startTimeLocal") or "") >= corte or a.get("activityId") == corr_aid)),
@@ -1161,13 +1194,14 @@ def main():
                     plano_de = remanejados.get(aid)  # dia do plano, quando foi o treino de outro dia
                     data_plano = plano_de or date
                     dia = F.dia_semana_js(data_plano)
-                    baseline = None if fora else F.baseline_mesmo_dia(date, aid, doc_forca["analises"], dia)
+                    baseline = None if fora else F.baseline_mesmo_dia(date, aid, doc_forca["analises"], dia, plano_desde)
                     sessao = F.resumir_sessao(minutos, exercicios, baseline)
                     plano_dia = F.treino_planejado(data_plano, gym_treinos, gym_nomes, gym_fases_datas)
                     # estagnação e skips recorrentes: sessão atual + 2 anteriores do MESMO dia da semana
                     anteriores_dia = [x for x in doc_forca["analises"]
                                       if x.get("activityId") != aid and x.get("date") and x["date"] <= date
                                       and F.dia_do_plano(x) == dia and not x.get("outraAcademia")
+                                      and (not plano_desde or x["date"] >= plano_desde)
                                       and (x.get("sessao") or {}).get("exercicios")]
                     anteriores_dia.sort(key=lambda x: (x["date"], x.get("geradoEm") or ""), reverse=True)
                     anteriores_dia = anteriores_dia[:2]
@@ -1185,7 +1219,7 @@ def main():
                                               F.dias_desde_baseline(date, (baseline or {}).get("date")), outra_academia=fora,
                                               versao_curta=aid in ids_curto,
                                               outro_dia=(plano_de, date) if plano_de and plano_de != date else None,
-                                              observacao=F.nota_do_atleta(corr_de(aid)))
+                                              observacao=F.nota_do_atleta(corr_de(aid)), primeira_desde=plano_desde)
                     ia = chamar_ia(os.environ.get("GEMINI_API_KEY", ""), contexto, system=F.SYSTEM_PROMPT_FORCA)
                     if not plano_dia:
                         ia["nota_execucao"] = None
@@ -1194,6 +1228,7 @@ def main():
                                                   **({"versaoCurta": True} if aid in ids_curto else {}),
                                                   **({"planoDe": plano_de} if plano_de else {}),
                                                   **({"corrigido": True} if any(c.get("exercicios") for c in corr_de(aid)) else {})})
+                    gerados_push.append({"tipo": "forca", "date": date, "aid": aid, "refeito": aid in ja_tinha_f})
                     print(f"[ok] parecer de força: {date} · {a.get('activityName')} ({aid})")
                 except Exception as e:
                     print(f"[aviso] sessão de força {aid}: {e}", file=sys.stderr)
@@ -1211,6 +1246,7 @@ def main():
         try:
             import extras as X
             doc_ex = carregar_json(ARQ_EXTRAS, {"schema": 1, "atualizadoEm": None, "analises": []})
+            ja_tinha_x = {x.get("activityId") for x in doc_ex["analises"]}
             corte_x = corte[:10]
             doc_ex["analises"] = [x for x in doc_ex["analises"] if not (x.get("activityId") in reanalisar and ((x.get("date") or "") >= corte_x or x.get("activityId") == corr_aid))]
             antes_x = len(doc_ex["analises"])
@@ -1233,6 +1269,7 @@ def main():
                     ia["nota_execucao"] = None
                     doc_ex["analises"].append({"date": x["date"], "activityId": aid, "tipo": x["tipo"], "geradoEm": datetime.now(BRT).isoformat(timespec="seconds"),
                                                "garmin": garmin_x, "ia": ia})
+                    gerados_push.append({"tipo": "extra", "date": x["date"], "aid": aid, "refeito": aid in ja_tinha_x})
                     print(f"[ok] parecer de extra: {x['date']} · {x['tipo']} ({aid})")
                 except Exception as e:
                     print(f"[aviso] extra {aid}: {e}", file=sys.stderr)
@@ -1246,21 +1283,9 @@ def main():
             print(f"[aviso] análise de extras indisponível nesta execução: {e}", file=sys.stderr)
 
         # ---- notificação push (v7.10) — avisa que a IA terminou, mesmo com o app fechado ----
-        if geradas or push_forca_geradas or push_extras_gerados:
-            partes = []
-            if geradas == 1:
-                ultima = next((x for x in doc["analises"] if x.get("activityId") not in processados), doc["analises"][0])
-                g = ultima.get("garmin", {})
-                partes.append(f"corrida de {ultima['date']} · {g.get('distanciaKm', '–')} km")
-            elif geradas > 1:
-                partes.append(f"{geradas} corridas novas")
-            if push_forca_geradas == 1:
-                partes.append("1 treino de força")
-            elif push_forca_geradas > 1:
-                partes.append(f"{push_forca_geradas} treinos de força")
-            if push_extras_gerados:
-                partes.append("1 treino extra" if push_extras_gerados == 1 else f"{push_extras_gerados} treinos extras")
-            enviou, erro = notificar_push("🛰️ Atividade identificada", " + ".join(partes) + " — toque para confirmar.")
+        msg = mensagem_push(gerados_push, corr_aid)
+        if msg:
+            enviou, erro = notificar_push(*msg)
             push_enviou, push_erro = push_enviou or enviou, erro or push_erro
     except KeyError as e:
         status.update(status="erro", mensagem=f"variável/campo ausente: {e}")
