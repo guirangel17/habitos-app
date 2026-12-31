@@ -182,4 +182,14 @@ export function abrirChat(a, tipo) {
   new MutationObserver((_, o) => { if (!fundo.isConnected) { if (aberto?.aid === aid) aberto = null; o.disconnect(); } }).observe(document.body, { childList: true });
   render();
 }
+// v10.4: o push "a IA respondeu" abre o chat daquele treino (./?chat=<activityId>)
+export async function abrirChatPorId(aid) {
+  const { carregarAnalises, dados } = await import('./garmin.js');
+  await carregarAnalises();
+  const id = Number(aid);
+  const acha = (doc) => (doc?.doc?.analises || []).find((x) => x.activityId === id);
+  const a = acha(dados.forca) || acha(dados.analises) || acha(dados.extras);
+  if (!a) { snackbar('Não achei esse treino — ele pode ter saído da lista de análises.'); return; }
+  abrirChat(a, dados.forca && acha(dados.forca) ? 'forca' : acha(dados.extras) ? 'extra' : 'corrida');
+}
 export const temConversa = (aid) => !!conversaDe(aid)?.msgs?.length;

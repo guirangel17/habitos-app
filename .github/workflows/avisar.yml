@@ -1,0 +1,39 @@
+name: Avisar o celular
+# v10.4 — push avulso. Disparado pelo repo privado habitos-videos quando a IA responde no chat ou termina a
+# avaliação por vídeo (os Secrets do push moram aqui). REPO PÚBLICO: os inputs aparecem no run, então o texto
+# é genérico (tipo + data), nunca conteúdo da conversa — ver pipeline/avisar.py.
+on:
+  workflow_dispatch:
+    inputs:
+      titulo:
+        type: string
+        default: 'Rotina'
+      texto:
+        type: string
+        default: ''
+      url:
+        description: 'caminho do app: ./?chat=<activityId> | ./?avaliacao=<id> | ./?aba=hoje'
+        type: string
+        default: './?aba=hoje'
+permissions:
+  contents: read
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: pipeline/avisar.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pywebpush
+      - run: python pipeline/avisar.py
+        env:
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          AVISO_TITULO: ${{ inputs.titulo }}
+          AVISO_TEXTO: ${{ inputs.texto }}
+          AVISO_URL: ${{ inputs.url }}

@@ -1,5 +1,5 @@
 // Service worker — cache-first do app shell, com versionamento para updates.
-const VERSAO = 'rotina-v10.3';
+const VERSAO = 'rotina-v10.4';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './data.js', './derive.js',
   './store.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
@@ -52,18 +52,23 @@ self.addEventListener('push', (e) => {
   let dados = { titulo: 'Rotina', corpo: 'Toque para abrir.' };
   try { if (e.data) dados = { ...dados, ...e.data.json() }; } catch { /* payload não-JSON, usa default */ }
   e.waitUntil(self.registration.showNotification(dados.titulo, {
-    body: dados.corpo, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: { aba: 'hoje' },
+    body: dados.corpo, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: { aba: 'hoje', url: dados.url || null },
   }));
 });
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const aba = e.notification.data?.aba || 'hoje';
+  // v10.4: o aviso do chat / da avaliação por vídeo abre direto o lugar certo (./?chat=<aid>, ./?avaliacao=<id>)
+  const url = /^\.\/\?(chat|avaliacao|aba)=[A-Za-z0-9_-]+$/.test(e.notification.data?.url || '') ? e.notification.data.url : `./?aba=${aba}`;
   e.waitUntil((async () => {
     const clientes = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of clientes) {
-      if (new URL(c.url).pathname === new URL('./', self.registration.scope).pathname) return c.focus();
+      if (new URL(c.url).pathname === new URL('./', self.registration.scope).pathname) {
+        c.postMessage({ abrir: url });
+        return c.focus();
+      }
     }
-    return self.clients.openWindow(`./?aba=${aba}`);
+    return self.clients.openWindow(url);
   })());
 });

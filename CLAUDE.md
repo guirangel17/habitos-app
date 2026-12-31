@@ -216,6 +216,11 @@ Vanilla JS com ES modules. **Zero build, zero dependências, zero backend.** pt-
   A sessão corrigida é refeita mesmo fora da janela de reanálise (`corr_aid`). Corrida: só `nota` (esteira, GPS…).
 - Ao repo público vai só a correção + `nota_parecer` (1 frase de fato de treino, escrita pela IA). Nunca o texto da conversa.
 - Testes: `pipeline/test_analisar.py` (TestCorrecaoDoChat) e `habitos-videos/test_conversar.py`.
+- **Push quando a resposta chega (v10.4)**: os Secrets do push só existem AQUI, então o `habitos-videos` (Secret
+  `HABITOS_APP_PAT` = o mesmo token do app, criado pela API em 31/12/2026) dispara `avisar.yml` → `pipeline/avisar.py`.
+  REPO PÚBLICO: os inputs aparecem no run, então o texto é genérico ("Sobre a musculação de 29/12"), nunca a conversa.
+  O `url` (só `./?chat=<aid>`, `./?avaliacao=<id>` ou `./?aba=`) abre o chat/avaliação: app fechado pela URL, aberto
+  pelo `postMessage` do sw.js. Vale também para a avaliação por vídeo. Inscrição morta (410) derruba os dois avisos.
 
 ## Ilustrações (figuras.js) — v10, animação de verdade
 
