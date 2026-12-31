@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "atualizadoEm": "2026-12-31T17:40:25-03:00",
+ "atualizadoEm": "2026-12-31T17:46:40-03:00",
  "analises": [
   {
    "date": "2026-12-31",
@@ -170,7 +170,7 @@
   {
    "date": "2026-12-29",
    "activityId": 25549013425,
-   "geradoEm": "2026-12-31T12:06:25-03:00",
+   "geradoEm": "2026-12-31T17:46:53-03:00",
    "sessao": {
     "minutos": 31,
     "series": 14,
@@ -191,9 +191,9 @@
         "s": 29
        }
       ],
-      "status": "carga_up",
-      "deltaCarga": 5.0,
-      "deltaReps": -3
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": null,
@@ -210,9 +210,9 @@
         "s": 25
        }
       ],
-      "status": "carga_up",
-      "deltaCarga": 42.5,
-      "deltaReps": -3
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": "LAT_PULLDOWN",
@@ -229,9 +229,9 @@
         "s": 29
        }
       ],
-      "status": "carga_up",
-      "deltaCarga": 37.0,
-      "deltaReps": -3
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": "SEATED_DUMBBELL_SHOULDER_PRESS",
@@ -248,9 +248,9 @@
         "s": 30
        }
       ],
-      "status": "igual",
-      "deltaCarga": 0.0,
-      "deltaReps": 0
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": "STANDING_DUMBBELL_BICEPS_CURL",
@@ -267,9 +267,9 @@
         "s": 73
        }
       ],
-      "status": "ajuste",
-      "deltaCarga": -20.0,
-      "deltaReps": -2
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": "DUMBBELL_LYING_TRICEPS_EXTENSION",
@@ -286,9 +286,9 @@
         "s": 39
        }
       ],
-      "status": "carga_up",
-      "deltaCarga": 5.0,
-      "deltaReps": 1
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": "PLANK",
@@ -312,20 +312,20 @@
     ]
    },
    "ia": {
-    "resumo": "Superior A completo em 31 minutos: 14 séries, 3.450 kg de volume e os 7 exercícios do dia feitos, com a prancha de 2 × 45 s fechando o core. Depois de 42 dias sem este treino, você voltou com cargas sólidas nos compostos e reps dentro da faixa.",
-    "comparacao_plano": "As 2 séries por exercício da fase de adaptação foram cumpridas em tudo. Supino (8 e 7 × 35 kg), remada (2×8 × 52,5 kg), puxada (2×8 × 45 kg), desenvolvimento (2×10 × 32 kg) e rosca (2×10 × 10 kg) ficaram na faixa; o tríceps testa (11 e 10 × 25 kg) chegou ao topo e passou 1 rep na primeira série. Com 42 dias de intervalo, a sessão anterior serve só como referência distante: o que vale hoje é a re-entrada bem dosada.",
+    "resumo": "Superior A completo na fase de adaptação: 7 exercícios, 14 séries e 3.450 kg de volume em 31 minutos. Foi a primeira sessão deste treino na ficha atual, então as cargas de hoje viram a referência das próximas. Remada, desenvolvimento, rosca e tríceps já chegaram ao topo da faixa nas duas séries.",
+    "comparacao_plano": "O plano pedia 2 séries por exercício, e foi exatamente o que saiu, incluindo a prancha de 2 × 45 s. As repetições ficaram dentro da faixa em supino (8 e 7 com 35 kg, alvo 6-8), remada (8 e 8 com 52,5 kg, alvo 6-8), puxada (8 e 8 com 45 kg, alvo 6-10), desenvolvimento (10 e 10 com 32 kg, alvo 8-10) e rosca (10 e 10 com 10 kg, alvo 8-10). O tríceps testa passou uma repetição do topo na primeira série (11 e 10 com 25 kg, alvo 8-10). O volume reduzido é o próprio plano até 17/01.",
     "pontos_fortes": [
-     "Supino reto com 5 kg a mais que na última vez e 8 e 7 reps, dentro da faixa de 6-8: as reps caírem quando a carga sobe é a progressão dupla funcionando.",
-     "Remada em 2×8 com 52,5 kg, topo da faixa nas duas séries e sem perder reps da primeira para a segunda.",
-     "Desenvolvimento em 2×10 com 32 kg: mesma carga e mesmas reps de 42 dias atrás, sinal de que a força de ombro se manteve bem no intervalo.",
-     "Prancha cumprida em 2 × 45 s, exatamente o tempo planejado."
+     "Remada com 8 e 8 a 52,5 kg: topo da faixa nas duas séries, sem queda de repetições no exercício mais pesado do dia.",
+     "Desenvolvimento (10 e 10 com 32 kg) e rosca (10 e 10 com 10 kg) fecharam o topo da faixa com repetições idênticas entre as séries, uma base estável para a progressão dupla.",
+     "Volume da adaptação respeitado à risca: 2 séries em todos os exercícios, o suficiente para manter o estímulo de força enquanto os tecidos se readaptam.",
+     "Prancha cumprida em 2 × 45 s, exatamente a duração planejada para o core."
     ],
     "pontos_atencao": [
-     "Remada, desenvolvimento e tríceps testa chegaram ao topo da faixa, então o próximo passo deles é carga: cerca de 55 kg na remada, 34 kg no desenvolvimento e 27,5 kg no tríceps. Como a adaptação vai até 17/01 e pede a mesma carga, o melhor momento para esses degraus é logo depois dela.",
-     "Os saltos de remada (+42,5 kg) e puxada (+37 kg) e a diferença da rosca (-20 kg) são grandes demais para refletir só mudança de força; a causa provável é outro equipamento ou outra forma de registrar o peso (por halter ou total). Manter um padrão único no registro deixa a próxima comparação confiável.",
-     "A fase pede RIR 3-4 e o supino foi de 8 para 7 reps na segunda série. Se a última rep saiu com menos de 3 na reserva, descansar um pouco mais entre as séries ajuda a manter o estímulo com a folga prevista."
+     "No supino, as repetições foram de 8 para 7 com 35 kg. É uma variação normal, mas vale conferir se sobraram 3-4 repetições na reserva, que é o esforço pedido nesta fase; se sobrou menos, descanse um pouco mais entre as séries.",
+     "Remada, desenvolvimento, rosca e tríceps já pedem carga maior pela progressão dupla. Como a adaptação vai até 17/01 e mantém as cargas, guarde o aumento para a primeira sessão depois dela: remada 55 kg, rosca 11 kg, tríceps 27,5 kg e o menor incremento disponível no desenvolvimento, com as repetições voltando ao piso da faixa.",
+     "A puxada ainda tem espaço na faixa (8 e 8, com topo em 10): o próximo passo ali é ganhar repetições com os mesmos 45 kg, antes de mexer na carga."
     ],
-    "proxima_dica": "Supino reto: na próxima sessão de Superior A, repita os 35 kg e busque 2×8 com 3 reps na reserva; fechando as duas séries em 8, o degrau seguinte é 37,5 kg, depois da adaptação.",
+    "proxima_dica": "Supino reto: na próxima terça, repita os 35 kg e busque 2 × 8 com 3 repetições na reserva; fechando as duas séries assim, os 37,5 kg ficam prontos para a primeira sessão depois de 17/01.",
     "nota_execucao": 9,
     "modelo": "Claude Opus 5.5"
    },
@@ -334,7 +334,7 @@
   {
    "date": "2026-12-26",
    "activityId": 25521403605,
-   "geradoEm": "2026-12-27T11:14:36-03:00",
+   "geradoEm": "2026-12-31T17:46:42-03:00",
    "sessao": {
     "minutos": 22,
     "series": 10,
@@ -390,9 +390,9 @@
         "s": 25
        }
       ],
-      "status": "carga_up",
-      "deltaCarga": 42.5,
-      "deltaReps": 3
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      },
      {
       "nome": null,
@@ -404,29 +404,29 @@
         "s": 58
        }
       ],
-      "status": "ajuste",
-      "deltaCarga": -19.5,
-      "deltaReps": 0
+      "status": "novo",
+      "deltaCarga": null,
+      "deltaReps": null
      }
     ]
    },
    "ia": {
-    "resumo": "Inferior B de sexta (25/12) feito no sábado: 10 séries em 22 minutos, 4.888 kg de volume, quase tudo entre 11 e 15 reps. É a primeira sessão deste treino em 50 dias, então vale como re-entrada, e a régua do dia é voltar com controle, não a carga de novembro. O relógio não identificou os exercícios, por isso a leitura abaixo é do conjunto da sessão, não de cada movimento.",
-    "comparacao_plano": "O plano pós-infiltração previa 8 exercícios e 18 séries; o registro mostra 10 séries, em formato mais enxuto. As reps (11 a 15) combinam com as faixas de 10 a 15 da maior parte da lista. Nove séries com cargas de 12,5 a 52,5 kg caíram num único bloco sem nome, e a décima veio como barra fixa, que não está no plano do dia. Por isso, o \"+42,5 kg\" e o \"-19,5 kg\" provavelmente comparam exercícios diferentes e não indicam progressão nem redução real.",
+    "resumo": "Sessão livre e compacta de musculação: 10 séries em 22 minutos, com 4.888 kg de volume total. O relógio não identificou a maioria dos exercícios: 9 das 10 séries ficaram juntas em um bloco sem nome, e as cargas (52,5, 45 e 39 kg) sugerem que ali há mais de um exercício.",
+    "comparacao_plano": "Não havia musculação planejada para este dia, então a sessão entra como trabalho avulso, sem nota de aderência. A fase atual é de retorno, com superiores leves e perna só na versão do joelho. As séries de 11 a 15 repetições combinam com uma faixa moderada, mas sem o nome dos exercícios não dá para confirmar quais músculos trabalharam nem comparar com uma sessão anterior.",
     "pontos_fortes": [
-     "Você trouxe para o sábado o treino que caiu no feriado e manteve o estímulo de perna na semana, ainda com um dia de intervalo antes de segunda.",
-     "As cinco séries com 52,5 kg ficaram entre 11 e 13 reps, sem queda ao longo da sessão: sinal de esforço bem dosado para uma volta depois de 50 dias.",
-     "Dez séries em 22 minutos formam uma dose compacta, coerente com a re-entrada: estímulo suficiente para readaptar, com menos chance de dor muscular tardia."
+     "Repetições consistentes em 52,5 kg: cinco séries com 11, 13, 11, 11 e 11, sem queda ao longo do bloco.",
+     "Boa densidade: 10 séries em 22 minutos, um formato que cabe em dia corrido.",
+     "Todas as séries ficaram entre 11 e 15 repetições, faixa que permite acumular volume efetivo para hipertrofia sem precisar de cargas máximas."
     ],
     "pontos_atencao": [
-     "Sem os nomes, não dá para confirmar quais exercícios de proteção do joelho e do pé entraram (abdução, panturrilha, calcanhar com anilha, tibial e Copenhagen). Se algum ficou fora, abdução e calcanhar com anilha são boas prioridades para a próxima.",
-     "Vale conferir a que exercício correspondem os 52,5 kg: nesta fase a perna segue com carga leve, RIR 3-4 e sem leg press, búlgaro ou extensora, com a orientação da fisio em primeiro lugar."
+     "Com 9 séries sem identificação, esta sessão ainda não serve de referência para a progressão dupla. Dar nome aos exercícios resolve isso.",
+     "A quarta série do bloco aparece com 12,5 kg entre séries de 52,5 kg. Pode ser outro exercício ou um ajuste de registro no relógio, vale conferir.",
+     "Se alguma dessas séries foi de perna, conte-a na carga da semana, porque joelho, panturrilha e pé dividem a recuperação com a corrida."
     ],
-    "proxima_dica": "No próximo Inferior B (sexta 01/01 ou sábado 02/01), registre cada série pelo Modo Treino do app, começando pela abdução 3 × 15, e mantenha as cargas de hoje com RIR 3-4: assim a progressão dupla ganha uma base confiável por exercício.",
-    "nota_execucao": 7,
+    "proxima_dica": "Abra \"Conversar sobre este treino\" no app e diga quais exercícios foram os de 52,5, 45, 39 e 12,5 kg. Ao repetir esta sessão, mantenha 52,5 kg e use as 11 repetições por série como ponto de partida.",
+    "nota_execucao": null,
     "modelo": "Claude Opus 5.5"
-   },
-   "planoDe": "2026-12-25"
+   }
   },
   {
    "date": "2026-12-24",
