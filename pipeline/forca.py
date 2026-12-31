@@ -320,6 +320,21 @@ def ler_remanejados(texto):
     return out
 
 
+def marcacoes_herdadas(analises):
+    """Puro. Marcações gravadas nas entradas atuais, para uma reanálise não perdê-las:
+    {"planoDe": {aid: data}, "fora": {aids}, "curto": {aids}}."""
+    out = {"planoDe": {}, "fora": set(), "curto": set()}
+    for x in analises or []:
+        aid = x.get("activityId")
+        if x.get("planoDe"):
+            out["planoDe"][aid] = x["planoDe"]
+        if x.get("outraAcademia"):
+            out["fora"].add(aid)
+        if x.get("versaoCurta"):
+            out["curto"].add(aid)
+    return out
+
+
 def aplicar_remanejados(analises, remanejados, desde=""):
     """Tira do JSON as sessões cujo dia do plano mudou, para o run reanalisá-las (só dentro da janela)."""
     return [x for x in analises or [] if not (x.get("activityId") in remanejados

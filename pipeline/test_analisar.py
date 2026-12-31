@@ -762,6 +762,12 @@ class TestRemanejado(unittest.TestCase):
         # a sexta seguinte compara com o sábado que valeu como sexta
         self.assertEqual(forca.baseline_mesmo_dia("2027-01-01", 9, an)["activityId"], 2)
 
+    def test_marcacoes_herdadas(self):
+        """Reanálise não esquece dia do plano / outra academia / versão curta (26/12 virou avulsa)."""
+        h = forca.marcacoes_herdadas([{"activityId": 1, "planoDe": "2026-12-25"}, {"activityId": 2, "outraAcademia": True},
+                                      {"activityId": 3, "versaoCurta": True}, {"activityId": 4}])
+        self.assertEqual(h, {"planoDe": {1: "2026-12-25"}, "fora": {2}, "curto": {3}})
+
     def test_baseline_so_da_ficha_atual(self):
         """v10.5: a terça de 17/11 era outra ficha — 29/12 (Superior A) não compara com ela."""
         sess = {"exercicios": [{"nome": "BARBELL_BENCH_PRESS"}]}

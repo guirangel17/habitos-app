@@ -1146,15 +1146,20 @@ def main():
             import forca as F
             doc_forca = carregar_json(ARQ_FORCA, {"schema": 1, "atualizadoEm": None, "analises": []})
             ja_tinha_f = {x.get("activityId") for x in doc_forca["analises"]}
+            # marcações que só existem na entrada antiga (dia do plano, outra academia, versão curta): refazer o
+            # parecer apaga a entrada, então sem isto a reanálise as esquecia (26/12 virou "sessão avulsa", 31/12/2026)
+            herdado = F.marcacoes_herdadas(doc_forca["analises"])
             # v9.4: o app avisa pelo dispatch quais sessões foram em OUTRA academia (ou voltaram ao normal):
             # a entrada sai do JSON e a sessão é reanalisada com a marcação certa neste mesmo run
             ids_fora, ids_normal = F.ler_marcacoes_outra_academia(os.environ.get("OUTRA_ACADEMIA", ""))
             doc_forca["analises"] = F.aplicar_marcacoes(doc_forca["analises"], ids_fora, ids_normal, corte[:10])
             doc_forca["analises"] = [x for x in doc_forca["analises"] if not (x.get("activityId") in reanalisar and ((x.get("date") or "") >= corte[:10] or x.get("activityId") == corr_aid))]
             ids_curto, _ = F.ler_marcacoes_outra_academia(os.environ.get("VERSAO_CURTA", ""))  # v9.9: mesmo formato
+            ids_curto = set(ids_curto) | herdado["curto"]
+            ids_fora = (set(ids_fora) | herdado["fora"]) - set(ids_normal)
             doc_forca["analises"] = F.aplicar_curto(doc_forca["analises"], ids_curto, corte[:10])
             # v9.10: sessão que foi o treino de OUTRO dia do plano (feriado, troca) — "aid:AAAA-MM-DD"
-            remanejados = F.ler_remanejados(os.environ.get("REMANEJADO", ""))
+            remanejados = {**herdado["planoDe"], **F.ler_remanejados(os.environ.get("REMANEJADO", ""))}
             doc_forca["analises"] = F.aplicar_remanejados(doc_forca["analises"], remanejados, corte[:10])
             # conta DEPOIS de tirar as que vão ser refeitas: senão refazer 1 parecer dá saldo 0 e o arquivo não é salvo
             antes_forca = len(doc_forca["analises"])
