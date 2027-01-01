@@ -1,5 +1,5 @@
 {
- "atualizadoEm": "2026-12-31T19:26:31-03:00",
+ "atualizadoEm": "2026-12-31T22:54:59-03:00",
  "janelas": [
   {
    "quando": "2026-12-31T06:00",
@@ -10,20 +10,20 @@
   {
    "quando": "2026-12-31T19:00",
    "temp": 28,
-   "chuvaPct": 0,
+   "chuvaPct": 1,
    "umidade": 48
   },
   {
    "quando": "2027-01-01T06:00",
    "temp": 22,
    "chuvaPct": 0,
-   "umidade": 80
+   "umidade": 76
   },
   {
    "quando": "2027-01-01T19:00",
    "temp": 29,
    "chuvaPct": 0,
-   "umidade": 42
+   "umidade": 44
   }
  ]
 }
