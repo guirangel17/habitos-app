@@ -1,5 +1,5 @@
 {
- "atualizadoEm": "2027-01-02T03:24:54-03:00",
+ "atualizadoEm": "2027-01-02T13:53:16-03:00",
  "janelas": [
   {
    "quando": "2027-01-02T06:00",
@@ -10,20 +10,20 @@
   {
    "quando": "2027-01-02T19:00",
    "temp": 28,
-   "chuvaPct": 59,
+   "chuvaPct": 73,
    "umidade": 45
   },
   {
    "quando": "2027-01-03T06:00",
-   "temp": 21,
+   "temp": 22,
    "chuvaPct": 0,
-   "umidade": 85
+   "umidade": 84
   },
   {
    "quando": "2027-01-03T19:00",
-   "temp": 26,
-   "chuvaPct": 69,
-   "umidade": 67
+   "temp": 25,
+   "chuvaPct": 88,
+   "umidade": 76
   }
  ]
 }
