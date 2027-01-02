@@ -1,9 +1,9 @@
 {
- "ultimaExecucao": "2027-01-01T22:59:04-03:00",
+ "ultimaExecucao": "2027-01-01T23:40:11-03:00",
  "status": "ok",
  "mensagem": "",
  "ultimaAnalise": "2026-12-06",
  "pendentes": 0,
- "ultimoSucesso": "2027-01-01T22:59:04-03:00",
+ "ultimoSucesso": "2027-01-01T23:40:11-03:00",
  "modeloIA": "gemini-3.5-flash"
 }
